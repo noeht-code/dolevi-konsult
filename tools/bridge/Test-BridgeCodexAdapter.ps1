@@ -20,4 +20,17 @@ Check (-not (Test-BridgeCodexEvents @($msg,'{"type":"turn.failed"}',$end) 0)) 'F
 Check (-not (Test-BridgeCodexEvents @($end) 0)) 'Missing message'
 Check (-not (Test-BridgeCodexEvents @($msg.Replace('BRIDGE PR PASS','OTHER'),$end) 0)) 'Wrong message'
 Check (-not (Test-BridgeCodexEvents @($end,$msg) 0)) 'Completion not final'
+Check ((Get-BridgeCodexPrompt initial) -ceq $initial) 'Case insensitive initial phase'
+$good=@{status='EXITED';exitCode=0;termination='NOT_REQUIRED';stdout=($msg+"`r`n"+$end+"`r`n")}
+Check (Test-BridgeCodexProcessResult $good) 'Supervised protocol success'
+foreach($status in @('TIMEOUT','OUTPUT_TIMEOUT','OUTPUT_LIMIT','PROCESS_ERROR','NONZERO_EXIT')){
+ $bad=$good.Clone();$bad.status=$status
+ Check (-not (Test-BridgeCodexProcessResult $bad)) "Reject $status despite valid protocol"
+}
+$bad=$good.Clone();$bad.termination='UNCONFIRMED'
+Check (-not (Test-BridgeCodexProcessResult $bad)) 'Reject unconfirmed termination'
+$bad=$good.Clone();$bad.exitCode=$null
+Check (-not (Test-BridgeCodexProcessResult $bad)) 'Reject missing exit code'
+$bad=$good.Clone();$bad.stdout='bad json'
+Check (-not (Test-BridgeCodexProcessResult $bad)) 'Reject malformed supervised output'
 Write-Host 'CODEX ADAPTER TESTS PASS'
