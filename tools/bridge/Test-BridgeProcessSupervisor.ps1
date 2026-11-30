@@ -1,0 +1,27 @@
+$ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'BridgeProcessSupervisor.ps1')
+function Check($Condition,$Name){if(-not $Condition){throw "$Name failed"};Write-Host "$Name PASS"}
+$exe=Join-Path $PSHOME 'powershell.exe'
+$root=[IO.Path]::GetTempPath()
+function Run($Source,$Seconds=15,$InputText=''){
+ $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($Source))
+ Invoke-BridgeSupervisedProcess $exe "-NoProfile -NonInteractive -EncodedCommand $encoded" $root $InputText $Seconds
+}
+$r=Run '[Console]::WriteLine("hello"); [Console]::Error.WriteLine("warning"); exit 0'
+Check ($r.status -eq 'EXITED' -and $r.exitCode -eq 0) 'Normal exit'
+Check ($r.stdout.Trim() -ceq 'hello') 'Separate stdout'
+Check ($r.stderr.Trim() -ceq 'warning') 'Separate stderr'
+$r=Run '$line=[Console]::ReadLine(); [Console]::WriteLine($line)' 15 'BRIDGE INPUT'
+Check ($r.status -eq 'EXITED' -and $r.stdout.Trim() -ceq 'BRIDGE INPUT') 'Input delivery'
+$r=Run 'exit 7'
+Check ($r.status -eq 'NONZERO_EXIT' -and $r.exitCode -eq 7) 'Nonzero exit'
+$r=Invoke-BridgeSupervisedProcess (Join-Path $root ([guid]::NewGuid().ToString()+'.exe')) '' $root
+Check ($r.status -eq 'PROCESS_ERROR') 'Start failure'
+$clock=[Diagnostics.Stopwatch]::StartNew()
+$r=Run 'Start-Sleep -Seconds 60' 2
+Check ($r.status -eq 'TIMEOUT') 'Timeout'
+Check ($r.termination -eq 'TREE_KILL_REPORTED') 'Tree kill reported'
+Check ($clock.Elapsed.TotalSeconds -lt 20) 'Bounded timeout handling'
+$r=Run '[Console]::Write("a"*100000); [Console]::Error.Write("b"*100000)'
+Check ($r.status -eq 'EXITED' -and $r.stdout.Length -eq 100000 -and $r.stderr.Length -eq 100000) 'Concurrent stream drain'
+Write-Host 'PROCESS SUPERVISOR TESTS PASS'
