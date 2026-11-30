@@ -14,7 +14,8 @@ function Invoke-BridgeSupervisedProcess {
   $p.StartInfo.WorkingDirectory=$Root
   $p.StartInfo.UseShellExecute=$false
   $p.StartInfo.CreateNoWindow=$true
-  $p.StartInfo.RedirectStandardInput=$true
+  $hasInput= -not [string]::IsNullOrEmpty($InputText)
+  $p.StartInfo.RedirectStandardInput=$hasInput
   $p.StartInfo.RedirectStandardOutput=$true
   $p.StartInfo.RedirectStandardError=$true
   $p.StartInfo.StandardOutputEncoding=[Text.Encoding]::UTF8
@@ -24,12 +25,14 @@ function Invoke-BridgeSupervisedProcess {
   $out=$p.StandardOutput.ReadToEndAsync()
   $err=$p.StandardError.ReadToEndAsync()
   # Fixed short prompts only; asynchronous input avoids blocking on a stalled reader.
-  $inputTask=$p.StandardInput.WriteLineAsync($InputText)
   $limit=$TimeoutSeconds*1000
+  if($hasInput){
+  $inputTask=$p.StandardInput.WriteLineAsync($InputText)
   while(-not $inputTask.IsCompleted -and $clock.ElapsedMilliseconds -lt $limit){Start-Sleep -Milliseconds 20}
   if(-not $inputTask.IsCompleted){$r.status='TIMEOUT';return $r}
   $inputTask.GetAwaiter().GetResult()
   $p.StandardInput.Close()
+  }
   $remaining=[int][Math]::Max(0,($limit-$clock.ElapsedMilliseconds))
   if(-not $p.WaitForExit($remaining)){$r.status='TIMEOUT';return $r}
   while((-not $out.IsCompleted -or -not $err.IsCompleted) -and $clock.ElapsedMilliseconds -lt $limit){Start-Sleep -Milliseconds 20}
