@@ -26,4 +26,9 @@ $r=Run '[Console]::Write("a"*100000); [Console]::Error.Write("b"*100000)'
 Check ($r.status -eq 'EXITED' -and $r.stdout.Length -eq 100000 -and $r.stderr.Length -eq 100000) 'Concurrent stream drain'
 $r=Run 'exit 0'
 Check ($r.status -eq 'EXITED' -and $r.exitCode -eq 0) 'Immediate exit without input'
+foreach($source in @('[Console]::Write("a"*100000)','[Console]::Error.Write("b"*100000)')){
+ $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($source))
+ $r=Invoke-BridgeSupervisedProcess $exe "-NoProfile -NonInteractive -EncodedCommand $encoded" $root '' 15 1024
+ Check ($r.status -eq 'OUTPUT_LIMIT' -and $r.stdout -eq '' -and $r.stderr -eq '') "Reject oversized stream $source"
+}
 Write-Host 'PROCESS SUPERVISOR TESTS PASS'
