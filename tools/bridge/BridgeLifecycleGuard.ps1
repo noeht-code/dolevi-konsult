@@ -1,5 +1,4 @@
 # Trusted caller only. Hold both locks for entire lifecycle. No recovery or queue execution.
-$ErrorActionPreference='Stop'
 function Assert-BridgeGuardDirectory([string]$Path){
  $item=Get-Item -LiteralPath $Path -Force -ErrorAction Stop
  if(-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Invalid guard directory'}
@@ -30,11 +29,13 @@ function Exit-BridgeGuard($Guard){
 function Initialize-BridgeGuard($Guard){
  # Explicit attended caller authorization required. Never call on normal startup.
  if($Guard.blocked -or (Test-Path -LiteralPath $Guard.state) -or (Test-Path -LiteralPath (Join-Path $Guard.root 'v060-install.json'))){throw 'State already exists; no reinitialization'}
+ try{
  $id=[guid]::NewGuid().ToString('N')
  Write-BridgeGuardRecord (Join-Path $Guard.root 'v060-install.json') @{schema='dolevi-install-1';id=$id}
  [void][IO.Directory]::CreateDirectory($Guard.state)
  foreach($n in @('approvals','corrections','results','journal')){[void][IO.Directory]::CreateDirectory((Join-Path $Guard.state $n))}
  Write-BridgeGuardRecord (Join-Path $Guard.state 'initialized.json') @{schema='dolevi-guard-2';id=$id}
+ }catch{$Guard.blocked=$true;throw}
 }
 function Assert-BridgeGuardReady($Guard){
  if($Guard.blocked){throw 'Guard session blocked'}
@@ -121,6 +122,11 @@ function Add-BridgeGuardEvent($Guard,$Run,[ValidateSet('RUN_CREATED','APPROVAL_C
   $files=@(Get-ChildItem -LiteralPath $dir -Force -Filter ($a.runId+'-*.json')|Sort-Object Name)
   if($files.Count -ge 64){throw 'Journal limit'}
   if(($files.Count -eq 0) -ne ($Phase -ceq 'RUN_CREATED')){throw 'Invalid journal start'}
+  for($i=0;$i -lt $files.Count;$i++){
+   $expected='{0}-{1:D3}.json' -f $a.runId,($i+1)
+   $old=Read-BridgeGuardRecord $files[$i].FullName
+   if($files[$i].Name -cne $expected -or $old.schema -cne 'dolevi-event-1' -or $old.runId -cne $a.runId -or $old.seq -ne ($i+1) -or $old.phase -ceq 'RUN_COMPLETED' -or (($i -eq 0) -ne ($old.phase -ceq 'RUN_CREATED'))){throw 'Invalid existing journal'}
+  }
   $seq=$files.Count+1
   $name='{0}-{1:D3}.json' -f $a.runId,$seq
   Write-BridgeGuardRecord (Join-Path $dir $name) @{schema='dolevi-event-1';runId=$a.runId;seq=$seq;phase=$Phase;utc=[datetime]::UtcNow.ToString('o')}
@@ -144,7 +150,7 @@ function Assert-BridgeGuardHistory($Guard){
   if($f.Name -cnotmatch '^([a-f0-9]{32})\.json$'){throw 'Invalid result filename'}
   $id=$Matches[1];$r=Read-BridgeGuardRecord $f.FullName
   if(-not $groups.ContainsKey($id) -or $groups[$id][-1] -cne 'RUN_COMPLETED' -or $r.schema -cne 'dolevi-terminal-1' -or $r.runId -cne $id -or $r.issue -le 0 -or $r.taskHash -cnotmatch '^[a-f0-9]{64}$' -or $r.base -cnotmatch '^[a-f0-9]{40}$' -or $r.outcome -cnotmatch '^(PASS|STOPPED)$' -or $r.cleanup -isnot [bool] -or -not $r.cleanup -or $r.reported -isnot [bool] -or -not $r.reported){throw 'Invalid terminal history'}
-  $groups.Remove($id)
+  [void]$groups.Remove($id)
  }
  if($groups.Count -ne 0){throw 'Unreconciled journal'}
 }
