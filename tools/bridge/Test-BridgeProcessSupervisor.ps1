@@ -20,7 +20,7 @@ Check ($r.status -eq 'PROCESS_ERROR') 'Start failure'
 $clock=[Diagnostics.Stopwatch]::StartNew()
 $r=Run 'Start-Sleep -Seconds 60' 2
 Check ($r.status -eq 'TIMEOUT') 'Timeout'
-Check ($r.termination -eq 'TREE_KILL_REPORTED') 'Tree kill reported'
+Check ($r.termination -eq 'JOB_EMPTY_CONFIRMED') 'Job empty confirmed'
 Check ($clock.Elapsed.TotalSeconds -lt 20) 'Bounded timeout handling'
 $r=Run '[Console]::Write("a"*100000); [Console]::Error.Write("b"*100000)'
 Check ($r.status -eq 'EXITED' -and $r.stdout.Length -eq 100000 -and $r.stderr.Length -eq 100000) 'Concurrent stream drain'
@@ -31,4 +31,13 @@ foreach($source in @('[Console]::Write("a"*100000)','[Console]::Error.Write("b"*
  $r=Invoke-BridgeSupervisedProcess $exe "-NoProfile -NonInteractive -EncodedCommand $encoded" $root '' 15 1024
  Check ($r.status -eq 'OUTPUT_LIMIT' -and $r.stdout -eq '' -and $r.stderr -eq '') "Reject oversized stream $source"
 }
+$marker=Join-Path $root ('bridge-child-'+[guid]::NewGuid()+'.txt')
+try{
+ $source='$p=Start-Process -FilePath (Join-Path $PSHOME "powershell.exe") -ArgumentList "-NoProfile -NonInteractive -Command Start-Sleep -Seconds 60" -PassThru; [IO.File]::WriteAllText("'+$marker+'",$p.Id.ToString()); Start-Sleep -Seconds 60'
+ $r=Run $source 5
+ Check (Test-Path -LiteralPath $marker) 'Integrated child launched'
+ Check ($r.status -eq 'TIMEOUT' -and $r.termination -eq 'JOB_EMPTY_CONFIRMED') 'Integrated timeout empties job'
+ $child=Get-Process -Id ([int][IO.File]::ReadAllText($marker)) -ErrorAction SilentlyContinue
+ Check ($null -eq $child -or $child.HasExited) 'Integrated child no longer running'
+}finally{Remove-Item -LiteralPath $marker -ErrorAction SilentlyContinue}
 Write-Host 'PROCESS SUPERVISOR TESTS PASS'
