@@ -14,23 +14,24 @@ function Invoke-BridgeTrustedRunner {
   $run=Start-BridgeGuardRun $Guard $Identity.issue $Identity.taskHash $Identity.base
   Use-BridgeTaskAuthorization $Guard $run $Identity ([datetime]::UtcNow)
   $state=Join-Path $Guard.state 'corrections'
+  $runnerRefresh=$Refresh;$runnerExecute=$Execute;$runnerApprove=$Approve;$runnerIdentity=$Identity
   $refreshBound={
-   $observed=& $Refresh
-   Assert-BridgeSameTask $Identity $observed
+   $observed=& $runnerRefresh
+   Assert-BridgeSameTask $runnerIdentity $observed
    return $observed
   }
   $executeBound={
    param($workspace,$phase)
-   Assert-BridgeSameTask $Identity (& $Refresh)
+   Assert-BridgeSameTask $runnerIdentity (& $runnerRefresh)
    if($Guard.blocked){throw 'GUARD_BLOCKED'}
    if($phase -ceq 'Initial'){Add-BridgeGuardEvent $Guard $run CODEX_STARTED}
    elseif($phase -ceq 'Correction'){Add-BridgeGuardEvent $Guard $run CORRECTION_STARTED}
    else{throw 'INVALID_PHASE'}
-   $protocol=& $Execute $workspace $phase
+   $protocol=& $runnerExecute $workspace $phase
    if($protocol -cne 'CODEX_PROTOCOL_PASS'){throw 'PROTOCOL_FAILURE'}
    Add-BridgeGuardEvent $Guard $run CODEX_COMPLETED
-   if($phase -ceq 'Initial' -and $Identity.mode -ceq 'v060-fixture-injected'){
-    $inspection=Get-BridgeFixtureInspection $workspace $Identity.base
+   if($phase -ceq 'Initial' -and $runnerIdentity.mode -ceq 'v060-fixture-injected'){
+    $inspection=Get-BridgeFixtureInspection $workspace $runnerIdentity.base
     if($inspection.outcome -cne 'PASS'){throw 'INJECTION_PRECONDITION'}
     [IO.File]::WriteAllText((Join-Path $workspace 'bridge-pr-smoke.txt'),'WRONG',[Text.Encoding]::ASCII)
    }
@@ -40,13 +41,13 @@ function Invoke-BridgeTrustedRunner {
    param($workspace,$directory,$evidence)
    Add-BridgeGuardEvent $Guard $run FIXTURE_CONTENT_FAIL
    Add-BridgeGuardEvent $Guard $run AWAIT_CORRECTION_APPROVAL
-   & $Approve $workspace $directory $evidence|Out-Null
+   & $runnerApprove $workspace $directory $evidence|Out-Null
    Add-BridgeGuardEvent $Guard $run CORRECTION_APPROVED
   }
   $result=Invoke-BridgeCorrectionCore $Root $state $Identity.issue $Identity.taskHash $Identity.base $executeBound $approveBound $refreshBound
   # Core conflates explicit denial with storage errors. Conservatively halt all non-pass outcomes.
   if($result.status -cne 'READY_FOR_PUBLICATION_CHECKS'){throw 'CORE_NOT_READY'}
-  Assert-BridgeSameTask $Identity (& $Refresh)
+  Assert-BridgeSameTask $Identity (& $runnerRefresh)
   if((Get-BridgeFixtureInspection $Root $Identity.base).outcome -cne 'PASS'){throw 'FINAL_INSPECTION'}
   Add-BridgeGuardEvent $Guard $run INDEPENDENT_TEST_PASS
   return @{status='READY_FOR_PUBLICATION_CHECKS';run=$run;attempts=$result.attempts;publication=$false}
