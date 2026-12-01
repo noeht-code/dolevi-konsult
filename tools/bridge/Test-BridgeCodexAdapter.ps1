@@ -23,7 +23,7 @@ Check (-not (Test-BridgeCodexEvents @($end,$msg) 0)) 'Completion not final'
 Check ((Get-BridgeCodexPrompt initial) -ceq $initial) 'Case insensitive initial phase'
 $good=@{status='EXITED';exitCode=0;termination='NOT_REQUIRED';stdout=($msg+"`r`n"+$end+"`r`n")}
 Check (Test-BridgeCodexProcessResult $good) 'Supervised protocol success'
-foreach($status in @('TIMEOUT','OUTPUT_TIMEOUT','OUTPUT_LIMIT','PROCESS_ERROR','NONZERO_EXIT','DESCENDANTS_ACTIVE')){
+foreach($status in @('TIMEOUT','OUTPUT_TIMEOUT','OUTPUT_LIMIT','PROCESS_ERROR','NONZERO_EXIT','DESCENDANTS_ACTIVE','CLEANUP_BLOCKED')){
  $bad=$good.Clone();$bad.status=$status
  Check (-not (Test-BridgeCodexProcessResult $bad)) "Reject $status despite valid protocol"
 }
