@@ -6,23 +6,15 @@ function Invoke-BridgeSupervisedProcess {
  [ValidateRange(1024,4194304)][int]$MaxOutputChars=1048576)
  $ErrorActionPreference='Stop'
  $r=@{status='PROCESS_ERROR';exitCode=$null;stdout='';stderr='';termination='NOT_REQUIRED'}
- $p=New-Object Diagnostics.Process
+ $p=$null
  $started=$false
  $clock=[Diagnostics.Stopwatch]::StartNew()
  try{
-  $p.StartInfo.FileName=$Executable
-  $p.StartInfo.Arguments=$Arguments
-  $p.StartInfo.WorkingDirectory=$Root
-  $p.StartInfo.UseShellExecute=$false
-  $p.StartInfo.CreateNoWindow=$true
+  if(-not ('Dolevi.Bridge.JobProcess' -as [type])){Add-Type -Path (Join-Path $PSScriptRoot 'BridgeJobObject.cs')}
   $hasInput= -not [string]::IsNullOrEmpty($InputText)
-  $p.StartInfo.RedirectStandardInput=$hasInput
-  $p.StartInfo.RedirectStandardOutput=$true
-  $p.StartInfo.RedirectStandardError=$true
-  $p.StartInfo.StandardOutputEncoding=[Text.Encoding]::UTF8
-  $p.StartInfo.StandardErrorEncoding=[Text.Encoding]::UTF8
-  $started=$p.Start()
-  if(-not $started){throw 'Start failed'}
+  if($InputText.Length -gt 4096){throw 'Input limit'}
+  $p=[Dolevi.Bridge.JobProcess]::StartRedirected($Executable,$Arguments,$Root,$hasInput)
+  $started=$true
   $streams=@(
    @{reader=$p.StandardOutput;buffer=(New-Object 'char[]' 4096);text=(New-Object Text.StringBuilder);done=$false;task=$null},
    @{reader=$p.StandardError;buffer=(New-Object 'char[]' 4096);text=(New-Object Text.StringBuilder);done=$false;task=$null}
@@ -49,13 +41,14 @@ function Invoke-BridgeSupervisedProcess {
      }
     }
    }
-   if($p.HasExited -and $streams[0].done -and $streams[1].done){break}
+   if($p.Wait(0) -and $streams[0].done -and $streams[1].done){break}
    if($clock.ElapsedMilliseconds -ge $limit){
-    if($p.HasExited){$r.status='OUTPUT_TIMEOUT'}else{$r.status='TIMEOUT'}
+    if($p.Wait(0)){$r.status='OUTPUT_TIMEOUT'}else{$r.status='TIMEOUT'}
     return $r
    }
    Start-Sleep -Milliseconds 10
   }
+  if($p.ActiveProcesses -ne 0){$r.status='DESCENDANTS_ACTIVE';return $r}
   $r.stdout=$streams[0].text.ToString()
   $r.stderr=$streams[1].text.ToString()
   $r.exitCode=$p.ExitCode
@@ -64,25 +57,13 @@ function Invoke-BridgeSupervisedProcess {
  finally{
   if($started){
    try{
-    if(-not $p.HasExited){
+    if($r.status -notin @('EXITED','NONZERO_EXIT')){
      $r.termination='UNCONFIRMED'
-     $killer=New-Object Diagnostics.Process
-     try{
-      $killer.StartInfo.FileName=Join-Path ([Environment]::SystemDirectory) 'taskkill.exe'
-      $killer.StartInfo.Arguments="/PID $($p.Id) /T /F"
-      $killer.StartInfo.UseShellExecute=$false
-      $killer.StartInfo.CreateNoWindow=$true
-      if($killer.Start()){
-       if($killer.WaitForExit(5000)){
-        if($killer.ExitCode -eq 0 -and $p.WaitForExit(2000)){$r.termination='TREE_KILL_REPORTED'}
-       }else{$killer.Kill()}
-      }
-     }finally{$killer.Dispose()}
-     if(-not $p.HasExited){$p.Kill();[void]$p.WaitForExit(2000)}
-    }elseif($r.status -in @('OUTPUT_TIMEOUT','OUTPUT_LIMIT','PROCESS_ERROR')){$r.termination='UNCONFIRMED'}
+     if($p.StopJob(5000)){$r.termination='JOB_EMPTY_CONFIRMED'}
+    }
    }catch{$r.termination='UNCONFIRMED'}
+   try{$p.Dispose()}catch{$r.termination='UNCONFIRMED';$r.status='PROCESS_ERROR'}
   }
-  $p.Dispose()
  }
  return $r
 }
