@@ -16,8 +16,9 @@ function Save-BridgeTaskAuthorization($Guard,$Identity,[string]$Decision,[dateti
  if($Decision -cne 'JA' -or $Now.Kind -ne [DateTimeKind]::Utc){throw 'APPROVAL_DENIED'}
  $path=Get-BridgeTaskApprovalPath $Guard $Identity
  if(Test-Path -LiteralPath (Get-BridgeTaskClaimPath $Guard $Identity)){throw 'TASK_ALREADY_CLAIMED'}
- $r=@{schema='dolevi-initial-approval-2';issue=$Identity.issue;repository=$Identity.repository;taskId=$Identity.taskId;mode=$Identity.mode;base=$Identity.base;scope=$Identity.scope;taskHash=$Identity.taskHash;decision='JA';expiresUtc=$Now.AddMinutes(15).ToString('o')}
- Write-BridgeGuardRecord $path $r
+ $r=@{schema='dolevi-initial-approval-2';issue=$Identity.issue;repository=$Identity.repository;taskId=$Identity.taskId;mode=$Identity.mode;base=$Identity.base;scope=$Identity.scope;taskHash=$Identity.taskHash;decision='JA';expiresUtc=([datetimeoffset]$Now).AddMinutes(15).ToString('o')}
+ $temp=Join-Path $Guard.state ('approvals\'+[guid]::NewGuid().ToString('N')+'.tmp')
+ try{Write-BridgeGuardRecord $temp $r;[IO.File]::Move($temp,$path)}finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -ErrorAction Stop}}
 }
 function Request-BridgeTaskAuthorization($Guard,[int]$Issue,[string]$TrustedDirectory){
  $ErrorActionPreference='Stop'
