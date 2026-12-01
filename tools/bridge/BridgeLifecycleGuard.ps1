@@ -47,7 +47,8 @@ function Assert-BridgeGuardReady($Guard){
  if($f.PSIsContainer -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $f.Length -gt 8192){throw 'Invalid initialization record'}
  $r=[IO.File]::ReadAllText($p)|ConvertFrom-Json -ErrorAction Stop
  $install=Read-BridgeGuardRecord (Join-Path $Guard.root 'v060-install.json')
- if($r.schema -cne 'dolevi-guard-2' -or $r.id -cnotmatch '^[a-f0-9]{32}
+ if($r.schema -cne 'dolevi-guard-2' -or $r.id -cnotmatch '^[a-f0-9]{32}$' -or $install.schema -cne 'dolevi-install-1' -or $install.id -cne $r.id){throw 'Invalid guard identity'}
+ Assert-BridgeGuardHistory $Guard
 }
 function Start-BridgeGuardRun($Guard,[int]$Issue,[string]$TaskHash,[string]$Base){
  Assert-BridgeGuardReady $Guard
@@ -79,32 +80,6 @@ function Complete-BridgeGuardRun($Guard,$Run,[ValidateSet('PASS','STOPPED')][str
  Remove-Item -LiteralPath $p -ErrorAction Stop
  }catch{$Guard.blocked=$true;throw}
 }
- -or $install.schema -cne 'dolevi-install-1' -or $install.id -cne $r.id){throw 'Invalid guard identity'}
- Assert-BridgeGuardHistory $Guard
-}
-function Start-BridgeGuardRun($Guard,[int]$Issue,[string]$TaskHash,[string]$Base){
- Assert-BridgeGuardReady $Guard
- if($Issue -le 0 -or $TaskHash -cnotmatch '^[a-f0-9]{64}$' -or $Base -cnotmatch '^[a-f0-9]{40}$'){throw 'Invalid run identity'}
- $r=@{schema='dolevi-run-1';runId=[guid]::NewGuid().ToString('N');issue=$Issue;taskHash=$TaskHash;base=$Base;phase='ACTIVE'}
- Write-BridgeGuardRecord (Join-Path $Guard.state 'active-run.json') $r
- return $r
-}
-function Stop-BridgeGuardRun($Guard,[ValidateSet('OPERATIONAL_FAILURE','CLEANUP_UNCONFIRMED','REMOTE_AMBIGUITY','REPORT_FAILURE','STATE_FAILURE')][string]$Reason){
- Write-BridgeGuardRecord (Join-Path $Guard.state 'halt.json') @{schema='dolevi-halt-1';reason=$Reason}
- # Never remove active marker.
-}
-function Complete-BridgeGuardRun($Guard,$Run,[ValidateSet('PASS','STOPPED')][string]$Outcome,[bool]$CleanupConfirmed,[bool]$ReportConfirmed){
- if(-not $CleanupConfirmed -or -not $ReportConfirmed){throw 'Completion not confirmed'}
- if(Test-Path -LiteralPath (Join-Path $Guard.state 'halt.json')){throw 'Guard halted'}
- $p=Join-Path $Guard.state 'active-run.json'
- $f=Get-Item -LiteralPath $p -Force -ErrorAction Stop
- if($f.PSIsContainer -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $f.Length -gt 8192){throw 'Invalid active record'}
- $a=[IO.File]::ReadAllText($p)|ConvertFrom-Json -ErrorAction Stop
- if($a.schema -cne 'dolevi-run-1' -or $a.runId -cnotmatch '^[a-f0-9]{32}$' -or $a.runId -cne $Run.runId -or $a.issue -ne $Run.issue -or $a.taskHash -cne $Run.taskHash -or $a.base -cne $Run.base){throw 'Active identity mismatch'}
- Write-BridgeGuardRecord (Join-Path $Guard.state ('results\'+$a.runId+'.json')) @{schema='dolevi-terminal-1';runId=$a.runId;issue=$a.issue;taskHash=$a.taskHash;base=$a.base;outcome=$Outcome;cleanup=$true;reported=$true}
- Remove-Item -LiteralPath $p -ErrorAction Stop
-}
-
 function Read-BridgeGuardRecord([string]$Path){
  $f=Get-Item -LiteralPath $Path -Force -ErrorAction Stop
  if($f.PSIsContainer -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $f.Length -gt 8192 -or $f.Length -eq 0){throw 'Invalid record file'}
