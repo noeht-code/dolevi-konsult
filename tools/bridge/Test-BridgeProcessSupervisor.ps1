@@ -40,4 +40,16 @@ try{
  $child=Get-Process -Id ([int][IO.File]::ReadAllText($marker)) -ErrorAction SilentlyContinue
  Check ($null -eq $child -or $child.HasExited) 'Integrated child no longer running'
 }finally{Remove-Item -LiteralPath $marker -ErrorAction SilentlyContinue}
+$clock=[Diagnostics.Stopwatch]::StartNew()
+$r=Run 'Start-Sleep -Seconds 60' 2 ([string][char]0x20ac * 4096)
+Check ($r.status -eq 'TIMEOUT' -and $r.termination -eq 'JOB_EMPTY_CONFIRMED') 'Unread input timeout'
+Check ($clock.Elapsed.TotalSeconds -lt 15) 'Unread input bounded cleanup'
+$r=Run '[Console]::Write("a"*100000); $line=[Console]::ReadLine(); [Console]::WriteLine($line)' 15 ('x'*4096)
+Check ($r.status -eq 'EXITED' -and $r.stdout.Trim().Length -eq 104096) 'Concurrent input and output'
+$r=Run 'exit 0' 15 ('x'*4097)
+Check ($r.status -eq 'PROCESS_ERROR') 'Reject excessive input'
+$script:BridgePipeCleanupBlocked=$true
+$r=Run 'exit 0'
+Check ($r.status -eq 'CLEANUP_BLOCKED' -and $r.termination -eq 'UNCONFIRMED') 'Cleanup latch rejects next launch'
+$script:BridgePipeCleanupBlocked=$false
 Write-Host 'PROCESS SUPERVISOR TESTS PASS'
