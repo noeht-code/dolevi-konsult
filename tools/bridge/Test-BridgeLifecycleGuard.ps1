@@ -41,12 +41,12 @@ try{
  $g=Enter-BridgeGuard $crash;Initialize-BridgeGuard $g;Exit-BridgeGuard $g;$g=$null
  $source=(Join-Path $PSScriptRoot 'BridgeLifecycleGuard.ps1').Replace("'","''")
  $safe=$crash.Replace("'","''")
- $code=". '$source'; "+'$g=Enter-BridgeGuard '+ "'$safe'; "+'Start-BridgeGuardRun $g 3 ("a"*64) ("b"*40) | Out-Null; Start-Sleep -Seconds 60'
+ $code=". '$source'; "+'$g=Enter-BridgeGuard '+ "'$safe'; "+'Start-BridgeGuardRun $g 3 ("a"*64) ("b"*40) | Out-Null; [IO.File]::WriteAllText((Join-Path $g.state "flush-ready"),"READY"); Start-Sleep -Seconds 60'
  $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code))
  $child=Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList "-NoProfile -EncodedCommand $encoded" -PassThru -WindowStyle Hidden
  $deadline=[datetime]::UtcNow.AddSeconds(15)
- while(-not (Test-Path -LiteralPath (Join-Path $crash 'v060\active-run.json')) -and [datetime]::UtcNow -lt $deadline){Start-Sleep -Milliseconds 100}
- Check (Test-Path -LiteralPath (Join-Path $crash 'v060\active-run.json')) 'Child created active marker'
+ while(-not (Test-Path -LiteralPath (Join-Path $crash 'v060\flush-ready')) -and [datetime]::UtcNow -lt $deadline){Start-Sleep -Milliseconds 100}
+ Check (Test-Path -LiteralPath (Join-Path $crash 'v060\flush-ready')) 'Child confirmed marker and journal write completion'
  $child.Kill();$child.WaitForExit()
  $g=Enter-BridgeGuard $crash
  Check (Reject {Assert-BridgeGuardReady $g}) 'Crash marker blocks restart'
