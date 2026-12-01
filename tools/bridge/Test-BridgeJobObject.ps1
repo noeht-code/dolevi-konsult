@@ -42,7 +42,7 @@ try{
  $ready=Join-Path $root 'ready.txt'
  $cs=Join-Path $PSScriptRoot 'BridgeJobObject.cs'
  $innerArgs=ArgsFor $source
- $outerSource='Add-Type -Path "'+$cs+'"; $j=[Dolevi.Bridge.JobProcess]::Start("'+$exe+'","'+$innerArgs+'","'+$root+'"); [IO.File]::WriteAllText("'+$ready+'",$j.ProcessId.ToString()); Start-Sleep -Seconds 60'
+ $outerSource='Add-Type -Path "'+$cs+'"; $j=[Dolevi.Bridge.JobProcess]::StartRedirected("'+$exe+'","'+$innerArgs+'","'+$root+'",$false); [IO.File]::WriteAllText("'+$ready+'",$j.ProcessId.ToString()); Start-Sleep -Seconds 60'
  $outer=Start-Process -FilePath $exe -ArgumentList (ArgsFor $outerSource) -PassThru
  WaitFile $ready;WaitFile $marker
  $parent=OpenTracked ([int][IO.File]::ReadAllText($ready))
