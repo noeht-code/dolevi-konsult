@@ -1,11 +1,15 @@
 # Windows process supervisor component. Not an authorization or sandbox boundary.
 # Only trusted callers may supply executable, arguments and working directory.
+if(-not (Get-Variable BridgePipeCleanupBlocked -Scope Script -ErrorAction SilentlyContinue)){$script:BridgePipeCleanupBlocked=$false}
 function Invoke-BridgeSupervisedProcess {
  param([string]$Executable,[string]$Arguments,[string]$Root,[string]$InputText='',
  [ValidateRange(1,1800)][int]$TimeoutSeconds=180,
  [ValidateRange(1024,4194304)][int]$MaxOutputChars=1048576)
  $ErrorActionPreference='Stop'
  $r=@{status='PROCESS_ERROR';exitCode=$null;stdout='';stderr='';termination='NOT_REQUIRED'}
+ if($script:BridgePipeCleanupBlocked){$r.status='CLEANUP_BLOCKED';$r.termination='UNCONFIRMED';return $r}
+ $inputTask=$null
+ $streams=@()
  $p=$null
  $started=$false
  $clock=[Diagnostics.Stopwatch]::StartNew()
@@ -20,16 +24,11 @@ function Invoke-BridgeSupervisedProcess {
    @{reader=$p.StandardError;buffer=(New-Object 'char[]' 4096);text=(New-Object Text.StringBuilder);done=$false;task=$null}
   )
   foreach($s in $streams){$s.task=$s.reader.ReadAsync($s.buffer,0,$s.buffer.Length)}
-  # Fixed short prompts only; asynchronous input avoids blocking on a stalled reader.
+  # Drain output concurrently with input, including input close.
   $limit=$TimeoutSeconds*1000
-  if($hasInput){
-  $inputTask=$p.StandardInput.WriteLineAsync($InputText)
-  while(-not $inputTask.IsCompleted -and $clock.ElapsedMilliseconds -lt $limit){Start-Sleep -Milliseconds 20}
-  if(-not $inputTask.IsCompleted){$r.status='TIMEOUT';return $r}
-  $inputTask.GetAwaiter().GetResult()
-  $p.StandardInput.Close()
-  }
+  if($hasInput){$inputTask=$p.SendInput($InputText)}
   while($true){
+   if($null -ne $inputTask -and $inputTask.IsCompleted){$inputTask.GetAwaiter().GetResult()}
    foreach($s in $streams){
     if(-not $s.done -and $s.task.IsCompleted){
      $n=$s.task.GetAwaiter().GetResult()
@@ -41,7 +40,7 @@ function Invoke-BridgeSupervisedProcess {
      }
     }
    }
-   if($p.Wait(0) -and $streams[0].done -and $streams[1].done){break}
+   if($p.Wait(0) -and $streams[0].done -and $streams[1].done -and ($null -eq $inputTask -or $inputTask.IsCompleted)){break}
    if($clock.ElapsedMilliseconds -ge $limit){
     if($p.Wait(0)){$r.status='OUTPUT_TIMEOUT'}else{$r.status='TIMEOUT'}
     return $r
@@ -62,7 +61,16 @@ function Invoke-BridgeSupervisedProcess {
      if($p.StopJob(5000)){$r.termination='JOB_EMPTY_CONFIRMED'}
     }
    }catch{$r.termination='UNCONFIRMED'}
-   try{$p.Dispose()}catch{$r.termination='UNCONFIRMED';$r.status='PROCESS_ERROR'}
+   try{
+    $pending=@($inputTask)+@($streams|ForEach-Object {$_.task})
+    $release=$p.ReleaseAsync([System.Threading.Tasks.Task[]]$pending)
+    if(-not $release.Wait(5000)){throw 'Pipe cleanup deadline exceeded'}
+    if($r.termination -eq 'UNCONFIRMED'){throw 'Job termination unconfirmed'}
+   }catch{
+    $script:BridgePipeCleanupBlocked=$true
+    $r.termination='UNCONFIRMED';$r.status='CLEANUP_BLOCKED'
+    $r.stdout='';$r.stderr='';$r.exitCode=$null
+   }
   }
  }
  return $r
