@@ -5,6 +5,7 @@ using System.Text;
 using System.IO;
 using Microsoft.Win32.SafeHandles;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Dolevi.Bridge {
  public sealed class JobProcess : IDisposable {
@@ -161,12 +162,30 @@ namespace Dolevi.Bridge {
   public uint ExitCode {
    get { uint code; if(!Wait(0)) throw new InvalidOperationException("Still running"); if(!GetExitCodeProcess(process,out code)) throw Error(); return code; }
   }
-  public void Dispose() {
+  // Run synchronous pipe operations off the supervisor thread.
+  public Task SendInput(string text){
+   return Task.Factory.StartNew(delegate {
+    StandardInput.WriteLine(text);
+    StandardInput.Close();
+   },CancellationToken.None,TaskCreationOptions.LongRunning,TaskScheduler.Default);
+  }
+  public Task ReleaseAsync(Task[] pending){
+   // Close kernel containment first, before waiting for any pipe operation.
+   CloseKernel();
+   return Task.Factory.StartNew(delegate {
+    foreach(Task t in pending){if(t!=null){try{t.GetAwaiter().GetResult();}catch(Exception){}}}
+    DisposeStreams();
+   },CancellationToken.None,TaskCreationOptions.LongRunning,TaskScheduler.Default);
+  }
+  void CloseKernel(){
    if(job!=IntPtr.Zero){CloseHandle(job);job=IntPtr.Zero;}
    if(process!=IntPtr.Zero){CloseHandle(process);process=IntPtr.Zero;}
+  }
+  void DisposeStreams(){
    if(StandardInput!=null){try{StandardInput.Dispose();}catch(IOException){} }
    if(StandardOutput!=null)StandardOutput.Dispose();
    if(StandardError!=null)StandardError.Dispose();
   }
+  public void Dispose(){CloseKernel();DisposeStreams();}
  }
 }
