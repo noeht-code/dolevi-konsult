@@ -3,7 +3,7 @@ param([Parameter(Mandatory=$true)][ValidateSet('Deny','ChangedEvidence','RepeatF
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'BridgeCorrectionCore.ps1')
 $root=$null;$lock=$null;$created=$false;$pilotState=$null
-$report=[ordered]@{pilot='B3.3';scenario=$Scenario;status='NOT_STARTED';attempts=0;protocol='NOT_RUN';inspection='NOT_RUN';cleanup='NOT_REQUIRED';publication=$false}
+$report=[ordered]@{pilot='B3.3';scenario=$Scenario;status='NOT_STARTED';attempts=0;codexCalls=0;protocol='NOT_RUN';inspection='NOT_RUN';cleanup='NOT_REQUIRED';publication=$false}
 try{
  $cmd=Get-Command codex.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1
  $expected=Join-Path $env:LOCALAPPDATA 'Programs\OpenAI\Codex\bin\codex.exe'
@@ -38,7 +38,8 @@ try{
  try{$taskHash=([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($task)))).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}
  Write-Host "Local pilot task hash: $taskHash"
  Write-Host (Get-BridgeCodexPrompt Initial)
- Write-Host 'After an independently passing initial result, trusted pilot code will inject WRONG into the fixture.'
+ if($Scenario -eq 'ProcessFailure'){Write-Host 'This scenario uses a supervised PowerShell exit 7 fixture instead of Codex.'}
+ else{Write-Host 'After an independently passing initial result, trusted pilot code will inject WRONG into the fixture.'}
  Write-Host "Scenario: $Scenario. Correction requires a separate JA."
  Write-Host 'Deny: enter NEJ at correction prompt. Other scenarios: enter JA if prompted.'
  Write-Host 'Use existing ChatGPT login only; no paid API authorization.'
@@ -87,7 +88,8 @@ try{
   $approve={param($workspace,$directory,$evidence)
    $report['evidenceDigest']=$evidence.digest
    $report['evidence']=$evidence
-   $approvalPath=Request-BridgeLocalApproval $workspace $directory $evidence
+   try{$approvalPath=Request-BridgeLocalApproval $workspace $directory $evidence}
+   catch{if($_.Exception.Message -ceq 'Correction not approved'){$report['explicitDenial']=$true};throw}
    $report['approvalSaved']=$true
    if($Scenario -eq 'ChangedEvidence'){
     [IO.File]::WriteAllBytes((Join-Path $workspace 'bridge-pr-smoke.txt'),[Text.Encoding]::ASCII.GetBytes('OTHER'))
@@ -114,7 +116,7 @@ try{
   $report['markerExists']=Test-Path -LiteralPath $marker -PathType Leaf
   $pass=$false
   switch($Scenario){
-   'Deny' {$pass=$result.status -ceq 'STOPPED' -and $report.attempts -eq 1 -and $report.codexCalls -eq 1 -and $report.injectedInspection -ceq 'FIXTURE_CONTENT_FAIL' -and $result.history[-1] -ceq 'APPROVAL_REJECTED' -and -not $report.markerExists -and -not (Test-Path -LiteralPath (Join-Path $pilotState 'correction-1.approval.json'))}
+   'Deny' {$pass=$report.explicitDenial -and $result.status -ceq 'STOPPED' -and $report.attempts -eq 1 -and $report.codexCalls -eq 1 -and $report.injectedInspection -ceq 'FIXTURE_CONTENT_FAIL' -and $result.history[-1] -ceq 'APPROVAL_REJECTED' -and -not $report.markerExists -and -not (Test-Path -LiteralPath (Join-Path $pilotState 'correction-1.approval.json'))}
    'ChangedEvidence' {$pass=$result.status -ceq 'STOPPED' -and $report.attempts -eq 1 -and $report.codexCalls -eq 1 -and $report.approvalSaved -and $report.changedHash -and $report.changedHash -ceq $inspection.observedHash -and $result.history[-1] -ceq 'APPROVAL_REJECTED' -and -not $report.markerExists}
    'RepeatFailure' {$pass=$result.status -ceq 'STOPPED' -and $report.attempts -eq 2 -and $report.codexCalls -eq 2 -and $result.consumed -and $report.consumedBeforeCorrection -and $report.markerExists -and $report.correctionBeforeInjection -ceq 'PASS' -and $inspection.outcome -ceq 'FIXTURE_CONTENT_FAIL'}
    'ProcessFailure' {$pass=$result.status -ceq 'MANUAL_REVIEW' -and $report.attempts -eq 1 -and -not $report.codexCalls -and $report.processStatus -ceq 'NONZERO_EXIT' -and $report.processExit -eq 7 -and $report.processRejected -and $result.history[-1] -ceq 'OPERATIONAL_FAILURE' -and -not $report.markerExists}
@@ -122,8 +124,11 @@ try{
     if($result.status -ceq 'STOPPED' -and $report.attempts -eq 2 -and $report.codexCalls -eq 2 -and $result.consumed -and $report.consumedBeforeCorrection -and $report.markerExists -and $report.correctionBeforeInjection -ceq 'PASS' -and $inspection.observedHash -ceq $report.evidence.observedHash){
      $before=[IO.File]::ReadAllText($marker)
      try{Use-BridgeStoredApproval $root $pilotState $report.evidence $taskHash $base | Out-Null;$report['replayRejected']=$false}
-     catch [System.IO.IOException]{$report['replayRejected']=$true}
-     catch {$report['replayRejected']=$false}
+     catch {
+      $ex=$_.Exception
+      while($ex.InnerException){$ex=$ex.InnerException}
+      $report['replayRejected']=($ex -is [IO.IOException] -and (($ex.HResult -band 65535) -in @(80,183)))
+     }
      $pass=$report.replayRejected -and $before -ceq $report.evidence.digest -and [IO.File]::ReadAllText($marker) -ceq $before
     }
    }
