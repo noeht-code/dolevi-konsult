@@ -52,7 +52,7 @@ function Assert-BridgePilotEnvironment([string]$TrustedDirectory){
   Write-Host "$n : $exe"
   Write-Host ('SHA256: '+(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash)
  }
- }
+}
 function Invoke-BridgeIsolatedGitEnvironment([scriptblock]$Action){
  $settings=@{GIT_CONFIG_NOSYSTEM='1';GIT_CONFIG_GLOBAL='NUL';GIT_TERMINAL_PROMPT='0';GIT_LFS_SKIP_SMUDGE='1'}
  $previous=@{}
@@ -66,10 +66,10 @@ function Invoke-BridgeIsolatedGitEnvironment([scriptblock]$Action){
 }
 function Assert-BridgeIsolatedGitConfig([string]$TrustedDirectory){
  $git=(Get-Command git.exe -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
- $r=Invoke-BridgeSupervisedProcess $git 'config --list --name-only' $TrustedDirectory '' 30
+ $r=Invoke-BridgeSupervisedProcess $git 'config --no-includes --list --name-only' $TrustedDirectory '' 30
  if($r.status -cne 'EXITED' -or $r.exitCode -ne 0 -or $r.termination -cne 'NOT_REQUIRED'){throw 'PILOT_CONFIG_READ'}
  foreach($key in ($r.stdout -split '\r?\n')){
-  if($key -match '^(filter\.|url\.|include\.|includeif\.|core\.(sshcommand|fsmonitor|hookspath|attributesfile)|diff\..*\.command|credential\.(.*\.)?helper)'){throw "PILOT_CONFIG_REJECTED: $key"}
+  if($key -match '^(filter\.|url\.|include\.|includeif\.|core\.(sshcommand|fsmonitor|hookspath|attributesfile|worktree|gitproxy|pager)|diff\..*\.(command|textconv)|alias\.|credential\.(.*\.)?helper)'){throw "PILOT_CONFIG_REJECTED: $key"}
  }
 }
 
