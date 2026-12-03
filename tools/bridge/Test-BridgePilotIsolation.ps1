@@ -1,0 +1,40 @@
+$ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'BridgePilotPreflight.ps1')
+function Check($ok,$name){if(-not $ok){throw $name};Write-Host "PASS: $name"}
+function Reject([scriptblock]$action){try{& $action|Out-Null;return $false}catch{return $true}}
+$root=Join-Path ([IO.Path]::GetTempPath()) ('bridge-isolation-'+[guid]::NewGuid().ToString('N'))
+[void][IO.Directory]::CreateDirectory($root)
+$old=$env:GIT_CONFIG_GLOBAL
+$oldSystem=$env:GIT_CONFIG_NOSYSTEM
+try{
+ $config=Join-Path $root 'global.gitconfig'
+ [IO.File]::WriteAllText($config,"[filter "+[char]34+"lfs"+[char]34+"]"+[Environment]::NewLine+" clean = synthetic-command")
+ $env:GIT_CONFIG_GLOBAL=$config
+ $env:GIT_CONFIG_NOSYSTEM='1'
+ Check (Reject {Assert-BridgeIsolatedGitConfig $root}) 'Ambient filter rejected'
+ Invoke-BridgeIsolatedGitEnvironment {
+  Check ($env:GIT_CONFIG_GLOBAL -ceq 'NUL' -and $env:GIT_CONFIG_NOSYSTEM -ceq '1') 'Scoped configuration active'
+  Assert-BridgeIsolatedGitConfig $root
+  Check $true 'Ambient filter excluded'
+  Invoke-BridgePublicationGit $root 'init -q'|Out-Null
+  Invoke-BridgePublicationGit $root '-c user.name=Bridge -c user.email=bridge@example.invalid -c commit.gpgsign=false commit --allow-empty -qm baseline'|Out-Null
+  $base=Invoke-BridgePublicationGit $root 'rev-parse HEAD'
+  # Synthetic global config is outside the trusted tree after moving into a child repo.
+  Remove-Item -LiteralPath $config
+  Assert-BridgeTrustedRevision $root $base
+  Check $true 'Exact clean revision accepted'
+  Check (Reject {Assert-BridgeTrustedRevision $root ('0'*40)}) 'Wrong revision rejected'
+  [IO.File]::WriteAllText((Join-Path $root 'extra.txt'),'synthetic')
+  Check (Reject {Assert-BridgeTrustedRevision $root $base}) 'Dirty revision rejected'
+  Invoke-BridgePublicationGit $root 'config credential.helper synthetic-command'|Out-Null
+  Check (Reject {Assert-BridgeIsolatedGitConfig $root}) 'Local credential helper rejected'
+ }
+ Check ($env:GIT_CONFIG_GLOBAL -ceq $config) 'Environment restored after success'
+ Check (Reject {Invoke-BridgeIsolatedGitEnvironment {throw 'synthetic'}}) 'Exception propagated'
+ Check ($env:GIT_CONFIG_GLOBAL -ceq $config) 'Environment restored after exception'
+ Write-Host 'PILOT ISOLATION TESTS PASS: 10'
+}finally{
+ $env:GIT_CONFIG_GLOBAL=$old
+ $env:GIT_CONFIG_NOSYSTEM=$oldSystem
+ Remove-Item -LiteralPath $root -Recurse -Force
+}
