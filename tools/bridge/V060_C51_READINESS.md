@@ -17,3 +17,11 @@ At 6d28f30 first targeted worker run failed PUBLICATION_GIT_FAILED before scenar
 ## Windows verification at e17787d
 
 All 54 syntax checks and 16 component suites passed (320 functional checks). Five additional worker suites passed 56 checks each. Two supervisor stress suites each passed 100 Git invocations, natural settlements=0, and persistent child rejection. Original intermittent failure did not recur; positive natural settlement path was not observed in Git stress. Host readiness stopped at TRUSTED_TREE_DIRTY before environment or remote checks. Exact dirty entry unknown. Inspect git status --porcelain --untracked-files=all --ignored without deleting or resetting anything. Pilot and initialization remain disabled.
+
+## C5.1B — read-only trusted environment checkpoint
+
+Manual standard and Bridge-configured status both exited 0 with no output. Supervised status returned an empty string. Separate host readiness accepted the tree and located git/gh/codex, then rejected filter.lfs.clean. Earlier transient TRUSTED_TREE_DIRTY remains unexplained.
+
+Commits c3a38f2, 3396dab, b7ff64a, 993a51d, 8e43eb1 implement scoped process environment (GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=NUL, GIT_TERMINAL_PROMPT=0, GIT_LFS_SKIP_SMUDGE=1), restoration in finally, ambient override checks, executable directory checks and SHA256 inventory, explicit expected HEAD and clean status, local config checks without include expansion, and ten synthetic isolation assertions. Host diagnostic uses scoped environment for read-only Git and gh GET. Expected 330 functional checks in 17 suites; not yet Windows verified. No global config changes. NUL behavior must be verified on Windows.
+
+This is not yet a production execution environment: disabled initialization and attended pilot remain disabled; isolated Git push authentication, actual clone, per-workspace config validation, executable allowlist/pinning and independent trusted script provenance, environment allowlisting and remaining C5 gates are outstanding. HEAD check is not independent proof of script bytes before execution; SHA256 inventory is not authenticity verification. No remote mutation or Codex execution authorized by this checkpoint.
