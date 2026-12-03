@@ -19,6 +19,7 @@ try{
  Write-BridgeGuardRecord (Join-Path $g.state "publication-receipt-$id.json") @{runId=$id;branch=$branch;head=$head;pr=123;draft=$true}
  Write-BridgeGuardRecord (Join-Path $g.state "report-intent-$id.json") @{runId=$id;branch=$branch;head=$head;pr=123;issue=42;taskHash=$run.taskHash}
  Write-BridgeGuardRecord (Join-Path $g.state "report-receipt-$id.json") @{runId=$id;confirmed=$true}
+ Write-BridgeGuardRecord (Join-Path $g.state "workspace-$id.json") @{runId=$id;source=(Join-Path $root ('agent-'+$id));destination=(Join-Path $root ('publication-'+$id))}
  Complete-BridgeGuardRun $g $run PASS $true $true
  Assert-BridgePilotHistory $g
  Check $true 'Complete normal history accepted'
