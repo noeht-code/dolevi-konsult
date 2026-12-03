@@ -40,6 +40,7 @@ function Invoke-BridgeWorkerTask {
   Complete-BridgeGuardRun $Guard $run PASS $true $true
   return @{status='PASS';branch=$branch;head=$head;pr=$pr;attempts=$r.attempts}
  }catch{
+  if($_.Exception.Message -match '\APUBLICATION_GIT_FAILED status=[A-Z_]+ exit=[0-9-]* termination=[A-Z_]+ active=[0-9]* errorType=[A-Za-z0-9.]* hresult=[0-9-]* operation=[A-Za-z0-9-]+\z'){Write-Host $_.Exception.Message}
   $Guard.blocked=$true
   if($run -and -not (Test-Path -LiteralPath (Join-Path $Guard.state 'halt.json'))){
    $reason='OPERATIONAL_FAILURE'
