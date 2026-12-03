@@ -2,14 +2,15 @@ param([Parameter(Mandatory=$true)][int]$Issue)
 $ErrorActionPreference='Stop'
 # Deliberate gate: Package 3 must review and enable this entry point.
 throw 'PILOT_DISABLED_PENDING_PACKAGE_3'
-. (Join-Path $PSScriptRoot 'BridgeWorkerHost.ps1')
+. (Join-Path $PSScriptRoot 'BridgePilotPreflight.ps1')
 if($Issue -le 0){throw 'INVALID_ISSUE'}
 if($env:OPENAI_API_KEY -or $env:CODEX_API_KEY){throw 'API_KEY_NOT_AUTHORIZED'}
 $trustedDirectory=$PSScriptRoot
+Assert-BridgePilotEnvironment $trustedDirectory
 $guardRoot=Join-Path $env:LOCALAPPDATA 'DoleviBridge'
 $g=Enter-BridgeGuard $guardRoot
 try{
- Assert-BridgeGuardReady $g
+ Assert-BridgePilotHistory $g
  Assert-BridgeGuardDirectory (Join-Path $guardRoot 'claims')
  $identity=Get-BridgeRemoteIdentity $Issue $trustedDirectory
  Write-Host ($identity|ConvertTo-Json -Compress)
@@ -25,6 +26,8 @@ try{
  $execute={param($w,$phase) Invoke-BridgeCodexAdapter $w $phase}
  $approve={param($w,$s,$e) Request-BridgeLocalApproval $w $s $e}
  $provision={
+  $active=Read-BridgeGuardRecord (Join-Path $g.state 'active-run.json')
+  Write-BridgeGuardRecord (Join-Path $g.state ('workspace-'+$active.runId+'.json')) @{runId=$active.runId;source=$source;destination=$destination}
   New-BridgeHostWorkspace $parent ('agent-'+$id) $identity.base|Out-Null
   New-BridgeHostWorkspace $parent ('publication-'+$id) $identity.base|Out-Null
  }
