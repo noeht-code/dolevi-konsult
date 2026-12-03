@@ -1,11 +1,11 @@
 # Trusted orchestration; callbacks are host code, never task-supplied.
 . (Join-Path $PSScriptRoot 'BridgePublication.ps1')
 function Invoke-BridgeWorkerTask {
- param($Guard,$Identity,[string]$Source,[string]$Destination,[scriptblock]$Refresh,[scriptblock]$Execute,[scriptblock]$Approve,[scriptblock]$Push,[scriptblock]$CreatePR,[scriptblock]$Report,[scriptblock]$Cleanup)
+ param($Guard,$Identity,[string]$Source,[string]$Destination,[scriptblock]$Refresh,[scriptblock]$Execute,[scriptblock]$Approve,[scriptblock]$Push,[scriptblock]$CreatePR,[scriptblock]$Report,[scriptblock]$Cleanup,[scriptblock]$Provision)
  $ErrorActionPreference='Stop'
  $run=$null;$stage='RUNNER';$branch=$null;$head=$null;$pr=$null
  try{
-  $r=Invoke-BridgeTrustedRunner $Guard $Identity $Source $Refresh $Execute $Approve
+  $r=Invoke-BridgeTrustedRunner $Guard $Identity $Source $Refresh $Execute $Approve $Provision
   $run=$r.run
   if($r.status -cne 'READY_FOR_PUBLICATION_CHECKS'){throw 'RUNNER_REJECTED'}
   $stage='COMMIT'
@@ -20,6 +20,7 @@ function Invoke-BridgeWorkerTask {
   Assert-BridgePublishedRef $receipt $branch $head
   Assert-BridgeSameTask $Identity (& $Refresh)
   $stage='PR'
+  Write-BridgeGuardRecord (Join-Path $Guard.state ('pr-intent-'+$run.runId+'.json')) @{runId=$run.runId;branch=$branch;head=$head;base=$Identity.base}
   $receipt=& $CreatePR $branch $head $Identity.base
   Assert-BridgePublishedPR $receipt $branch $head $Identity.base
   $pr=$receipt.number
@@ -29,6 +30,7 @@ function Invoke-BridgeWorkerTask {
   Add-BridgeGuardEvent $Guard $run CLEANUP_CONFIRMED
   $stage='REPORT'
   $summary=@{schema='dolevi-result-2';issue=$Identity.issue;taskHash=$Identity.taskHash;runId=$run.runId;status='PASS';branch=$branch;head=$head;pr=$pr;attempts=$r.attempts;cleanup=$true}
+  Write-BridgeGuardRecord (Join-Path $Guard.state ('report-intent-'+$run.runId+'.json')) $summary
   if((& $Report $summary) -cne 'REPORT_CONFIRMED'){throw 'REPORT_UNCONFIRMED'}
   $stage='COMPLETE'
   # Preserve intent under a run-specific filename before removing active marker.
