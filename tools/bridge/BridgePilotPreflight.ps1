@@ -17,12 +17,14 @@ function Assert-BridgePilotHistory($Guard){
   $corrected='RUN_CREATED,APPROVAL_CONSUMED,CODEX_STARTED,CODEX_COMPLETED,FIXTURE_CONTENT_FAIL,AWAIT_CORRECTION_APPROVAL,CORRECTION_APPROVED,CORRECTION_STARTED,CODEX_COMPLETED,INDEPENDENT_TEST_PASS,PUBLICATION_STARTED,PUBLICATION_CONFIRMED,CLEANUP_CONFIRMED,RUN_COMPLETED'
   if(($phases -join ',') -cnotin @($normal,$corrected) -or $r.outcome -cne 'PASS'){throw 'PILOT_PHASE_SEQUENCE'}
   $records=@{}
-  foreach($prefix in @('publication','pr-intent','publication-receipt','report-intent','report-receipt')){
+  foreach($prefix in @('publication','pr-intent','publication-receipt','report-intent','report-receipt','workspace')){
    $name=$prefix+'-'+$id+'.json'
    $expected[$name]=$true
    $records[$prefix]=Read-BridgeGuardRecord (Join-Path $Guard.state $name)
    if($records[$prefix].runId -cne $id){throw 'PILOT_RECEIPT_ID'}
   }
+  $w=$records.workspace
+  if($w.source -isnot [string] -or $w.destination -isnot [string] -or [IO.Path]::GetFileName($w.source) -cnotmatch '\Aagent-[a-f0-9]{32}\z' -or [IO.Path]::GetFileName($w.destination) -cne ([IO.Path]::GetFileName($w.source).Replace('agent-','publication-')) -or [IO.Path]::GetDirectoryName($w.source) -cne [IO.Path]::GetDirectoryName($w.destination) -or (Test-Path -LiteralPath $w.source) -or (Test-Path -LiteralPath $w.destination)){throw 'PILOT_WORKSPACE_HISTORY'}
   $p=$records.publication;$q=$records['pr-intent'];$a=$records['publication-receipt'];$b=$records['report-intent'];$c=$records['report-receipt']
   Assert-BridgeHostPublicationIdentity $p.branch $p.head
   if($p.branch -cne ('bridge/v060-pilot-'+$r.issue+'-'+$id)){throw 'PILOT_BRANCH_BINDING'}
