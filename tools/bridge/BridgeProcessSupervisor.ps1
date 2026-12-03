@@ -47,8 +47,17 @@ function Invoke-BridgeSupervisedProcess {
    }
    Start-Sleep -Milliseconds 10
   }
+  # Process exit and job accounting need not become observable simultaneously.
+  # Never accept a job emptied by forced termination as successful.
+  $settleDeadline=[Math]::Min([long]$limit,($clock.ElapsedMilliseconds+1000))
   $r.activeProcesses=$p.ActiveProcesses
+  $r.initialActiveProcesses=$r.activeProcesses
+  while($r.activeProcesses -ne 0 -and $clock.ElapsedMilliseconds -lt $settleDeadline){
+   Start-Sleep -Milliseconds 10
+   $r.activeProcesses=$p.ActiveProcesses
+  }
   if($r.activeProcesses -ne 0){$r.status='DESCENDANTS_ACTIVE';return $r}
+  if($clock.ElapsedMilliseconds -ge $limit){$r.status='TIMEOUT';return $r}
   $r.stdout=$streams[0].text.ToString()
   $r.stderr=$streams[1].text.ToString()
   $r.exitCode=$p.ExitCode
