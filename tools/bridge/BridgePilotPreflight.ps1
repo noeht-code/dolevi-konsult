@@ -1,6 +1,9 @@
 # Read-only checks; no initialization, Codex execution or remote mutation.
 . (Join-Path $PSScriptRoot 'BridgeWorkerHost.ps1')
 function Assert-BridgePilotHistory($Guard){
+ $ErrorActionPreference='Stop'
+ Assert-BridgeGuardDirectory $Guard.state
+ if(@(Get-ChildItem -LiteralPath (Join-Path $Guard.state 'journal') -Force | Select-Object -First 1601).Count -gt 1600){throw 'PILOT_HISTORY_LIMIT'}
  Assert-BridgeGuardReady $Guard
  $results=@(Get-ChildItem -LiteralPath (Join-Path $Guard.state 'results') -Force)
  $events=@(Get-ChildItem -LiteralPath (Join-Path $Guard.state 'journal') -Force)
@@ -22,6 +25,7 @@ function Assert-BridgePilotHistory($Guard){
   }
   $p=$records.publication;$q=$records['pr-intent'];$a=$records['publication-receipt'];$b=$records['report-intent'];$c=$records['report-receipt']
   Assert-BridgeHostPublicationIdentity $p.branch $p.head
+  if($p.branch -cne ('bridge/v060-pilot-'+$r.issue+'-'+$id)){throw 'PILOT_BRANCH_BINDING'}
   if($p.base -cne $r.base -or $q.base -cne $r.base -or $b.taskHash -cne $r.taskHash -or $b.issue -ne $r.issue -or $a.pr -le 0 -or $a.draft -isnot [bool] -or -not $a.draft -or $b.pr -ne $a.pr -or $c.confirmed -isnot [bool] -or -not $c.confirmed){throw 'PILOT_RECEIPT_BINDING'}
   foreach($x in @($q,$a,$b)){if($x.branch -cne $p.branch -or $x.head -cne $p.head){throw 'PILOT_PUBLICATION_BINDING'}}
  }
@@ -32,7 +36,7 @@ function Assert-BridgePilotHistory($Guard){
 }
 function Assert-BridgePilotEnvironment([string]$TrustedDirectory){
  Assert-BridgeGuardDirectory $TrustedDirectory
- foreach($n in @('OPENAI_API_KEY','CODEX_API_KEY','GH_TOKEN','GITHUB_TOKEN','GH_HOST','GH_REPO','GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_CONFIG','GIT_CONFIG_COUNT','GIT_CONFIG_PARAMETERS','GIT_TEMPLATE_DIR','GIT_SSH','GIT_SSH_COMMAND','GIT_ASKPASS','GIT_EXTERNAL_DIFF')){
+ foreach($n in @('OPENAI_API_KEY','CODEX_API_KEY','GH_TOKEN','GITHUB_TOKEN','GH_HOST','GH_REPO','GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_CONFIG','GIT_CONFIG_COUNT','GIT_CONFIG_PARAMETERS','GIT_TEMPLATE_DIR','GIT_SSH','GIT_SSH_COMMAND','GIT_ASKPASS','GIT_EXTERNAL_DIFF','GIT_CONFIG_GLOBAL','GIT_CONFIG_SYSTEM','GIT_CONFIG_NOSYSTEM','GIT_COMMON_DIR','GIT_NAMESPACE','GIT_EXEC_PATH','GH_CONFIG_DIR')){
   if([Environment]::GetEnvironmentVariable($n)){throw "PILOT_ENVIRONMENT_REJECTED: $n"}
  }
  foreach($n in @('git.exe','gh.exe','codex.exe')){
