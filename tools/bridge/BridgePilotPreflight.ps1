@@ -41,16 +41,43 @@ function Assert-BridgePilotEnvironment([string]$TrustedDirectory){
  foreach($n in @('OPENAI_API_KEY','CODEX_API_KEY','GH_TOKEN','GITHUB_TOKEN','GH_HOST','GH_REPO','GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_CONFIG','GIT_CONFIG_COUNT','GIT_CONFIG_PARAMETERS','GIT_TEMPLATE_DIR','GIT_SSH','GIT_SSH_COMMAND','GIT_ASKPASS','GIT_EXTERNAL_DIFF','GIT_CONFIG_GLOBAL','GIT_CONFIG_SYSTEM','GIT_CONFIG_NOSYSTEM','GIT_COMMON_DIR','GIT_NAMESPACE','GIT_EXEC_PATH','GH_CONFIG_DIR')){
   if([Environment]::GetEnvironmentVariable($n)){throw "PILOT_ENVIRONMENT_REJECTED: $n"}
  }
+ foreach($entry in @(Get-ChildItem Env:)){
+  if($entry.Name -match '^(GIT_CONFIG_KEY_|GIT_CONFIG_VALUE_|GIT_TRACE|GIT_SSL_NO_VERIFY|GIT_PROXY_COMMAND|GH_DEBUG)'){throw "PILOT_ENVIRONMENT_REJECTED: $($entry.Name)"}
+ }
  foreach($n in @('git.exe','gh.exe','codex.exe')){
   $exe=(Get-Command $n -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
   $f=Get-Item -LiteralPath $exe -Force
   if($f.PSIsContainer -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'PILOT_EXECUTABLE'}
+  Assert-BridgeGuardDirectory $f.DirectoryName
   Write-Host "$n : $exe"
+  Write-Host ('SHA256: '+(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash)
  }
+ }
+function Invoke-BridgeIsolatedGitEnvironment([scriptblock]$Action){
+ $settings=@{GIT_CONFIG_NOSYSTEM='1';GIT_CONFIG_GLOBAL='NUL';GIT_TERMINAL_PROMPT='0';GIT_LFS_SKIP_SMUDGE='1'}
+ $previous=@{}
+ foreach($n in $settings.Keys){$previous[$n]=[Environment]::GetEnvironmentVariable($n,'Process')}
+ try{
+  foreach($n in $settings.Keys){[Environment]::SetEnvironmentVariable($n,$settings[$n],'Process')}
+  & $Action
+ }finally{
+  foreach($n in $settings.Keys){[Environment]::SetEnvironmentVariable($n,$previous[$n],'Process')}
+ }
+}
+function Assert-BridgeIsolatedGitConfig([string]$TrustedDirectory){
  $git=(Get-Command git.exe -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
  $r=Invoke-BridgeSupervisedProcess $git 'config --list --name-only' $TrustedDirectory '' 30
- if($r.status -cne 'EXITED' -or $r.exitCode -ne 0){throw 'PILOT_CONFIG_READ'}
+ if($r.status -cne 'EXITED' -or $r.exitCode -ne 0 -or $r.termination -cne 'NOT_REQUIRED'){throw 'PILOT_CONFIG_READ'}
  foreach($key in ($r.stdout -split '\r?\n')){
-  if($key -match '^(filter\.|url\.|include\.|includeif\.|core\.(sshcommand|fsmonitor|hookspath|attributesfile)|diff\..*\.command|credential\..*helper)'){throw "PILOT_CONFIG_REJECTED: $key"}
+  if($key -match '^(filter\.|url\.|include\.|includeif\.|core\.(sshcommand|fsmonitor|hookspath|attributesfile)|diff\..*\.command|credential\.(.*\.)?helper)'){throw "PILOT_CONFIG_REJECTED: $key"}
  }
+}
+
+function Assert-BridgeTrustedRevision([string]$Directory,[string]$ExpectedRevision){
+ if($ExpectedRevision -cnotmatch '\A[a-f0-9]{40}\z'){throw 'EXPECTED_REVISION_REQUIRED'}
+ $actual=Invoke-BridgePublicationGit $Directory 'rev-parse HEAD'
+ if($actual -cne $ExpectedRevision){throw 'TRUSTED_REVISION_MISMATCH'}
+ $status=Invoke-BridgePublicationGit $Directory 'status --porcelain --untracked-files=all --ignored'
+ if($status -isnot [string] -or $status -cne ''){throw 'TRUSTED_TREE_DIRTY'}
+ Write-Host "REVISION: $actual"
 }
