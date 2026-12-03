@@ -24,6 +24,7 @@ function Invoke-BridgeWorkerTask {
   $receipt=& $CreatePR $branch $head $Identity.base
   Assert-BridgePublishedPR $receipt $branch $head $Identity.base
   $pr=$receipt.number
+  Write-BridgeGuardRecord (Join-Path $Guard.state ('publication-receipt-'+$run.runId+'.json')) @{runId=$run.runId;branch=$branch;head=$head;pr=$pr;draft=$true}
   Add-BridgeGuardEvent $Guard $run PUBLICATION_CONFIRMED
   $stage='CLEANUP'
   if((& $Cleanup $Source $Destination) -cne 'CLEANUP_CONFIRMED' -or (Test-Path -LiteralPath $Source) -or (Test-Path -LiteralPath $Destination)){throw 'CLEANUP_UNCONFIRMED'}
@@ -32,6 +33,7 @@ function Invoke-BridgeWorkerTask {
   $summary=@{schema='dolevi-result-2';issue=$Identity.issue;taskHash=$Identity.taskHash;runId=$run.runId;status='PASS';branch=$branch;head=$head;pr=$pr;attempts=$r.attempts;cleanup=$true}
   Write-BridgeGuardRecord (Join-Path $Guard.state ('report-intent-'+$run.runId+'.json')) $summary
   if((& $Report $summary) -cne 'REPORT_CONFIRMED'){throw 'REPORT_UNCONFIRMED'}
+  Write-BridgeGuardRecord (Join-Path $Guard.state ('report-receipt-'+$run.runId+'.json')) @{runId=$run.runId;confirmed=$true}
   $stage='COMPLETE'
   # Preserve intent under a run-specific filename before removing active marker.
   [IO.File]::Move((Join-Path $Guard.state 'publication-intent.json'),(Join-Path $Guard.state ('publication-'+$run.runId+'.json')))
