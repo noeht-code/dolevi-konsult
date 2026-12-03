@@ -1,0 +1,50 @@
+# Read-only checks; no initialization, Codex execution or remote mutation.
+. (Join-Path $PSScriptRoot 'BridgeWorkerHost.ps1')
+function Assert-BridgePilotHistory($Guard){
+ Assert-BridgeGuardReady $Guard
+ $results=@(Get-ChildItem -LiteralPath (Join-Path $Guard.state 'results') -Force)
+ $events=@(Get-ChildItem -LiteralPath (Join-Path $Guard.state 'journal') -Force)
+ if($results.Count -gt 100 -or $events.Count -gt 1600){throw 'PILOT_HISTORY_LIMIT'}
+ $expected=@{}
+ foreach($f in $results){
+  $r=Read-BridgeGuardRecord $f.FullName
+  $id=$r.runId
+  $phases=@($events|Where-Object {$_.Name.StartsWith($id+'-')}|Sort-Object Name|ForEach-Object {(Read-BridgeGuardRecord $_.FullName).phase})
+  $normal='RUN_CREATED,APPROVAL_CONSUMED,CODEX_STARTED,CODEX_COMPLETED,INDEPENDENT_TEST_PASS,PUBLICATION_STARTED,PUBLICATION_CONFIRMED,CLEANUP_CONFIRMED,RUN_COMPLETED'
+  $corrected='RUN_CREATED,APPROVAL_CONSUMED,CODEX_STARTED,CODEX_COMPLETED,FIXTURE_CONTENT_FAIL,AWAIT_CORRECTION_APPROVAL,CORRECTION_APPROVED,CORRECTION_STARTED,CODEX_COMPLETED,INDEPENDENT_TEST_PASS,PUBLICATION_STARTED,PUBLICATION_CONFIRMED,CLEANUP_CONFIRMED,RUN_COMPLETED'
+  if(($phases -join ',') -cnotin @($normal,$corrected) -or $r.outcome -cne 'PASS'){throw 'PILOT_PHASE_SEQUENCE'}
+  $records=@{}
+  foreach($prefix in @('publication','pr-intent','publication-receipt','report-intent','report-receipt')){
+   $name=$prefix+'-'+$id+'.json'
+   $expected[$name]=$true
+   $records[$prefix]=Read-BridgeGuardRecord (Join-Path $Guard.state $name)
+   if($records[$prefix].runId -cne $id){throw 'PILOT_RECEIPT_ID'}
+  }
+  $p=$records.publication;$q=$records['pr-intent'];$a=$records['publication-receipt'];$b=$records['report-intent'];$c=$records['report-receipt']
+  Assert-BridgeHostPublicationIdentity $p.branch $p.head
+  if($p.base -cne $r.base -or $q.base -cne $r.base -or $b.taskHash -cne $r.taskHash -or $b.issue -ne $r.issue -or $a.pr -le 0 -or $a.draft -isnot [bool] -or -not $a.draft -or $b.pr -ne $a.pr -or $c.confirmed -isnot [bool] -or -not $c.confirmed){throw 'PILOT_RECEIPT_BINDING'}
+  foreach($x in @($q,$a,$b)){if($x.branch -cne $p.branch -or $x.head -cne $p.head){throw 'PILOT_PUBLICATION_BINDING'}}
+ }
+ foreach($f in @(Get-ChildItem -LiteralPath $Guard.state -Force)){
+  if($f.Name -cin @('initialized.json','approvals','corrections','results','journal')){continue}
+  if(-not $expected.ContainsKey($f.Name)){throw 'PILOT_UNRECONCILED_STATE'}
+ }
+}
+function Assert-BridgePilotEnvironment([string]$TrustedDirectory){
+ Assert-BridgeGuardDirectory $TrustedDirectory
+ foreach($n in @('OPENAI_API_KEY','CODEX_API_KEY','GH_TOKEN','GITHUB_TOKEN','GH_HOST','GH_REPO','GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_CONFIG','GIT_CONFIG_COUNT','GIT_CONFIG_PARAMETERS','GIT_TEMPLATE_DIR','GIT_SSH','GIT_SSH_COMMAND','GIT_ASKPASS','GIT_EXTERNAL_DIFF')){
+  if([Environment]::GetEnvironmentVariable($n)){throw "PILOT_ENVIRONMENT_REJECTED: $n"}
+ }
+ foreach($n in @('git.exe','gh.exe','codex.exe')){
+  $exe=(Get-Command $n -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
+  $f=Get-Item -LiteralPath $exe -Force
+  if($f.PSIsContainer -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'PILOT_EXECUTABLE'}
+  Write-Host "$n : $exe"
+ }
+ $git=(Get-Command git.exe -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
+ $r=Invoke-BridgeSupervisedProcess $git 'config --list --name-only' $TrustedDirectory '' 30
+ if($r.status -cne 'EXITED' -or $r.exitCode -ne 0){throw 'PILOT_CONFIG_READ'}
+ foreach($key in ($r.stdout -split '\r?\n')){
+  if($key -match '^(filter\.|url\.|include\.|includeif\.|core\.(sshcommand|fsmonitor|hookspath|attributesfile)|diff\..*\.command|credential\..*helper)'){throw "PILOT_CONFIG_REJECTED: $key"}
+ }
+}
