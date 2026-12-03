@@ -16,6 +16,7 @@ function New-BridgeHostWorkspace([string]$Parent,[string]$Name,[string]$Base){
  if((Invoke-BridgePublicationGit $path 'rev-parse HEAD') -cne $Base){throw 'WORKSPACE_BASE'}
  if((Invoke-BridgePublicationGit $path 'remote get-url origin') -cne 'https://github.com/noeht-code/dolevi-konsult.git'){throw 'WORKSPACE_REMOTE'}
  if((Invoke-BridgePublicationGit $path 'status --porcelain --untracked-files=all --ignored') -cne ''){throw 'WORKSPACE_DIRTY'}
+ if($Name.StartsWith('agent-')){Invoke-BridgePublicationGit $path 'remote remove origin'|Out-Null}
  return $path
 }
 function Assert-BridgeHostPublicationIdentity([string]$Branch,[string]$Head){
@@ -47,5 +48,8 @@ function Send-BridgeHostReport([string]$Directory,$Summary){
  $raw=Invoke-BridgeHostGh $Directory "api --method POST repos/noeht-code/dolevi-konsult/issues/$issue/comments --input -" $inputJson
  $receipt=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
  if($receipt.id -le 0 -or $receipt.body -cne $body -or $receipt.issue_url -cne "https://api.github.com/repos/noeht-code/dolevi-konsult/issues/$issue"){throw 'REPORT_RECEIPT'}
+ $commentId=[long]$receipt.id
+ $readback=ConvertFrom-Json -InputObject (Invoke-BridgeHostGh $Directory "api --method GET repos/noeht-code/dolevi-konsult/issues/comments/$commentId") -ErrorAction Stop
+ if($readback.id -ne $commentId -or $readback.body -cne $body -or $readback.issue_url -cne $receipt.issue_url){throw 'REPORT_READBACK'}
  return 'REPORT_CONFIRMED'
 }
