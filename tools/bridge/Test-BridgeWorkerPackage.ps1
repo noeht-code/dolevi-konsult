@@ -40,6 +40,7 @@ try{
   $report={param($summary) $script:reports++;if($scenario -eq 'ReportFailure'){throw 'Synthetic report failure'};'REPORT_CONFIRMED'}
   $cleanup={param($a,$b) if($scenario -eq 'CleanupFailure'){throw 'Synthetic cleanup failure'};Remove-Item -LiteralPath $a,$b -Recurse -Force;'CLEANUP_CONFIRMED'}
   $result=Invoke-BridgeWorkerTask $g $identity $source $destination $refresh $execute $approve $push $create $report $cleanup $provision
+  Write-Host ('DIAGNOSTIC '+$scenario+' '+($result|ConvertTo-Json -Compress)+' calls='+$script:executions+','+$script:pushes+','+$script:prs+','+$script:reports)
   $success=$scenario -in @('Normal','Injected')
   Check (($result.status -ceq 'PASS') -eq $success) "$scenario status"
   $expectedExec=1;if($scenario -eq 'Injected'){$expectedExec=2};if($scenario -eq 'ProvisionFailure'){$expectedExec=0}
