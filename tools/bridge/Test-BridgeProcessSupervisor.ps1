@@ -52,4 +52,20 @@ $script:BridgePipeCleanupBlocked=$true
 $r=Run 'exit 0'
 Check ($r.status -eq 'CLEANUP_BLOCKED' -and $r.termination -eq 'UNCONFIRMED') 'Cleanup latch rejects next launch'
 $script:BridgePipeCleanupBlocked=$false
+$git=(Get-Command git.exe -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
+$settled=0
+for($i=0;$i -lt 100;$i++){
+ $r=Invoke-BridgeSupervisedProcess $git '--version' $root '' 15
+ if($r.status -cne 'EXITED' -or $r.exitCode -ne 0 -or $r.activeProcesses -ne 0 -or $r.termination -cne 'NOT_REQUIRED'){throw ('Git stress failed iteration '+$i+' status='+$r.status+' active='+$r.activeProcesses)}
+ if($r.initialActiveProcesses -gt 0){$settled++}
+}
+Check $true "100 short Git processes; natural settlements=$settled"
+# A child with separate redirected streams must not be mistaken for an empty job.
+$dir=Join-Path $root ('bridge-settle-'+[guid]::NewGuid().ToString('N'))
+[void][IO.Directory]::CreateDirectory($dir)
+try{
+ $source='$p=Start-Process -FilePath (Join-Path $PSHOME "powershell.exe") -ArgumentList "-NoProfile -NonInteractive -Command Start-Sleep -Seconds 60" -RedirectStandardOutput "'+(Join-Path $dir 'out')+'" -RedirectStandardError "'+(Join-Path $dir 'err')+'" -PassThru; exit 0'
+ $r=Run $source 10
+ Check ($r.status -in @('DESCENDANTS_ACTIVE','OUTPUT_TIMEOUT') -and $r.termination -eq 'JOB_EMPTY_CONFIRMED') 'Persistent child rejected and job emptied'
+}finally{Remove-Item -LiteralPath $dir -Recurse -Force}
 Write-Host 'PROCESS SUPERVISOR TESTS PASS'
