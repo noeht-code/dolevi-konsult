@@ -9,3 +9,7 @@ Outstanding before enabling: review actual host diagnostic, trusted revision pin
 ## First Windows regression — FAIL
 
 At f7fb0ad, 54 syntax checks and first 14 suites passed. Worker suite passed first six scenarios and ReportFailure status/execution count, then failed ReportFailure push count. Preflight suite and host readiness not reached. Root cause unknown; intermittent behavior is a hypothesis, not established. Commit 163c18b adds synthetic scenario result/stage and callback counts before assertions. Run targeted Worker suite three times, stop on first failure, then full C5.1 if all pass. No security gate relaxed; initialization and pilot remain disabled.
+
+## Diagnostic evidence and correction
+
+At 6d28f30 first targeted worker run failed PUBLICATION_GIT_FAILED before scenario output. At bad858e first worker run passed all 56 checks; second failed CleanupFailure before push, at COMMIT, update-index: DESCENDANTS_ACTIVE, active=1, JOB_EMPTY_CONFIRMED. Immediate job count check is confirmed failure mechanism; delayed Windows accounting versus genuinely short-lived descendant remains unresolved. efeeab5 permits up to 1000 ms natural quiescence within original deadline, no command retry or acceptance after forced termination. ed47cdb adds 100 short Git invocations and persistent child rejection (two additional functional assertions). Expected combined 320 functional checks, 16 suites, plus host readiness. Run supervisor stress, five worker regressions, then C5.1. Fix not yet Windows verified. Pilot and initialization remain disabled.
