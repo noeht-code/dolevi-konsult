@@ -47,12 +47,13 @@ function Invoke-BridgeSupervisedProcess {
    }
    Start-Sleep -Milliseconds 10
   }
-  if($p.ActiveProcesses -ne 0){$r.status='DESCENDANTS_ACTIVE';return $r}
+  $r.activeProcesses=$p.ActiveProcesses
+  if($r.activeProcesses -ne 0){$r.status='DESCENDANTS_ACTIVE';return $r}
   $r.stdout=$streams[0].text.ToString()
   $r.stderr=$streams[1].text.ToString()
   $r.exitCode=$p.ExitCode
   if($r.exitCode -eq 0){$r.status='EXITED'}else{$r.status='NONZERO_EXIT'}
- }catch{$r.status='PROCESS_ERROR'}
+ }catch{$r.status='PROCESS_ERROR';$r.errorType=$_.Exception.GetType().FullName;$r.errorHResult=$_.Exception.HResult}
  finally{
   if($started){
    try{
