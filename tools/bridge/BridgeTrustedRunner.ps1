@@ -3,16 +3,17 @@
 . (Join-Path $PSScriptRoot 'BridgeTaskAuthorization.ps1')
 . (Join-Path $PSScriptRoot 'BridgeCorrectionCore.ps1')
 function Invoke-BridgeTrustedRunner {
- param($Guard,$Identity,[string]$Root,[scriptblock]$Refresh,[scriptblock]$Execute,[scriptblock]$Approve)
+ param($Guard,$Identity,[string]$Root,[scriptblock]$Refresh,[scriptblock]$Execute,[scriptblock]$Approve,[scriptblock]$Provision)
  $ErrorActionPreference='Stop'
  $run=$null
  try{
   Assert-BridgeGuardReady $Guard
   Assert-BridgeSameTask $Identity (& $Refresh)
   Assert-BridgeTaskAuthorization $Guard $Identity ([datetime]::UtcNow)
-  Assert-BridgeGuardDirectory $Root
   $run=Start-BridgeGuardRun $Guard $Identity.issue $Identity.taskHash $Identity.base
   Use-BridgeTaskAuthorization $Guard $run $Identity ([datetime]::UtcNow)
+  if($Provision){& $Provision | Out-Null}
+  Assert-BridgeGuardDirectory $Root
   $state=Join-Path $Guard.state 'corrections'
   $runnerRefresh=$Refresh;$runnerExecute=$Execute;$runnerApprove=$Approve;$runnerIdentity=$Identity
   $refreshBound={
