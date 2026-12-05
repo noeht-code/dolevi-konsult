@@ -1,0 +1,55 @@
+# Host bindings for attended pilot; no automatic entry point or polling.
+. (Join-Path $PSScriptRoot 'BridgeWorker.ps1')
+function Invoke-BridgeHostGh([string]$Directory,[string]$Arguments,[string]$InputText=''){
+ $gh=(Get-Command gh.exe -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
+ $r=Invoke-BridgeSupervisedProcess $gh $Arguments $Directory $InputText 90
+ if($r.status -cne 'EXITED' -or $r.exitCode -ne 0 -or $r.termination -cne 'NOT_REQUIRED'){throw 'GH_OPERATION_UNCONFIRMED'}
+ return $r.stdout
+}
+function New-BridgeHostWorkspace([string]$Parent,[string]$Name,[string]$Base){
+ Assert-BridgeGuardDirectory $Parent
+ if($Name -cnotmatch '\A(agent|publication)-[a-f0-9]{32}\z' -or $Base -cnotmatch '\A[a-f0-9]{40}\z'){throw 'WORKSPACE_ID'}
+ $path=Join-Path $Parent $Name
+ if(Test-Path -LiteralPath $path){throw 'WORKSPACE_EXISTS'}
+ [void][IO.Directory]::CreateDirectory($path)
+ Invoke-BridgePublicationGit $path 'clone --no-tags --single-branch --branch develop/1.10.0 https://github.com/noeht-code/dolevi-konsult.git .'|Out-Null
+ if((Invoke-BridgePublicationGit $path 'rev-parse HEAD') -cne $Base){throw 'WORKSPACE_BASE'}
+ if((Invoke-BridgePublicationGit $path 'remote get-url origin') -cne 'https://github.com/noeht-code/dolevi-konsult.git'){throw 'WORKSPACE_REMOTE'}
+ if((Invoke-BridgePublicationGit $path 'status --porcelain --untracked-files=all --ignored') -cne ''){throw 'WORKSPACE_DIRTY'}
+ if($Name.StartsWith('agent-')){Invoke-BridgePublicationGit $path 'remote remove origin'|Out-Null}
+ return $path
+}
+function Assert-BridgeHostPublicationIdentity([string]$Branch,[string]$Head){
+ if($Branch -cnotmatch '\Abridge/v060-pilot-[1-9][0-9]*-[a-f0-9]{32}\z' -or $Head -cnotmatch '\A[a-f0-9]{40}\z'){throw 'PUBLICATION_ID'}
+}
+function Push-BridgeHostCommit([string]$Directory,[string]$Branch,[string]$Head){
+ Assert-BridgeHostPublicationIdentity $Branch $Head
+ if((Invoke-BridgePublicationGit $Directory 'rev-parse HEAD') -cne $Head){throw 'HEAD_CHANGED'}
+ # Empty lease requires branch absence; never overwrite existing remote branch.
+ Invoke-BridgePublicationGit $Directory "push --force-with-lease=refs/heads/$($Branch): https://github.com/noeht-code/dolevi-konsult.git $($Head):refs/heads/$Branch"|Out-Null
+ $raw=Invoke-BridgeHostGh $Directory "api --method GET repos/noeht-code/dolevi-konsult/git/ref/heads/$Branch"
+ ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+}
+function New-BridgeHostDraftPR([string]$Directory,[string]$Branch,[string]$Head,[string]$Base){
+ Assert-BridgeHostPublicationIdentity $Branch $Head
+ $body=@{title='Bridge v0.6 fixture pilot';body='Disposable fixture pilot. Do not merge.';head=$Branch;base='develop/1.10.0';draft=$true}|ConvertTo-Json -Compress
+ $raw=Invoke-BridgeHostGh $Directory 'api --method POST repos/noeht-code/dolevi-konsult/pulls --input -' $body
+ $created=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+ Assert-BridgePublishedPR $created $Branch $Head $Base
+ $number=[int]$created.number
+ $raw=Invoke-BridgeHostGh $Directory "api --method GET repos/noeht-code/dolevi-konsult/pulls/$number"
+ ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+}
+function Send-BridgeHostReport([string]$Directory,$Summary){
+ $issue=[int]$Summary.issue
+ if($issue -le 0){throw 'REPORT_ISSUE'}
+ $body=$Summary|ConvertTo-Json -Compress
+ $inputJson=@{body=$body}|ConvertTo-Json -Compress
+ $raw=Invoke-BridgeHostGh $Directory "api --method POST repos/noeht-code/dolevi-konsult/issues/$issue/comments --input -" $inputJson
+ $receipt=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+ if($receipt.id -le 0 -or $receipt.body -cne $body -or $receipt.issue_url -cne "https://api.github.com/repos/noeht-code/dolevi-konsult/issues/$issue"){throw 'REPORT_RECEIPT'}
+ $commentId=[long]$receipt.id
+ $readback=ConvertFrom-Json -InputObject (Invoke-BridgeHostGh $Directory "api --method GET repos/noeht-code/dolevi-konsult/issues/comments/$commentId") -ErrorAction Stop
+ if($readback.id -ne $commentId -or $readback.body -cne $body -or $readback.issue_url -cne $receipt.issue_url){throw 'REPORT_READBACK'}
+ return 'REPORT_CONFIRMED'
+}

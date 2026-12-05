@@ -1,0 +1,27 @@
+# C5.1 readiness checkpoint
+
+Prepared, not Windows verified. Run Test-BridgeC51.ps1 from clean detached design worktree. Expected 309 prior + 9 new functional checks, 16 suites, syntax preflight, then read-only host diagnostic. No Codex, no remote mutation, no permanent state initialization. Host diagnostic may reject legitimate Git configuration; report exact rejected key, never disable protections blindly. Both initialization and attended pilot remain explicitly disabled.
+
+History checks exact normal/corrected sequences, receipt binding, workspace intent and absence after cleanup, orphan state and bounded journal. Tests cover normal history, active run, missing/unconfirmed receipt, orphan intent, wrong phase, environment override, restored history. Actual corrected history and host transport need further evidence. Host report now reads back comment independently; agent remote removed. Workspace intent persisted before clone.
+
+Outstanding before enabling: review actual host diagnostic, trusted revision pin and executable provenance, environment/config isolation (current denylist incomplete; credential helper and URL rewrites may be legitimate), explicit initialization, safe cleanup and actual clone verification, denial classification, remote envelope strictness, report receipt identity retention, corrected history and restart pilots. Current diagnostic reads local config keys only, does not establish sandbox isolation. No production authorization. No app or v0.5 changes.
+
+## First Windows regression — FAIL
+
+At f7fb0ad, 54 syntax checks and first 14 suites passed. Worker suite passed first six scenarios and ReportFailure status/execution count, then failed ReportFailure push count. Preflight suite and host readiness not reached. Root cause unknown; intermittent behavior is a hypothesis, not established. Commit 163c18b adds synthetic scenario result/stage and callback counts before assertions. Run targeted Worker suite three times, stop on first failure, then full C5.1 if all pass. No security gate relaxed; initialization and pilot remain disabled.
+
+## Diagnostic evidence and correction
+
+At 6d28f30 first targeted worker run failed PUBLICATION_GIT_FAILED before scenario output. At bad858e first worker run passed all 56 checks; second failed CleanupFailure before push, at COMMIT, update-index: DESCENDANTS_ACTIVE, active=1, JOB_EMPTY_CONFIRMED. Immediate job count check is confirmed failure mechanism; delayed Windows accounting versus genuinely short-lived descendant remains unresolved. efeeab5 permits up to 1000 ms natural quiescence within original deadline, no command retry or acceptance after forced termination. ed47cdb adds 100 short Git invocations and persistent child rejection (two additional functional assertions). Expected combined 320 functional checks, 16 suites, plus host readiness. Run supervisor stress, five worker regressions, then C5.1. Fix not yet Windows verified. Pilot and initialization remain disabled.
+
+## Windows verification at e17787d
+
+All 54 syntax checks and 16 component suites passed (320 functional checks). Five additional worker suites passed 56 checks each. Two supervisor stress suites each passed 100 Git invocations, natural settlements=0, and persistent child rejection. Original intermittent failure did not recur; positive natural settlement path was not observed in Git stress. Host readiness stopped at TRUSTED_TREE_DIRTY before environment or remote checks. Exact dirty entry unknown. Inspect git status --porcelain --untracked-files=all --ignored without deleting or resetting anything. Pilot and initialization remain disabled.
+
+## C5.1B — read-only trusted environment checkpoint
+
+Manual standard and Bridge-configured status both exited 0 with no output. Supervised status returned an empty string. Separate host readiness accepted the tree and located git/gh/codex, then rejected filter.lfs.clean. Earlier transient TRUSTED_TREE_DIRTY remains unexplained.
+
+Commits c3a38f2, 3396dab, b7ff64a, 993a51d, 8e43eb1 implement scoped process environment (GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=NUL, GIT_TERMINAL_PROMPT=0, GIT_LFS_SKIP_SMUDGE=1), restoration in finally, ambient override checks, executable directory checks and SHA256 inventory, explicit expected HEAD and clean status, local config checks without include expansion, and ten synthetic isolation assertions. Host diagnostic uses scoped environment for read-only Git and gh GET. Expected 330 functional checks in 17 suites; not yet Windows verified. No global config changes. NUL behavior must be verified on Windows.
+
+This is not yet a production execution environment: disabled initialization and attended pilot remain disabled; isolated Git push authentication, actual clone, per-workspace config validation, executable allowlist/pinning and independent trusted script provenance, environment allowlisting and remaining C5 gates are outstanding. HEAD check is not independent proof of script bytes before execution; SHA256 inventory is not authenticity verification. No remote mutation or Codex execution authorized by this checkpoint.
