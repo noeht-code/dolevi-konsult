@@ -1,0 +1,33 @@
+# Development Bridge knowledge base
+Status: living engineering reference, not release authorization. Updated 2026-12-06.
+Owner: product owner approves scope and risk; technical lead maintains design and evidence; implementation agent implements/tests. English documentation, Swedish discussion.
+
+## Reading map
+- Current status: docs/HANDOVER.md and V060_C52_VERIFICATION.md; check branch head and distinguish historical design status from current evidence.
+- Architecture and decisions: V060_DESIGN.md, V060_C1_INTEGRATION_DESIGN.md, V060_TASK_PROTOCOL_V2.md, V060_PACKAGE1.md, V060_PACKAGE2.md.
+- Historical protocols: PROTOCOL.md, PR_PILOT.md, POLLING_PILOT.md, VERIFICATION_V04.md, VERIFICATION_V042.md.
+- Process containment: V060_JOB_INTEGRATION.md, V060_JOB_OBJECT_VERIFICATION.md, V060_PIPE_CLEANUP.md.
+- Real local agent evidence: V060_B31_PILOT.md, V060_B32_PILOT.md, V060_B33_PILOT.md.
+- Outstanding review: V060_C52_REVIEW.md, with readiness subsequently observed in V060_C52_VERIFICATION.md.
+
+## Transferable architecture
+Separate control plane (trusted task validator, approvals, independent tests, journal and publisher) from disposable agent workspace. Treat agent messages as untrusted claims, not acceptance evidence. Bind exact task bytes, immutable base, scope, attempt and observed failure digest to explicit local approval. Consume before execution; never infer human authorization from shared remote identity. One correction only, for deterministic content failure, never for security or ambiguous process failure. Publish from a separate clean workspace, draft PR only. Record intent before external mutation; independently read back results; halt on ambiguity. Preserve claims and evidence. No automatic merge, upgrade or recovery.
+
+## Lessons and failure modes
+- Cross-version locks differed: legacy approvals/worker.lock versus root worker.lock. Acquire both in fixed order; old workers do not honor new halt state. See C1 design.
+- Windows native process supervision requires bounded concurrent stream draining, input handling, process-tree containment and confirmed cleanup. Empty stdin pipe race and transient descendants required fixes; see pipe and Job Object evidence. A process-local latch alone cannot survive restart.
+- Codex executable discovery traversed a junction to a mutable current release. Explicit versioned path and hash binding are preferable; reapprove updates. This does not pin every dependency or establish same-user isolation.
+- Default Git templates created sample hooks and failed strict metadata policy; use empty templates and verify actual clone behavior.
+- Offline PR mock omitted --input -; exact command contracts and negative tests matter. Mock success is not live transport evidence.
+- Git system autocrlf=true produced CRLF working bytes despite LF blobs. Git status sometimes reported clean while raw hashes differed. Bridge-local LF attributes plus fresh worktree produced 102/102 matching blobs and complete readiness at d3719d0. Existing git restore did not rewrite all files. Strong causal evidence, not proof of every intermittent failure. Raw blob verification added at 9a9905d, not yet Windows verified.
+- Explicit branch fetch refspec was necessary in the existing clone. Pin exact revision, check checkout exit status, never assume fetch succeeded.
+- Preserve failed test evidence as well as successes; distinguish fixture defects from production defects. Never count repeated tests twice or label a later commit tested based on an earlier run.
+
+## Environment upgrade checklist
+Inventory OS, PowerShell/runtime, Git, gh, Codex version and executable hashes, sandbox flags, authentication/account, billing authorization, repository visibility and API contracts. Re-read current vendor documentation before changing assumptions. Compare capabilities and trust boundaries; do not copy Windows-specific Job Objects or Git NUL configuration to another OS unchanged. Reassess process descendants/brokers, symlinks/hardlinks, filesystem durability, credential exposure and remote races. Recreate disposable LF checkout; verify source bytes before loading trusted scripts using an independently trusted launcher. Run offline positive/negative regression, actual local agent pilots, read-only remote readiness, then explicitly authorized disposable end-to-end pilots. Record exact revisions, versions, commands, results and unresolved risks. No real data or secrets in public repositories. No paid API without explicit authorization.
+
+## Documentation maintenance contract
+For every material decision record context, alternatives, rationale, constraints, implementation revision, verification evidence and remaining risk. For every incident record symptom, reproduction, failed hypotheses, root cause confidence, fix and regression. Update handover and this index at milestones; retain historical records. Use labels proposed, implemented, observed, blocked; never conflate them. Keep role-specific operator, technical maintainer and agent instructions separate from architecture. Before release complete installation, operation, manual recovery, upgrade/rollback and acceptance traceability manuals. These manuals are not yet complete; no recovery procedure is authorized by this document.
+
+## Known limits
+Same-user hostile software is outside current boundary; no atomic GitHub cross-service transaction; no proof of power-loss durability, full dependency provenance, least-privilege credentials or unattended operation. Linked worktree readiness is not standalone clone isolation. Live v0.6 publication and release remain unapproved. All three entry-point gates must stay closed until explicit approval.
