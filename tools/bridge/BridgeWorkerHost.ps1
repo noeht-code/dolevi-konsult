@@ -31,12 +31,21 @@ function Push-BridgeHostCommit([string]$Directory,[string]$Branch,[string]$Head)
  Assert-BridgeHostPublicationIdentity $Branch $Head
  Assert-BridgeHostWorkspaceConfig $Directory
  if((Invoke-BridgePublicationGit $Directory 'rev-parse HEAD') -cne $Head){throw 'HEAD_CHANGED'}
+ # Verify the exact fixture commit again immediately before transport.
+ $parent=Invoke-BridgePublicationGit $Directory 'rev-parse HEAD^'
+ Assert-BridgeHostFixtureCommit $Directory $Head $parent
+ $baseRef=ConvertFrom-Json -InputObject (Invoke-BridgeHostGh $Directory 'api --method GET repos/noeht-code/dolevi-konsult/git/ref/heads/develop/1.10.0') -ErrorAction Stop
+ Assert-BridgePublishedRef $baseRef 'develop/1.10.0' $parent
+ $existing=Invoke-BridgePublicationGit $Directory "ls-remote --refs https://github.com/noeht-code/dolevi-konsult.git refs/heads/$Branch"
+ if($existing -isnot [string] -or $existing -cne ''){throw 'REMOTE_BRANCH_ALREADY_EXISTS'}
  # Empty lease requires branch absence; never overwrite existing remote branch.
  Assert-BridgeHostWorkspaceConfig $Directory
  $auth=Get-BridgePushAuthArguments
  Invoke-BridgePublicationGit $Directory "$auth push --force-with-lease=refs/heads/$($Branch): https://github.com/noeht-code/dolevi-konsult.git $($Head):refs/heads/$Branch"|Out-Null
  $raw=Invoke-BridgeHostGh $Directory "api --method GET repos/noeht-code/dolevi-konsult/git/ref/heads/$Branch"
- ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+ $receipt=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+ Assert-BridgePublishedRef $receipt $Branch $Head
+ return $receipt
 }
 function New-BridgeHostDraftPR([string]$Directory,[string]$Branch,[string]$Head,[string]$Base){
  Assert-BridgeHostPublicationIdentity $Branch $Head
@@ -46,7 +55,10 @@ function New-BridgeHostDraftPR([string]$Directory,[string]$Branch,[string]$Head,
  Assert-BridgePublishedPR $created $Branch $Head $Base
  $number=[int]$created.number
  $raw=Invoke-BridgeHostGh $Directory "api --method GET repos/noeht-code/dolevi-konsult/pulls/$number"
- ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+ $readback=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+ Assert-BridgePublishedPR $readback $Branch $Head $Base
+ if($readback.number -ne $number){throw 'REMOTE_PR_NUMBER_MISMATCH'}
+ return $readback
 }
 function Send-BridgeHostReport([string]$Directory,$Summary){
  $issue=[int]$Summary.issue
