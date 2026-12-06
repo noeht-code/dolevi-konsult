@@ -37,7 +37,7 @@ try{
   New-BridgeHostWorkspace $parent ('agent-'+$id) $identity.base|Out-Null
   New-BridgeHostWorkspace $parent ('publication-'+$id) $identity.base|Out-Null
  }
- $push={param($w,$b,$h) Push-BridgeHostCommit $w $b $h}
+ $push={param($w,$b,$h) Push-BridgeHostCommit $w $b $h $identity.base}
  $create={param($b,$h,$base) New-BridgeHostDraftPR $trustedDirectory $b $h $base}
  $report={param($summary) Send-BridgeHostReport $trustedDirectory $summary}
  $cleanup={param($a,$b) Remove-BridgeRecordedWorkspaces $g $a $b}
