@@ -34,9 +34,9 @@ function Invoke-BridgeHostGh([string]$Directory,[string]$Arguments,[string]$Inpu
   $sha=$script:fixtureHead;if($script:mode -eq 'WrongRef'){$sha='d'*40}
   return (@{ref="refs/heads/$script:fixtureBranch";object=@{type='commit';sha=$sha}}|ConvertTo-Json -Depth 5 -Compress)
  }
- if($Arguments -like '*POST*pulls'){$script:posts++;$mockNumber=7}
- elseif($Arguments -like '*GET*pulls/7'){$mockNumber=7;if($script:mode -eq 'WrongPR'){$mockNumber=8}}
- else{throw 'UNEXPECTED_GH_CALL'}
+ if($Arguments -ceq 'api --method POST repos/noeht-code/dolevi-konsult/pulls --input -'){$script:posts++;$mockNumber=7}
+ elseif($Arguments -ceq 'api --method GET repos/noeht-code/dolevi-konsult/pulls/7'){$mockNumber=7;if($script:mode -eq 'WrongPR'){$mockNumber=8}}
+ else{throw ('UNEXPECTED_GH_CALL: '+$Arguments)}
  $repo=@{full_name='noeht-code/dolevi-konsult'}
  return (@{number=$mockNumber;draft=$true;state='open';head=@{ref=$script:fixtureBranch;sha=$script:fixtureHead;repo=$repo};base=@{ref='develop/1.10.0';sha=$script:fixtureBase;repo=$repo}}|ConvertTo-Json -Depth 6 -Compress)
 }
