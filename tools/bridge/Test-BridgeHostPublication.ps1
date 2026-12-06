@@ -37,9 +37,7 @@ function Invoke-BridgeHostGh([string]$Directory,[string]$Arguments,[string]$Inpu
  $repo=@{full_name='noeht-code/dolevi-konsult'}
  return (@{number=$number;draft=$true;state='open';head=@{ref=$branch;sha=$head;repo=$repo};base=@{ref='develop/1.10.0';sha=$base;repo=$repo}}|ConvertTo-Json -Depth 6 -Compress)
 }
-$validTree='100644 blob 94d4c7309cde38ebd12c4d7a09c40c3e3a529fb0'+[char]9+'bridge-pr-smoke.txt'
-# Independent Git hash from a literal fixture, calculated by real Git before doubles would be preferable; fixed known vector below.
-$validTree='100644 blob '+ 'REPLACE_HASH' +[char]9+'bridge-pr-smoke.txt'
+$validTree='100644 blob '+ '9852518bcf06eb90d4949067afee888bba9b1d07' +[char]9+'bridge-pr-smoke.txt'
 $script:mode='BadBlob'
 Check (Reject {Push-BridgeHostCommit 'unused' $branch $head $base} 'HOST_FIXTURE_BLOB') 'Wrong blob rejected'
 $script:mode='StaleBase'
