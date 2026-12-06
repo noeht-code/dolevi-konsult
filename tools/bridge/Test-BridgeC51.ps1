@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$ExpectedRevision)
+param([Parameter(Mandatory=$true)][string]$ExpectedRevision,[Parameter(Mandatory=$true)][string]$CodexVersion)
 $ErrorActionPreference='Stop'
 $tests=@('Test-BridgeCorrectionChecks.ps1','Test-BridgeCorrectionState.ps1','Test-BridgeFixtureInspection.ps1','Test-BridgeObservedEvidence.ps1','Test-BridgeLocalApproval.ps1','Test-BridgeSimulatedLoop.ps1','Test-BridgeCodexAdapter.ps1','Test-BridgeCorrectionCore.ps1','Test-BridgeProcessSupervisor.ps1','Test-BridgeJobObject.ps1','Test-BridgeLifecycleGuard.ps1','Test-BridgeGuardHardening.ps1','Test-BridgeTaskValidator.ps1','Test-BridgeAuthorizationPackage.ps1','Test-BridgeWorkerPackage.ps1','Test-BridgePilotPreflight.ps1','Test-BridgePilotIsolation.ps1')
 foreach($file in @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' -File)){
@@ -13,6 +13,6 @@ foreach($test in $tests){
  if($LASTEXITCODE -ne 0){throw "Test failed: $test"}
 }
 Write-Host 'FULL C5.1 COMPONENT REGRESSION PASS'
-& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Test-BridgePilotHostReadiness.ps1') -ExpectedRevision $ExpectedRevision
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Test-BridgePilotHostReadiness.ps1') -ExpectedRevision $ExpectedRevision -CodexVersion $CodexVersion
 if($LASTEXITCODE -ne 0){throw 'HOST READINESS NOT CONFIRMED'}
 Write-Host 'FULL C5.1 READINESS PASS'
