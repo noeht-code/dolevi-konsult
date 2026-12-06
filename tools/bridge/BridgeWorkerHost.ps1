@@ -82,6 +82,15 @@ function Get-BridgePushAuthArguments {
  $shellPath=$gh.Replace('\','/')
  return ('-c credential.helper= -c "credential.https://github.com.helper=!'+[char]39+$shellPath+[char]39+' auth git-credential" -c credential.interactive=false')
 }
+function Assert-BridgeHostIndexFlags([string]$Directory){
+ $entries=Invoke-BridgePublicationGit $Directory 'ls-files -v'
+ if($entries -isnot [string]){throw 'WORKSPACE_INDEX_FORMAT'}
+ if($entries -ceq ''){return}
+ foreach($entry in ($entries -split '\r?\n')){
+  if($entry -cnotmatch '\AH .+\z'){throw 'WORKSPACE_INDEX_FLAGS'}
+ }
+}
+
 function Assert-BridgeHostWorkspaceConfig([string]$Directory){
  Assert-BridgeGitMetadata $Directory
  Assert-BridgeGuardDirectory $Directory
@@ -108,6 +117,7 @@ function Assert-BridgeHostWorkspaceConfig([string]$Directory){
   }
  }
  if(-not $seen.ContainsKey('core.bare') -or -not $seen.ContainsKey('core.repositoryformatversion')){throw 'WORKSPACE_CONFIG_REQUIRED'}
+ Assert-BridgeHostIndexFlags $Directory
 }
 
 function Assert-BridgeHostFixtureCommit([string]$Directory,[string]$Head,[string]$Base){
