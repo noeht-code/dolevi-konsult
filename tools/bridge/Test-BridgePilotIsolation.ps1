@@ -16,7 +16,7 @@ try{
   Check ($env:GIT_CONFIG_GLOBAL -ceq 'NUL' -and $env:GIT_CONFIG_NOSYSTEM -ceq '1') 'Scoped configuration active'
   Assert-BridgeIsolatedGitConfig $root
   Check $true 'Ambient filter excluded'
-  Invoke-BridgePublicationGit $root 'init -q'|Out-Null
+  Invoke-BridgePublicationGit $root 'init --template= -q'|Out-Null
   Invoke-BridgePublicationGit $root '-c user.name=Bridge -c user.email=bridge@example.invalid -c commit.gpgsign=false commit --allow-empty -qm baseline'|Out-Null
   $base=Invoke-BridgePublicationGit $root 'rev-parse HEAD'
   # Synthetic global config is outside the trusted tree after moving into a child repo.
