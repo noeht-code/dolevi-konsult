@@ -23,10 +23,17 @@ try{
   [IO.File]::WriteAllText($file,'synthetic '+$n)
   $ids[$n]=Get-BridgeExecutableIdentity $n $file
  }
- Set-BridgeExecutableBindings $ids
+ Check (Reject {Save-BridgeExecutableApproval $root $ids NEJ}) 'Approval denial'
+ Check (-not (Test-Path -LiteralPath (Join-Path $root 'executables.json'))) 'Denial leaves no record'
+ Save-BridgeExecutableApproval $root $ids JA
+ Check (Reject {Save-BridgeExecutableApproval $root $ids JA}) 'Approval overwrite rejected'
+ $loaded=Read-BridgeExecutableApproval $root
+ Check ($loaded['codex.exe'].sha256 -ceq $ids['codex.exe'].sha256) 'Durable approval round trip'
+ Set-BridgeExecutableBindings $loaded
  Check ((Get-BridgeBoundExecutable 'codex.exe') -ceq $ids['codex.exe'].path) 'Bound path selected instead of PATH'
  Check (Reject {Get-BridgeBoundExecutable 'unknown.exe'}) 'Unbound name rejected'
  [IO.File]::WriteAllText($ids['codex.exe'].path,'changed again')
  Check (Reject {Get-BridgeBoundExecutable 'codex.exe'}) 'Changed bound bytes rejected'
- Write-Host 'EXECUTABLE IDENTITY TESTS PASS: 10'
+ Check (Reject {Read-BridgeExecutableApproval $root}) 'Changed durable identity rejected'
+ Write-Host 'EXECUTABLE IDENTITY TESTS PASS: 15'
 }finally{Remove-Item -LiteralPath $root -Recurse -Force}
