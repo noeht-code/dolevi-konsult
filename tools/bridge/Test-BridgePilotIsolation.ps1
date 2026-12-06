@@ -23,6 +23,23 @@ try{
   Remove-Item -LiteralPath $config
   Assert-BridgeTrustedRevision $root $base
   Check $true 'Exact clean revision accepted'
+  $bridge=Join-Path $root 'tools\bridge'
+  [void][IO.Directory]::CreateDirectory($bridge)
+  $file=Join-Path $bridge 'fixture.ps1'
+  [IO.File]::WriteAllText($file,('fixture'+[char]10))
+  Invoke-BridgePublicationGit $root 'add -- tools/bridge/fixture.ps1'|Out-Null
+  Invoke-BridgePublicationGit $root '-c user.name=Bridge -c user.email=bridge@example.invalid -c commit.gpgsign=false commit -qm fixture'|Out-Null
+  $base=Invoke-BridgePublicationGit $root 'rev-parse HEAD'
+  Assert-BridgeTrustedBlobs $root $base
+  Check $true 'Exact raw blob accepted'
+  [IO.File]::WriteAllText($file,('fixture'+[char]13+[char]10))
+  Check (Reject {Assert-BridgeTrustedBlobs $root $base}) 'CRLF raw mismatch rejected'
+  [IO.File]::WriteAllText($file,('fixture'+[char]10))
+  Remove-Item -LiteralPath $file
+  Check (Reject {Assert-BridgeTrustedBlobs $root $base}) 'Missing raw blob rejected'
+  [IO.File]::WriteAllText($file,('fixture'+[char]10))
+  Assert-BridgeTrustedRevision $root $base
+
   Check (Reject {Assert-BridgeTrustedRevision $root ('0'*40)}) 'Wrong revision rejected'
   [IO.File]::WriteAllText((Join-Path $root 'extra.txt'),'synthetic')
   Check (Reject {Assert-BridgeTrustedRevision $root $base}) 'Dirty revision rejected'
@@ -42,7 +59,7 @@ try{
  Check ($env:GIT_CONFIG_GLOBAL -ceq $config) 'Environment restored after success'
  Check (Reject {Invoke-BridgeIsolatedGitEnvironment {throw 'synthetic'}}) 'Exception propagated'
  Check ($env:GIT_CONFIG_GLOBAL -ceq $config) 'Environment restored after exception'
- Write-Host 'PILOT ISOLATION TESTS PASS: 15'
+ Write-Host 'PILOT ISOLATION TESTS PASS: 18'
 }finally{
  $env:GIT_CONFIG_GLOBAL=$old
  $env:GIT_CONFIG_NOSYSTEM=$oldSystem
