@@ -14,10 +14,13 @@ function New-BridgeHostWorkspace([string]$Parent,[string]$Name,[string]$Base){
  if(Test-Path -LiteralPath $path){throw 'WORKSPACE_EXISTS'}
  [void][IO.Directory]::CreateDirectory($path)
  Invoke-BridgePublicationGit $path 'clone --no-tags --single-branch --branch develop/1.10.0 https://github.com/noeht-code/dolevi-konsult.git .'|Out-Null
+ Assert-BridgeHostWorkspaceConfig $path
  if((Invoke-BridgePublicationGit $path 'rev-parse HEAD') -cne $Base){throw 'WORKSPACE_BASE'}
  if((Invoke-BridgePublicationGit $path 'remote get-url origin') -cne 'https://github.com/noeht-code/dolevi-konsult.git'){throw 'WORKSPACE_REMOTE'}
  if((Invoke-BridgePublicationGit $path 'status --porcelain --untracked-files=all --ignored') -cne ''){throw 'WORKSPACE_DIRTY'}
  if($Name.StartsWith('agent-')){Invoke-BridgePublicationGit $path 'remote remove origin'|Out-Null}
+ Assert-BridgeHostWorkspaceConfig $path
+ if($Name.StartsWith('agent-') -and (Invoke-BridgePublicationGit $path 'remote') -cne ''){throw 'AGENT_REMOTE_PRESENT'}
  return $path
 }
 function Assert-BridgeHostPublicationIdentity([string]$Branch,[string]$Head){
@@ -27,7 +30,9 @@ function Push-BridgeHostCommit([string]$Directory,[string]$Branch,[string]$Head)
  Assert-BridgeHostPublicationIdentity $Branch $Head
  if((Invoke-BridgePublicationGit $Directory 'rev-parse HEAD') -cne $Head){throw 'HEAD_CHANGED'}
  # Empty lease requires branch absence; never overwrite existing remote branch.
- Invoke-BridgePublicationGit $Directory "push --force-with-lease=refs/heads/$($Branch): https://github.com/noeht-code/dolevi-konsult.git $($Head):refs/heads/$Branch"|Out-Null
+ Assert-BridgeHostWorkspaceConfig $Directory
+ $auth=Get-BridgePushAuthArguments
+ Invoke-BridgePublicationGit $Directory "$auth push --force-with-lease=refs/heads/$($Branch): https://github.com/noeht-code/dolevi-konsult.git $($Head):refs/heads/$Branch"|Out-Null
  $raw=Invoke-BridgeHostGh $Directory "api --method GET repos/noeht-code/dolevi-konsult/git/ref/heads/$Branch"
  ConvertFrom-Json -InputObject $raw -ErrorAction Stop
 }
@@ -53,4 +58,22 @@ function Send-BridgeHostReport([string]$Directory,$Summary){
  $readback=ConvertFrom-Json -InputObject (Invoke-BridgeHostGh $Directory "api --method GET repos/noeht-code/dolevi-konsult/issues/comments/$commentId") -ErrorAction Stop
  if($readback.id -ne $commentId -or $readback.body -cne $body -or $readback.issue_url -cne $receipt.issue_url){throw 'REPORT_READBACK'}
  return 'REPORT_CONFIRMED'
+}
+
+function Get-BridgePushAuthArguments {
+ if($null -eq $script:BridgeExecutableBindings){throw 'PUSH_BINDING_REQUIRED'}
+ $gh=Get-BridgeBoundExecutable 'gh.exe'
+ # Git invokes shell helpers; restrict path characters and quote the absolute path.
+ if($gh -notmatch '\A[A-Za-z]:\\[A-Za-z0-9 ._()\\-]+\\gh\.exe\z'){throw 'GH_HELPER_PATH'}
+ $shellPath=$gh.Replace('\','/')
+ return ('-c credential.helper= -c "credential.https://github.com.helper=!'+[char]39+$shellPath+[char]39+' auth git-credential" -c credential.interactive=false')
+}
+function Assert-BridgeHostWorkspaceConfig([string]$Directory){
+ Assert-BridgeGuardDirectory $Directory
+ Assert-BridgeGuardDirectory (Join-Path $Directory '.git')
+ $keys=Invoke-BridgePublicationGit $Directory 'config --local --no-includes --name-only --list'
+ foreach($key in ($keys -split '\r?\n')){
+  if($key -cnotmatch '\A(core\.(repositoryformatversion|filemode|bare|logallrefupdates|symlinks|ignorecase)|remote\.origin\.(url|fetch)|branch\.develop/1\.10\.0\.(remote|merge))\z'){throw 'WORKSPACE_CONFIG_KEY'}
+ }
+ if((Invoke-BridgePublicationGit $Directory 'config --local --get core.bare') -cne 'false'){throw 'WORKSPACE_BARE'}
 }
