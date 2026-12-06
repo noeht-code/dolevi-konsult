@@ -8,7 +8,7 @@ $root=Join-Path $env:LOCALAPPDATA 'DoleviBridge'
 $g=Enter-BridgeGuard $root
 try{
  $approvalPath=Join-Path $root 'executables.json'
- if(@(Get-ChildItem -LiteralPath $root -Filter 'executables-next-*.json' -Force).Count -gt 0){throw 'UNRECONCILED_EXECUTABLE_ROTATION'}
+ if((Test-Path -LiteralPath (Join-Path $root 'executables-rotation-intent.json')) -or @(Get-ChildItem -LiteralPath $root -Filter 'executables-next-*.json' -Force).Count -gt 0){throw 'UNRECONCILED_EXECUTABLE_ROTATION'}
  $exists=Test-Path -LiteralPath $approvalPath
  if($exists -ne [bool]$Rotate){throw 'EXPLICIT_ROTATION_REQUIRED'}
  $oldHash=''
