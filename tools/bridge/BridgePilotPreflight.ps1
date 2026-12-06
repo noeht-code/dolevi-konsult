@@ -82,6 +82,15 @@ function Assert-BridgeTrustedRevision([string]$Directory,[string]$ExpectedRevisi
  $actual=Invoke-BridgePublicationGit $Directory 'rev-parse HEAD'
  if($actual -cne $ExpectedRevision){throw 'TRUSTED_REVISION_MISMATCH'}
  $status=Invoke-BridgePublicationGit $Directory 'status --porcelain --untracked-files=all --ignored'
- if($status -isnot [string] -or $status -cne ''){throw 'TRUSTED_TREE_DIRTY'}
+ if($status -isnot [string] -or $status -cne ''){
+  # Local diagnostics only; never publish status paths or file contents remotely.
+  if($null -eq $status){Write-Host 'TRUSTED_STATUS_TYPE: null'}
+  else{Write-Host ('TRUSTED_STATUS_TYPE: '+$status.GetType().FullName)}
+  if($status -is [string]){
+   Write-Host ('TRUSTED_STATUS_LENGTH: '+$status.Length)
+   Write-Host ('TRUSTED_STATUS_JSON: '+(ConvertTo-Json -InputObject $status -Compress))
+  }
+  throw 'TRUSTED_TREE_DIRTY'
+ }
  Write-Host "REVISION: $actual"
 }
