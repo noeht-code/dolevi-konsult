@@ -44,6 +44,7 @@ function Save-BridgeExecutableApproval([string]$Directory,$Identities,[string]$D
 }
 function Read-BridgeExecutableApproval([string]$Directory){
  Assert-BridgeGuardDirectory $Directory
+ if(@(Get-ChildItem -LiteralPath $Directory -Filter 'executables-next-*.json' -Force).Count -gt 0){throw 'UNRECONCILED_EXECUTABLE_ROTATION'}
  $r=Read-BridgeGuardRecord (Join-Path $Directory 'executables.json')
  if($r.schema -cne 'dolevi-executables-1' -or $r.decision -cne 'JA' -or @($r.executables).Count -ne 3){throw 'EXECUTABLE_APPROVAL_INVALID'}
  $ids=@{}
