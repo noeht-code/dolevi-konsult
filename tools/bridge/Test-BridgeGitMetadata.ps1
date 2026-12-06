@@ -23,5 +23,15 @@ try{
  [IO.File]::AppendAllText($packed,('b'*40)+' refs/replace/'+('c'*40)+[char]10)
  Check (Reject {Assert-BridgeGitMetadata $root}) 'Packed replacement rejected'
  Remove-Item -LiteralPath $packed
- Write-Host 'GIT METADATA TESTS PASS: 14'
+ $original=Join-Path $root 'original.txt'
+ $linked=Join-Path $root '.git\linked.txt'
+ [IO.File]::WriteAllText($original,'synthetic')
+ Assert-BridgeSingleLink $original
+ Check $true 'Single link accepted'
+ New-Item -ItemType HardLink -Path $linked -Target $original -ErrorAction Stop|Out-Null
+ Check (Reject {Assert-BridgeGitMetadata $root}) 'Hardlinked metadata rejected'
+ Remove-Item -LiteralPath $linked -Force
+ Assert-BridgeGitMetadata $root
+ Check $true 'Metadata accepted after link removal'
+ Write-Host 'GIT METADATA TESTS PASS: 17'
 }finally{Remove-Item -LiteralPath $root -Recurse -Force}
