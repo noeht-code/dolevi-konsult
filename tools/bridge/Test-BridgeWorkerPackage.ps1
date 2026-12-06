@@ -51,6 +51,11 @@ try{
   Check ((Test-Path -LiteralPath (Join-Path $g.state 'active-run.json')) -eq (-not $success)) "$scenario active marker"
   if($success){Assert-BridgeGuardReady $g;Check $true "$scenario ready after completion"}
   else{Check (Reject {Assert-BridgeGuardReady $g}) "$scenario blocked after failure"}
+   Exit-BridgeGuard $g;$g=$null
+  $g=Enter-BridgeGuard $guardRoot
+  if($success){Assert-BridgeGuardReady $g;Check $true "$scenario restart ready"}
+  else{Check (Reject {Assert-BridgeGuardReady $g}) "$scenario restart blocked"}
+  Check (Reject {Save-BridgeTaskAuthorization $g $identity JA ([datetime]::UtcNow)}) "$scenario replay rejected"
   Exit-BridgeGuard $g;$g=$null
  }
  Write-Host "WORKER PACKAGE TESTS PASS: $count"
