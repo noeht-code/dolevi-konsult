@@ -17,5 +17,16 @@ try{
  Check (Reject {Get-BridgeExecutableIdentity 'codex.exe' 'codex.exe'}) 'Relative path rejected'
  Check (Reject {Get-BridgePilotCodexPath '..\current'}) 'Invalid version rejected'
  Check ((Get-BridgePilotCodexPath '0.172.0').EndsWith('releases\0.172.0-x86_64-pc-windows-msvc\bin\codex.exe')) 'Explicit release path'
- Write-Host 'EXECUTABLE IDENTITY TESTS PASS: 7'
+ $ids=@{}
+ foreach($n in @('git.exe','gh.exe','codex.exe')){
+  $file=Join-Path $root $n
+  [IO.File]::WriteAllText($file,'synthetic '+$n)
+  $ids[$n]=Get-BridgeExecutableIdentity $n $file
+ }
+ Set-BridgeExecutableBindings $ids
+ Check ((Get-BridgeBoundExecutable 'codex.exe') -ceq $ids['codex.exe'].path) 'Bound path selected instead of PATH'
+ Check (Reject {Get-BridgeBoundExecutable 'unknown.exe'}) 'Unbound name rejected'
+ [IO.File]::WriteAllText($ids['codex.exe'].path,'changed again')
+ Check (Reject {Get-BridgeBoundExecutable 'codex.exe'}) 'Changed bound bytes rejected'
+ Write-Host 'EXECUTABLE IDENTITY TESTS PASS: 10'
 }finally{Remove-Item -LiteralPath $root -Recurse -Force}
