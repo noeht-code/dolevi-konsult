@@ -1,7 +1,8 @@
+. (Join-Path $PSScriptRoot 'BridgeExecutableIdentity.ps1')
 # Trusted host only. Publication workspace never exposed to Codex.
 . (Join-Path $PSScriptRoot 'BridgeTrustedRunner.ps1')
 function Invoke-BridgePublicationGit([string]$Directory,[string]$Arguments){
- $git=(Get-Command git.exe -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
+ $git=Get-BridgeBoundExecutable 'git.exe'
  $r=Invoke-BridgeSupervisedProcess $git ('-c core.hooksPath=NUL -c core.autocrlf=false '+$Arguments) $Directory '' 120
  if($r.status -cne 'EXITED' -or $r.exitCode -ne 0 -or $r.termination -cne 'NOT_REQUIRED'){throw ('PUBLICATION_GIT_FAILED status='+$r.status+' exit='+$r.exitCode+' termination='+$r.termination+' active='+$r.activeProcesses+' errorType='+$r.errorType+' hresult='+$r.errorHResult+' operation='+($Arguments -split ' ')[0])}
  return $r.stdout.TrimEnd([char[]]@([char]13,[char]10))
