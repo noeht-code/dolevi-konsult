@@ -109,3 +109,24 @@ function Assert-BridgeHostWorkspaceConfig([string]$Directory){
  }
  if(-not $seen.ContainsKey('core.bare') -or -not $seen.ContainsKey('core.repositoryformatversion')){throw 'WORKSPACE_CONFIG_REQUIRED'}
 }
+
+function Assert-BridgeHostFixtureCommit([string]$Directory,[string]$Head,[string]$Base){
+ if($Head -cnotmatch '\A[a-f0-9]{40}\z' -or $Base -cnotmatch '\A[a-f0-9]{40}\z'){throw 'HOST_FIXTURE_ID'}
+ Assert-BridgeHostWorkspaceConfig $Directory
+ if((Invoke-BridgePublicationGit $Directory 'rev-parse HEAD') -cne $Head -or (Invoke-BridgePublicationGit $Directory 'rev-list --parents -n 1 HEAD') -cne "$Head $Base"){throw 'HOST_FIXTURE_PARENT'}
+ if((Invoke-BridgePublicationGit $Directory "diff-tree --no-commit-id --name-status -r $Base $Head") -cne ('A'+[char]9+'bridge-pr-smoke.txt')){throw 'HOST_FIXTURE_DIFF'}
+ $tree=Invoke-BridgePublicationGit $Directory 'ls-tree HEAD -- bridge-pr-smoke.txt'
+ $allowed=@()
+ $sha=[Security.Cryptography.SHA1]::Create()
+ try{
+  $expected='DOLEVI BRIDGE PR TEST'
+  foreach($content in @($expected,($expected+[char]10),($expected+[char]13+[char]10))){
+   $bytes=[Text.Encoding]::ASCII.GetBytes($content)
+   $header=[Text.Encoding]::ASCII.GetBytes(('blob '+$bytes.Length+[char]0))
+   $hash=[BitConverter]::ToString($sha.ComputeHash([byte[]]($header+$bytes))).Replace('-','').ToLowerInvariant()
+   $allowed+=('100644 blob '+$hash+[char]9+'bridge-pr-smoke.txt')
+  }
+ }finally{$sha.Dispose()}
+ if($tree -cnotin $allowed){throw 'HOST_FIXTURE_BLOB'}
+ if((Invoke-BridgePublicationGit $Directory 'status --porcelain --untracked-files=all --ignored') -cne ''){throw 'HOST_FIXTURE_DIRTY'}
+}
