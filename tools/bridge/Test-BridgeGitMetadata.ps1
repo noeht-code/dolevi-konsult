@@ -16,5 +16,12 @@ try{
  }
  Assert-BridgeGitMetadata $root
  Check $true 'Clean metadata accepted after removal'
- Write-Host 'GIT METADATA TESTS PASS: 12'
+ $packed=Join-Path $root '.git\packed-refs'
+ [IO.File]::WriteAllText($packed,('a'*40)+' refs/heads/main'+[char]10)
+ Assert-BridgeGitMetadata $root
+ Check $true 'Ordinary packed ref accepted'
+ [IO.File]::AppendAllText($packed,('b'*40)+' refs/replace/'+('c'*40)+[char]10)
+ Check (Reject {Assert-BridgeGitMetadata $root}) 'Packed replacement rejected'
+ Remove-Item -LiteralPath $packed
+ Write-Host 'GIT METADATA TESTS PASS: 14'
 }finally{Remove-Item -LiteralPath $root -Recurse -Force}
