@@ -30,3 +30,26 @@ function Get-BridgeBoundExecutable([string]$Name){
  $verified=Get-BridgeExecutableIdentity $Name $i.path $i.sha256
  return $verified.path
 }
+
+function Save-BridgeExecutableApproval([string]$Directory,$Identities,[string]$Decision){
+ if($Decision -cne 'JA'){throw 'EXECUTABLE_APPROVAL_DENIED'}
+ Assert-BridgeGuardDirectory $Directory
+ $records=@()
+ foreach($name in @('git.exe','gh.exe','codex.exe')){
+  $i=$Identities[$name]
+  if($null -eq $i -or $i.sha256 -notmatch '\A[a-fA-F0-9]{64}\z'){throw 'EXECUTABLE_BINDING_REQUIRED'}
+  $records+=Get-BridgeExecutableIdentity $name $i.path $i.sha256
+ }
+ Write-BridgeGuardRecord (Join-Path $Directory 'executables.json') @{schema='dolevi-executables-1';decision='JA';executables=$records}
+}
+function Read-BridgeExecutableApproval([string]$Directory){
+ Assert-BridgeGuardDirectory $Directory
+ $r=Read-BridgeGuardRecord (Join-Path $Directory 'executables.json')
+ if($r.schema -cne 'dolevi-executables-1' -or $r.decision -cne 'JA' -or @($r.executables).Count -ne 3){throw 'EXECUTABLE_APPROVAL_INVALID'}
+ $ids=@{}
+ foreach($i in $r.executables){
+  if($i.name -cnotin @('git.exe','gh.exe','codex.exe') -or $ids.ContainsKey($i.name) -or $i.sha256 -notmatch '\A[a-fA-F0-9]{64}\z'){throw 'EXECUTABLE_APPROVAL_INVALID'}
+  $ids[$i.name]=Get-BridgeExecutableIdentity $i.name $i.path $i.sha256
+ }
+ return $ids
+}
