@@ -28,6 +28,12 @@ try{
   Check (Reject {Assert-BridgeTrustedRevision $root $base}) 'Dirty revision rejected'
   Assert-BridgeHostWorkspaceConfig $root
   Check $true 'Clean workspace config accepted'
+  Invoke-BridgePublicationGit $root 'config remote.origin.url https://example.invalid/repo.git'|Out-Null
+  Check (Reject {Assert-BridgeHostWorkspaceConfig $root}) 'Wrong remote value rejected'
+  Invoke-BridgePublicationGit $root 'config --unset remote.origin.url'|Out-Null
+  Invoke-BridgePublicationGit $root 'config --add core.bare false'|Out-Null
+  Check (Reject {Assert-BridgeHostWorkspaceConfig $root}) 'Duplicate config rejected'
+  Invoke-BridgePublicationGit $root 'config --replace-all core.bare false'|Out-Null
   Check (Reject {Get-BridgePushAuthArguments}) 'Unbound push authentication rejected'
   Invoke-BridgePublicationGit $root 'config credential.helper synthetic-command'|Out-Null
   Check (Reject {Assert-BridgeIsolatedGitConfig $root}) 'Local credential helper rejected'
@@ -36,7 +42,7 @@ try{
  Check ($env:GIT_CONFIG_GLOBAL -ceq $config) 'Environment restored after success'
  Check (Reject {Invoke-BridgeIsolatedGitEnvironment {throw 'synthetic'}}) 'Exception propagated'
  Check ($env:GIT_CONFIG_GLOBAL -ceq $config) 'Environment restored after exception'
- Write-Host 'PILOT ISOLATION TESTS PASS: 13'
+ Write-Host 'PILOT ISOLATION TESTS PASS: 15'
 }finally{
  $env:GIT_CONFIG_GLOBAL=$old
  $env:GIT_CONFIG_NOSYSTEM=$oldSystem
