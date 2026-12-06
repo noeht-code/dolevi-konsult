@@ -1,7 +1,8 @@
+. (Join-Path $PSScriptRoot 'BridgeExecutableIdentity.ps1')
 # Host bindings for attended pilot; no automatic entry point or polling.
 . (Join-Path $PSScriptRoot 'BridgeWorker.ps1')
 function Invoke-BridgeHostGh([string]$Directory,[string]$Arguments,[string]$InputText=''){
- $gh=(Get-Command gh.exe -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
+ $gh=Get-BridgeBoundExecutable 'gh.exe'
  $r=Invoke-BridgeSupervisedProcess $gh $Arguments $Directory $InputText 90
  if($r.status -cne 'EXITED' -or $r.exitCode -ne 0 -or $r.termination -cne 'NOT_REQUIRED'){throw 'GH_OPERATION_UNCONFIRMED'}
  return $r.stdout
