@@ -1,3 +1,4 @@
+. (Join-Path $PSScriptRoot 'BridgeGitMetadata.ps1')
 . (Join-Path $PSScriptRoot 'BridgeExecutableIdentity.ps1')
 # Host bindings for attended pilot; no automatic entry point or polling.
 . (Join-Path $PSScriptRoot 'BridgeWorker.ps1')
@@ -70,6 +71,7 @@ function Get-BridgePushAuthArguments {
  return ('-c credential.helper= -c "credential.https://github.com.helper=!'+[char]39+$shellPath+[char]39+' auth git-credential" -c credential.interactive=false')
 }
 function Assert-BridgeHostWorkspaceConfig([string]$Directory){
+ Assert-BridgeGitMetadata $Directory
  Assert-BridgeGuardDirectory $Directory
  Assert-BridgeGuardDirectory (Join-Path $Directory '.git')
  $config=Get-Item -LiteralPath (Join-Path $Directory '.git\config') -Force -ErrorAction Stop
