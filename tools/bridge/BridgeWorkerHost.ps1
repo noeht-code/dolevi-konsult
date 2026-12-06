@@ -13,7 +13,7 @@ function New-BridgeHostWorkspace([string]$Parent,[string]$Name,[string]$Base){
  $path=Join-Path $Parent $Name
  if(Test-Path -LiteralPath $path){throw 'WORKSPACE_EXISTS'}
  [void][IO.Directory]::CreateDirectory($path)
- Invoke-BridgePublicationGit $path 'clone --no-tags --single-branch --branch develop/1.10.0 https://github.com/noeht-code/dolevi-konsult.git .'|Out-Null
+ Invoke-BridgePublicationGit $path 'clone --template= --no-tags --single-branch --branch develop/1.10.0 https://github.com/noeht-code/dolevi-konsult.git .'|Out-Null
  Assert-BridgeHostWorkspaceConfig $path
  if((Invoke-BridgePublicationGit $path 'rev-parse HEAD') -cne $Base){throw 'WORKSPACE_BASE'}
  if((Invoke-BridgePublicationGit $path 'remote get-url origin') -cne 'https://github.com/noeht-code/dolevi-konsult.git'){throw 'WORKSPACE_REMOTE'}
@@ -71,6 +71,8 @@ function Get-BridgePushAuthArguments {
 function Assert-BridgeHostWorkspaceConfig([string]$Directory){
  Assert-BridgeGuardDirectory $Directory
  Assert-BridgeGuardDirectory (Join-Path $Directory '.git')
+ $config=Get-Item -LiteralPath (Join-Path $Directory '.git\config') -Force -ErrorAction Stop
+ if($config.PSIsContainer -or ($config.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'WORKSPACE_CONFIG_FILE'}
  $keys=Invoke-BridgePublicationGit $Directory 'config --local --no-includes --name-only --list'
  foreach($key in ($keys -split '\r?\n')){
   if($key -cnotmatch '\A(core\.(repositoryformatversion|filemode|bare|logallrefupdates|symlinks|ignorecase)|remote\.origin\.(url|fetch)|branch\.develop/1\.10\.0\.(remote|merge))\z'){throw 'WORKSPACE_CONFIG_KEY'}
