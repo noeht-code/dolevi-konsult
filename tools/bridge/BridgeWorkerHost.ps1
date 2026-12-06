@@ -28,6 +28,7 @@ function Assert-BridgeHostPublicationIdentity([string]$Branch,[string]$Head){
 }
 function Push-BridgeHostCommit([string]$Directory,[string]$Branch,[string]$Head){
  Assert-BridgeHostPublicationIdentity $Branch $Head
+ Assert-BridgeHostWorkspaceConfig $Directory
  if((Invoke-BridgePublicationGit $Directory 'rev-parse HEAD') -cne $Head){throw 'HEAD_CHANGED'}
  # Empty lease requires branch absence; never overwrite existing remote branch.
  Assert-BridgeHostWorkspaceConfig $Directory
@@ -77,5 +78,20 @@ function Assert-BridgeHostWorkspaceConfig([string]$Directory){
  foreach($key in ($keys -split '\r?\n')){
   if($key -cnotmatch '\A(core\.(repositoryformatversion|filemode|bare|logallrefupdates|symlinks|ignorecase)|remote\.origin\.(url|fetch)|branch\.develop/1\.10\.0\.(remote|merge))\z'){throw 'WORKSPACE_CONFIG_KEY'}
  }
- if((Invoke-BridgePublicationGit $Directory 'config --local --get core.bare') -cne 'false'){throw 'WORKSPACE_BARE'}
+ $seen=@{}
+ foreach($key in ($keys -split '\r?\n')){
+  if($seen.ContainsKey($key)){throw 'WORKSPACE_CONFIG_DUPLICATE'}
+  $seen[$key]=$true
+  $value=Invoke-BridgePublicationGit $Directory "config --local --no-includes --get $key"
+  switch -CaseSensitive ($key){
+   'core.repositoryformatversion' {if($value -cne '0'){throw 'WORKSPACE_CONFIG_VALUE'}}
+   'core.bare' {if($value -cne 'false'){throw 'WORKSPACE_CONFIG_VALUE'}}
+   'remote.origin.url' {if($value -cne 'https://github.com/noeht-code/dolevi-konsult.git'){throw 'WORKSPACE_CONFIG_VALUE'}}
+   'remote.origin.fetch' {if($value -cne '+refs/heads/develop/1.10.0:refs/remotes/origin/develop/1.10.0'){throw 'WORKSPACE_CONFIG_VALUE'}}
+   'branch.develop/1.10.0.remote' {if($value -cne 'origin'){throw 'WORKSPACE_CONFIG_VALUE'}}
+   'branch.develop/1.10.0.merge' {if($value -cne 'refs/heads/develop/1.10.0'){throw 'WORKSPACE_CONFIG_VALUE'}}
+   default {if($value -cnotin @('true','false')){throw 'WORKSPACE_CONFIG_VALUE'}}
+  }
+ }
+ if(-not $seen.ContainsKey('core.bare') -or -not $seen.ContainsKey('core.repositoryformatversion')){throw 'WORKSPACE_CONFIG_REQUIRED'}
 }
