@@ -1,3 +1,34 @@
+# Windows file identity query; fail closed if the link count cannot be read.
+function Assert-BridgeSingleLink([string]$Path){
+ if(-not ('Dolevi.Bridge.FileLinks' -as [type])){
+  Add-Type -ErrorAction Stop -TypeDefinition @'
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+namespace Dolevi.Bridge {
+ public static class FileLinks {
+  [StructLayout(LayoutKind.Sequential)]
+  private struct Info {
+   public uint Attributes, CreationLow, CreationHigh, AccessLow, AccessHigh,
+    WriteLow, WriteHigh, Volume, SizeHigh, SizeLow, Links, IndexHigh, IndexLow;
+  }
+  [DllImport("kernel32.dll", SetLastError=true)]
+  private static extern bool GetFileInformationByHandle(SafeFileHandle handle, out Info info);
+  public static uint Count(string path) {
+   using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) {
+    Info info;
+    if (!GetFileInformationByHandle(stream.SafeFileHandle, out info))
+     throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+    return info.Links;
+   }
+  }
+ }
+}
+'@
+ }
+ if([Dolevi.Bridge.FileLinks]::Count($Path) -ne 1){throw 'WORKSPACE_HARDLINK'}
+}
 # Disposable clone policy, not a security boundary against concurrent same-user changes.
 function Assert-BridgeGitMetadata([string]$Directory){
  Assert-BridgeGuardDirectory $Directory
@@ -25,7 +56,7 @@ function Assert-BridgeGitMetadata([string]$Directory){
    if($count -gt 100000){throw 'WORKSPACE_METADATA_LIMIT'}
    if($entry.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'WORKSPACE_METADATA_REPARSE'}
    if($entry.Name.EndsWith('.lock',[StringComparison]::OrdinalIgnoreCase)){throw 'WORKSPACE_METADATA_LOCK'}
-   if($entry.PSIsContainer){$stack.Push($entry.FullName)}
+   if($entry.PSIsContainer){$stack.Push($entry.FullName)}else{Assert-BridgeSingleLink $entry.FullName}
   }
  }
  $hooks=Join-Path $git 'hooks'
