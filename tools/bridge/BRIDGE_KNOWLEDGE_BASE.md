@@ -31,3 +31,6 @@ For every material decision record context, alternatives, rationale, constraints
 
 ## Known limits
 Same-user hostile software is outside current boundary; no atomic GitHub cross-service transaction; no proof of power-loss durability, full dependency provenance, least-privilege credentials or unattended operation. Linked worktree readiness is not standalone clone isolation. Live v0.6 publication and release remain unapproved. All three entry-point gates must stay closed until explicit approval.
+
+## C5.3 integrity increment (implemented, not execution verified)
+Raw tracked Bridge blob comparison supplements status (9a9905d); packed replacement refs rejected (6b62093); tests for raw LF/CRLF, missing file and packed refs (9190b71, e7c6638). Disposable workspace index policy accepts only normal uppercase H entries from git ls-files -v, rejecting assume-unchanged and skip-worktree (2813cd5); three tests cover both flags and restoration (b02de218). Expected regression total 412 assertions, not observed. Reject rather than clear flags automatically: clearing could hide evidence and mutate an untrusted workspace. This check is not a full index parser, hardlink detector or independent pre-execution provenance verifier. Real clone compatibility and remaining security work still open. All pilot gates remain closed.
