@@ -12,10 +12,10 @@ function Invoke-BridgeCorrectionCore {
   if($Issue -le 0 -or $TaskHash -cnotmatch '^[a-f0-9]{64}$' -or $Base -cnotmatch '^[a-f0-9]{40}$'){throw 'Invalid identity'}
   $identity=& $Refresh
   if($identity.taskHash -cne $TaskHash -or $identity.base -cne $Base){$r.status='STOPPED';return $r}
-  $head=& git -C $Root rev-parse HEAD
-  if($LASTEXITCODE -ne 0 -or $head -cne $Base){$r.status='STOPPED';return $r}
-  $changes=@(& git -C $Root status --porcelain --untracked-files=all --ignored)
-  if($LASTEXITCODE -ne 0 -or $changes.Count -ne 0 -or (Test-Path -LiteralPath (Join-Path $Root 'bridge-pr-smoke.txt'))){$r.status='STOPPED';return $r}
+  $head=Invoke-BridgeInspectionGit $Root 'rev-parse HEAD'
+  if($head -cne $Base){$r.status='STOPPED';return $r}
+  $changes=@(Invoke-BridgeInspectionGit $Root 'status --porcelain --untracked-files=all --ignored')
+  if($changes.Count -ne 0 -or (Test-Path -LiteralPath (Join-Path $Root 'bridge-pr-smoke.txt'))){$r.status='STOPPED';return $r}
   $r.attempts=1;$r.history+='INITIAL_RUNNING'
   if((& $Execute $Root 'Initial') -cne 'CODEX_PROTOCOL_PASS'){throw 'Initial protocol failure'}
   $inspection=Get-BridgeFixtureInspection $Root $Base
