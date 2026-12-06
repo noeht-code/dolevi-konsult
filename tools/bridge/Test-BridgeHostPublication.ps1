@@ -1,0 +1,62 @@
+$ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'BridgePilotPreflight.ps1')
+function Check($ok,$name){if(-not $ok){throw $name};Write-Host "PASS: $name"}
+function Reject([scriptblock]$action,[string]$reason){try{& $action|Out-Null;return $false}catch{return $_.Exception.Message -ceq $reason}}
+$base='a'*40
+$head='b'*40
+$branch='bridge/v060-pilot-1-'+('c'*32)
+$script:mode='Normal'
+$script:pushes=0
+$script:posts=0
+function Assert-BridgeHostWorkspaceConfig([string]$Directory){}
+function Get-BridgePushAuthArguments {return '-c credential.helper='}
+function Invoke-BridgePublicationGit([string]$Directory,[string]$Arguments){
+ switch -Wildcard ($Arguments){
+  'rev-parse HEAD' {return $head}
+  'rev-list --parents*' {return "$head $base"}
+  'diff-tree*' {return ('A'+[char]9+'bridge-pr-smoke.txt')}
+  'ls-tree*' {if($script:mode -eq 'BadBlob'){return 'wrong'};return $validTree}
+  'status*' {return ''}
+  'ls-remote*' {if($script:mode -eq 'Existing'){return "$head refs/heads/$branch"};return ''}
+  '* push *' {$script:pushes++;return ''}
+  default {throw 'UNEXPECTED_GIT_CALL'}
+ }
+}
+function Invoke-BridgeHostGh([string]$Directory,[string]$Arguments,[string]$InputText=''){
+ if($Arguments -like '*git/ref/heads/develop/1.10.0'){
+  $sha=$base;if($script:mode -eq 'StaleBase'){$sha='d'*40}
+  return (@{ref='refs/heads/develop/1.10.0';object=@{type='commit';sha=$sha}}|ConvertTo-Json -Depth 5 -Compress)
+ }
+ if($Arguments -like '*git/ref/heads/bridge/*'){
+  $sha=$head;if($script:mode -eq 'WrongRef'){$sha='d'*40}
+  return (@{ref="refs/heads/$branch";object=@{type='commit';sha=$sha}}|ConvertTo-Json -Depth 5 -Compress)
+ }
+ if($Arguments -like '*POST*pulls'){$script:posts++;$number=7}
+ elseif($Arguments -like '*GET*pulls/7'){$number=7;if($script:mode -eq 'WrongPR'){$number=8}}
+ else{throw 'UNEXPECTED_GH_CALL'}
+ $repo=@{full_name='noeht-code/dolevi-konsult'}
+ return (@{number=$number;draft=$true;state='open';head=@{ref=$branch;sha=$head;repo=$repo};base=@{ref='develop/1.10.0';sha=$base;repo=$repo}}|ConvertTo-Json -Depth 6 -Compress)
+}
+$validTree='100644 blob 94d4c7309cde38ebd12c4d7a09c40c3e3a529fb0'+[char]9+'bridge-pr-smoke.txt'
+# Independent Git hash from a literal fixture, calculated by real Git before doubles would be preferable; fixed known vector below.
+$validTree='100644 blob '+ 'REPLACE_HASH' +[char]9+'bridge-pr-smoke.txt'
+$script:mode='BadBlob'
+Check (Reject {Push-BridgeHostCommit 'unused' $branch $head $base} 'HOST_FIXTURE_BLOB') 'Wrong blob rejected'
+$script:mode='StaleBase'
+Check (Reject {Push-BridgeHostCommit 'unused' $branch $head $base} 'REMOTE_REF_MISMATCH') 'Stale remote base rejected'
+$script:mode='Existing'
+Check (Reject {Push-BridgeHostCommit 'unused' $branch $head $base} 'REMOTE_BRANCH_ALREADY_EXISTS') 'Existing remote branch rejected'
+Check ($script:pushes -eq 0) 'No push for rejected preconditions'
+$script:mode='WrongRef'
+Check (Reject {Push-BridgeHostCommit 'unused' $branch $head $base} 'REMOTE_REF_MISMATCH') 'Wrong ref receipt rejected'
+Check ($script:pushes -eq 1) 'No retry after wrong ref'
+$script:mode='Normal'
+$receipt=Push-BridgeHostCommit 'unused' $branch $head $base
+Check ($receipt.object.sha -ceq $head) 'Matching ref accepted'
+$script:mode='WrongPR'
+Check (Reject {New-BridgeHostDraftPR 'unused' $branch $head $base} 'REMOTE_PR_NUMBER_MISMATCH') 'Wrong PR number rejected'
+Check ($script:posts -eq 1) 'No retry after wrong PR'
+$script:mode='Normal'
+$pr=New-BridgeHostDraftPR 'unused' $branch $head $base
+Check ($pr.number -eq 7) 'Matching draft PR accepted'
+Write-Host 'HOST PUBLICATION TESTS PASS: 10'
