@@ -6,6 +6,14 @@ function Assert-BridgeGitMetadata([string]$Directory){
  foreach($relative in @('objects\info\alternates','objects\info\http-alternates','info\attributes','info\grafts','config.worktree','commondir','gitdir','shallow','modules','worktrees','refs\replace','objects\info\commit-graph','objects\info\commit-graphs')){
   if(Test-Path -LiteralPath (Join-Path $git $relative)){throw 'WORKSPACE_METADATA_FORBIDDEN'}
  }
+ $packed=Join-Path $git 'packed-refs'
+ if(Test-Path -LiteralPath $packed){
+  $item=Get-Item -LiteralPath $packed -Force -ErrorAction Stop
+  if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Length -gt 4194304){throw 'WORKSPACE_PACKED_REFS_TYPE'}
+  foreach($line in [IO.File]::ReadAllLines($packed)){
+   if($line -match '(?i)\srefs/replace(?:/|$)'){throw 'WORKSPACE_PACKED_REPLACEMENT'}
+  }
+ }
  $stack=New-Object 'System.Collections.Generic.Stack[string]'
  $stack.Push($git)
  $count=0
