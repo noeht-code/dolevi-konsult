@@ -1,10 +1,13 @@
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'BridgePilotPreflight.ps1')
 function Check($ok,$name){if(-not $ok){throw $name};Write-Host "PASS: $name"}
-function Reject([scriptblock]$action,[string]$reason){try{& $action|Out-Null;return $false}catch{return $_.Exception.Message -ceq $reason}}
-$base='a'*40
-$head='b'*40
-$branch='bridge/v060-pilot-1-'+('c'*32)
+function Reject([scriptblock]$action,[string]$reason){try{& $action|Out-Null;return $false}catch{if($_.Exception.Message -cne $reason){throw ('Expected '+$reason+'; observed '+$_.Exception.Message)};return $true}}
+$script:fixtureBase='a'*40
+$script:fixtureHead='b'*40
+$script:fixtureBranch='bridge/v060-pilot-1-'+('c'*32)
+$base=$script:fixtureBase
+$head=$script:fixtureHead
+$branch=$script:fixtureBranch
 $script:mode='Normal'
 $script:pushes=0
 $script:posts=0
@@ -24,18 +27,18 @@ function Invoke-BridgePublicationGit([string]$Directory,[string]$Arguments){
 }
 function Invoke-BridgeHostGh([string]$Directory,[string]$Arguments,[string]$InputText=''){
  if($Arguments -like '*git/ref/heads/develop/1.10.0'){
-  $sha=$base;if($script:mode -eq 'StaleBase'){$sha='d'*40}
+  $sha=$script:fixtureBase;if($script:mode -eq 'StaleBase'){$sha='d'*40}
   return (@{ref='refs/heads/develop/1.10.0';object=@{type='commit';sha=$sha}}|ConvertTo-Json -Depth 5 -Compress)
  }
  if($Arguments -like '*git/ref/heads/bridge/*'){
-  $sha=$head;if($script:mode -eq 'WrongRef'){$sha='d'*40}
-  return (@{ref="refs/heads/$branch";object=@{type='commit';sha=$sha}}|ConvertTo-Json -Depth 5 -Compress)
+  $sha=$script:fixtureHead;if($script:mode -eq 'WrongRef'){$sha='d'*40}
+  return (@{ref="refs/heads/$script:fixtureBranch";object=@{type='commit';sha=$sha}}|ConvertTo-Json -Depth 5 -Compress)
  }
- if($Arguments -like '*POST*pulls'){$script:posts++;$number=7}
- elseif($Arguments -like '*GET*pulls/7'){$number=7;if($script:mode -eq 'WrongPR'){$number=8}}
+ if($Arguments -like '*POST*pulls'){$script:posts++;$mockNumber=7}
+ elseif($Arguments -like '*GET*pulls/7'){$mockNumber=7;if($script:mode -eq 'WrongPR'){$mockNumber=8}}
  else{throw 'UNEXPECTED_GH_CALL'}
  $repo=@{full_name='noeht-code/dolevi-konsult'}
- return (@{number=$number;draft=$true;state='open';head=@{ref=$branch;sha=$head;repo=$repo};base=@{ref='develop/1.10.0';sha=$base;repo=$repo}}|ConvertTo-Json -Depth 6 -Compress)
+ return (@{number=$mockNumber;draft=$true;state='open';head=@{ref=$script:fixtureBranch;sha=$script:fixtureHead;repo=$repo};base=@{ref='develop/1.10.0';sha=$script:fixtureBase;repo=$repo}}|ConvertTo-Json -Depth 6 -Compress)
 }
 $validTree='100644 blob '+ '9852518bcf06eb90d4949067afee888bba9b1d07' +[char]9+'bridge-pr-smoke.txt'
 $script:mode='BadBlob'
