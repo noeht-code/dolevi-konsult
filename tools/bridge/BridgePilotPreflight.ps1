@@ -45,13 +45,16 @@ function Assert-BridgePilotEnvironment([string]$TrustedDirectory,[string]$CodexV
  foreach($entry in @(Get-ChildItem Env:)){
   if($entry.Name -match '^(GIT_CONFIG_KEY_|GIT_CONFIG_VALUE_|GIT_TRACE|GIT_SSL_NO_VERIFY|GIT_PROXY_COMMAND|GH_DEBUG)'){throw "PILOT_ENVIRONMENT_REJECTED: $($entry.Name)"}
  }
+ $identities=@{}
  foreach($n in @('git.exe','gh.exe','codex.exe')){
   if($n -ceq 'codex.exe'){$exe=Get-BridgePilotCodexPath $CodexVersion}
   else{$exe=(Get-Command $n -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source}
   $identity=Get-BridgeExecutableIdentity $n $exe
+  $identities[$n]=$identity
   Write-Host "$n : $($identity.path)"
   Write-Host ('SHA256: '+$identity.sha256)
  }
+ Set-BridgeExecutableBindings $identities
 }
 
 function Invoke-BridgeIsolatedGitEnvironment([scriptblock]$Action){
@@ -66,7 +69,7 @@ function Invoke-BridgeIsolatedGitEnvironment([scriptblock]$Action){
  }
 }
 function Assert-BridgeIsolatedGitConfig([string]$TrustedDirectory){
- $git=(Get-Command git.exe -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
+ $git=Get-BridgeBoundExecutable 'git.exe'
  $r=Invoke-BridgeSupervisedProcess $git 'config --no-includes --list --name-only' $TrustedDirectory '' 30
  if($r.status -cne 'EXITED' -or $r.exitCode -ne 0 -or $r.termination -cne 'NOT_REQUIRED'){throw 'PILOT_CONFIG_READ'}
  foreach($key in ($r.stdout -split '\r?\n')){
