@@ -80,6 +80,10 @@ function Assert-BridgeIsolatedGitConfig([string]$TrustedDirectory){
 function Assert-BridgeTrustedBlobs([string]$Directory,[string]$Revision){
  Assert-BridgeGuardDirectory $Directory
  if($Revision -cnotmatch '\A[a-f0-9]{40}\z'){throw 'EXPECTED_REVISION_REQUIRED'}
+ $root=Invoke-BridgePublicationGit $Directory 'rev-parse --show-toplevel'
+ if($root -isnot [string] -or -not [IO.Path]::IsPathRooted($root)){throw 'TRUSTED_ROOT'}
+ $Directory=[IO.Path]::GetFullPath($root)
+ Assert-BridgeGuardDirectory $Directory
  $tree=Invoke-BridgePublicationGit $Directory ('ls-tree -r '+$Revision+' -- tools/bridge/')
  if($tree -isnot [string]){throw 'TRUSTED_TREE_FORMAT'}
  if($tree -ceq ''){return}
