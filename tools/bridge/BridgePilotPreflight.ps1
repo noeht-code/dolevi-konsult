@@ -79,6 +79,7 @@ function Assert-BridgeIsolatedGitConfig([string]$TrustedDirectory){
 
 function Assert-BridgeTrustedBlobs([string]$Directory,[string]$Revision){
  Assert-BridgeGuardDirectory $Directory
+ if($Revision -cnotmatch '\A[a-f0-9]{40}\z'){throw 'EXPECTED_REVISION_REQUIRED'}
  $tree=Invoke-BridgePublicationGit $Directory ('ls-tree -r '+$Revision+' -- tools/bridge/')
  if($tree -isnot [string]){throw 'TRUSTED_TREE_FORMAT'}
  if($tree -ceq ''){return}
@@ -92,6 +93,7 @@ function Assert-BridgeTrustedBlobs([string]$Directory,[string]$Revision){
   Assert-BridgeGuardDirectory ([IO.Path]::GetDirectoryName($file))
   $item=Get-Item -LiteralPath $file -Force -ErrorAction Stop
   if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'TRUSTED_BLOB_TYPE'}
+  Assert-BridgeSingleLink $file
   $actual=Invoke-BridgePublicationGit $Directory ('hash-object --no-filters -- '+$relative)
   if($actual -cne $hash){throw 'TRUSTED_BLOB_MISMATCH'}
  }
