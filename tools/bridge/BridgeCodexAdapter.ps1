@@ -1,3 +1,4 @@
+. (Join-Path $PSScriptRoot 'BridgeExecutableIdentity.ps1')
 # Supervised adapter. Not a standalone authorized runner.
 . (Join-Path $PSScriptRoot 'BridgeProcessSupervisor.ps1')
 function Get-BridgeCodexPrompt {
@@ -34,9 +35,9 @@ function Invoke-BridgeCodexAdapter {
  if(-not $dir.PSIsContainer -or ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Invalid workspace'}
  $prompt=Get-BridgeCodexPrompt $Phase
  # Require native executable; do not silently fall back to shell shims.
- $cmd=Get-Command codex.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1
+ $cmd=Get-BridgeBoundExecutable 'codex.exe'
  $arguments='exec --sandbox workspace-write --ignore-user-config --ephemeral -c "windows.sandbox=\"elevated\"" --json -'
- $result=Invoke-BridgeSupervisedProcess $cmd.Source $arguments $dir.FullName $prompt
+ $result=Invoke-BridgeSupervisedProcess $cmd $arguments $dir.FullName $prompt
  if(-not (Test-BridgeCodexProcessResult $result)){throw 'Supervised Codex execution rejected'}
  # This indicates protocol success only, not a passing independent test.
  return 'CODEX_PROTOCOL_PASS'
