@@ -1,7 +1,7 @@
-param([Parameter(Mandatory=$true)][string]$ExpectedRevision)
+param([Parameter(Mandatory=$true)][string]$ExpectedRevision,[Parameter(Mandatory=$true)][string]$CodexVersion)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'BridgePilotPreflight.ps1')
-Assert-BridgePilotEnvironment $PSScriptRoot
+Assert-BridgePilotEnvironment $PSScriptRoot $CodexVersion
 Invoke-BridgeIsolatedGitEnvironment {
  Assert-BridgeIsolatedGitConfig $PSScriptRoot
  Assert-BridgeTrustedRevision $PSScriptRoot $ExpectedRevision
