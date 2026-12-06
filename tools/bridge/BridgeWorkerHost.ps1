@@ -27,12 +27,12 @@ function New-BridgeHostWorkspace([string]$Parent,[string]$Name,[string]$Base){
 function Assert-BridgeHostPublicationIdentity([string]$Branch,[string]$Head){
  if($Branch -cnotmatch '\Abridge/v060-pilot-[1-9][0-9]*-[a-f0-9]{32}\z' -or $Head -cnotmatch '\A[a-f0-9]{40}\z'){throw 'PUBLICATION_ID'}
 }
-function Push-BridgeHostCommit([string]$Directory,[string]$Branch,[string]$Head){
+function Push-BridgeHostCommit([string]$Directory,[string]$Branch,[string]$Head,[string]$Base){
  Assert-BridgeHostPublicationIdentity $Branch $Head
  Assert-BridgeHostWorkspaceConfig $Directory
  if((Invoke-BridgePublicationGit $Directory 'rev-parse HEAD') -cne $Head){throw 'HEAD_CHANGED'}
  # Verify the exact fixture commit again immediately before transport.
- $parent=Invoke-BridgePublicationGit $Directory 'rev-parse HEAD^'
+ $parent=$Base
  Assert-BridgeHostFixtureCommit $Directory $Head $parent
  $baseRef=ConvertFrom-Json -InputObject (Invoke-BridgeHostGh $Directory 'api --method GET repos/noeht-code/dolevi-konsult/git/ref/heads/develop/1.10.0') -ErrorAction Stop
  Assert-BridgePublishedRef $baseRef 'develop/1.10.0' $parent
