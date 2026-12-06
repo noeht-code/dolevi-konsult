@@ -29,5 +29,8 @@ try{
  Check (Reject {Update-BridgeExecutableApproval $root $ids JA $oldHash}) 'Stale rotation rejected'
  [IO.File]::WriteAllText((Join-Path $root 'executables-next-interrupted.json'),'synthetic')
  Check (Reject {Read-BridgeExecutableApproval $root}) 'Interrupted rotation blocks durable approval'
- Write-Host 'EXECUTABLE ROTATION TESTS PASS: 8'
+ Remove-Item -LiteralPath (Join-Path $root 'executables-next-interrupted.json') -Force
+ [IO.File]::WriteAllText((Join-Path $root 'executables-rotation-intent.json'),'synthetic')
+ Check (Reject {Read-BridgeExecutableApproval $root}) 'Unreconciled rotation intent blocks approval'
+ Write-Host 'EXECUTABLE ROTATION TESTS PASS: 9'
 }finally{Remove-Item -LiteralPath $root -Recurse -Force}
