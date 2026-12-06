@@ -1,5 +1,6 @@
 # Read-only checks; no initialization, Codex execution or remote mutation.
 . (Join-Path $PSScriptRoot 'BridgeWorkerHost.ps1')
+. (Join-Path $PSScriptRoot 'BridgeExecutableIdentity.ps1')
 function Assert-BridgePilotHistory($Guard){
  $ErrorActionPreference='Stop'
  Assert-BridgeGuardDirectory $Guard.state
@@ -36,7 +37,7 @@ function Assert-BridgePilotHistory($Guard){
   if(-not $expected.ContainsKey($f.Name)){throw 'PILOT_UNRECONCILED_STATE'}
  }
 }
-function Assert-BridgePilotEnvironment([string]$TrustedDirectory){
+function Assert-BridgePilotEnvironment([string]$TrustedDirectory,[string]$CodexVersion){
  Assert-BridgeGuardDirectory $TrustedDirectory
  foreach($n in @('OPENAI_API_KEY','CODEX_API_KEY','GH_TOKEN','GITHUB_TOKEN','GH_HOST','GH_REPO','GIT_DIR','GIT_WORK_TREE','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY','GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_CONFIG','GIT_CONFIG_COUNT','GIT_CONFIG_PARAMETERS','GIT_TEMPLATE_DIR','GIT_SSH','GIT_SSH_COMMAND','GIT_ASKPASS','GIT_EXTERNAL_DIFF','GIT_CONFIG_GLOBAL','GIT_CONFIG_SYSTEM','GIT_CONFIG_NOSYSTEM','GIT_COMMON_DIR','GIT_NAMESPACE','GIT_EXEC_PATH','GH_CONFIG_DIR')){
   if([Environment]::GetEnvironmentVariable($n)){throw "PILOT_ENVIRONMENT_REJECTED: $n"}
@@ -45,14 +46,14 @@ function Assert-BridgePilotEnvironment([string]$TrustedDirectory){
   if($entry.Name -match '^(GIT_CONFIG_KEY_|GIT_CONFIG_VALUE_|GIT_TRACE|GIT_SSL_NO_VERIFY|GIT_PROXY_COMMAND|GH_DEBUG)'){throw "PILOT_ENVIRONMENT_REJECTED: $($entry.Name)"}
  }
  foreach($n in @('git.exe','gh.exe','codex.exe')){
-  $exe=(Get-Command $n -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
-  $f=Get-Item -LiteralPath $exe -Force
-  if($f.PSIsContainer -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'PILOT_EXECUTABLE'}
-  Assert-BridgeGuardDirectory $f.DirectoryName
-  Write-Host "$n : $exe"
-  Write-Host ('SHA256: '+(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash)
+  if($n -ceq 'codex.exe'){$exe=Get-BridgePilotCodexPath $CodexVersion}
+  else{$exe=(Get-Command $n -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source}
+  $identity=Get-BridgeExecutableIdentity $n $exe
+  Write-Host "$n : $($identity.path)"
+  Write-Host ('SHA256: '+$identity.sha256)
  }
 }
+
 function Invoke-BridgeIsolatedGitEnvironment([scriptblock]$Action){
  $settings=@{GIT_CONFIG_NOSYSTEM='1';GIT_CONFIG_GLOBAL='NUL';GIT_TERMINAL_PROMPT='0';GIT_LFS_SKIP_SMUDGE='1'}
  $previous=@{}
