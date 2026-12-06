@@ -77,6 +77,26 @@ function Assert-BridgeIsolatedGitConfig([string]$TrustedDirectory){
  }
 }
 
+function Assert-BridgeTrustedBlobs([string]$Directory,[string]$Revision){
+ Assert-BridgeGuardDirectory $Directory
+ $tree=Invoke-BridgePublicationGit $Directory ('ls-tree -r '+$Revision+' -- tools/bridge/')
+ if($tree -isnot [string]){throw 'TRUSTED_TREE_FORMAT'}
+ if($tree -ceq ''){return}
+ $entries=@($tree -split '\r?\n')
+ if($entries.Count -gt 1000){throw 'TRUSTED_TREE_LIMIT'}
+ foreach($entry in $entries){
+  if($entry -cnotmatch '\A100644 blob ([a-f0-9]{40})\t(tools/bridge/[A-Za-z0-9._/-]+)\z'){throw 'TRUSTED_TREE_ENTRY'}
+  $hash=$Matches[1];$relative=$Matches[2]
+  if(@($relative.Split('/')|Where-Object {$_ -cin @('','.','..')}).Count -ne 0){throw 'TRUSTED_TREE_PATH'}
+  $file=Join-Path $Directory $relative
+  Assert-BridgeGuardDirectory ([IO.Path]::GetDirectoryName($file))
+  $item=Get-Item -LiteralPath $file -Force -ErrorAction Stop
+  if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'TRUSTED_BLOB_TYPE'}
+  $actual=Invoke-BridgePublicationGit $Directory ('hash-object --no-filters -- '+$relative)
+  if($actual -cne $hash){throw 'TRUSTED_BLOB_MISMATCH'}
+ }
+}
+
 function Assert-BridgeTrustedRevision([string]$Directory,[string]$ExpectedRevision){
  if($ExpectedRevision -cnotmatch '\A[a-f0-9]{40}\z'){throw 'EXPECTED_REVISION_REQUIRED'}
  $actual=Invoke-BridgePublicationGit $Directory 'rev-parse HEAD'
@@ -92,5 +112,6 @@ function Assert-BridgeTrustedRevision([string]$Directory,[string]$ExpectedRevisi
   }
   throw 'TRUSTED_TREE_DIRTY'
  }
+ Assert-BridgeTrustedBlobs $Directory $ExpectedRevision
  Write-Host "REVISION: $actual"
 }
