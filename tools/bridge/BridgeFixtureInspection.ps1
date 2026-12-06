@@ -1,6 +1,7 @@
 . (Join-Path $PSScriptRoot 'BridgeExecutableIdentity.ps1')
 . (Join-Path $PSScriptRoot 'BridgeProcessSupervisor.ps1')
 function Invoke-BridgeInspectionGit([string]$Root,[string]$Arguments){
+ if($null -ne $script:BridgeExecutableBindings){Assert-BridgeHostWorkspaceConfig $Root}
  $git=Get-BridgeBoundExecutable 'git.exe'
  $r=Invoke-BridgeSupervisedProcess $git ('-c core.hooksPath=NUL -c core.autocrlf=false '+$Arguments) $Root '' 60
  if($r.status -cne 'EXITED' -or $r.exitCode -ne 0 -or $r.termination -cne 'NOT_REQUIRED'){throw 'INSPECTION_GIT_FAILED'}
