@@ -1,3 +1,4 @@
+. (Join-Path $PSScriptRoot 'BridgeExecutableIdentity.ps1')
 # Trusted host only. No remote mutations.
 . (Join-Path $PSScriptRoot 'BridgeTaskValidator.ps1')
 . (Join-Path $PSScriptRoot 'BridgeProcessSupervisor.ps1')
@@ -17,7 +18,7 @@ function Invoke-BridgeRemoteRead([string]$Executable,[string]$Arguments,[string]
 function Get-BridgeRemoteIdentity([int]$Issue,[string]$TrustedDirectory){
  $ErrorActionPreference='Stop'
  if($Issue -le 0){throw 'INVALID_ISSUE'}
- $gh=(Get-Command gh.exe -CommandType Application -ErrorAction Stop|Select-Object -First 1).Source
+ $gh=Get-BridgeBoundExecutable 'gh.exe'
  $i=Invoke-BridgeRemoteRead $gh "api --method GET repos/noeht-code/dolevi-konsult/issues/$Issue" $TrustedDirectory
  $b=Invoke-BridgeRemoteRead $gh 'api --method GET repos/noeht-code/dolevi-konsult/git/ref/heads/develop/1.10.0' $TrustedDirectory
  Convert-BridgeRemoteIdentity $Issue $i $b
