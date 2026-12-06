@@ -33,3 +33,7 @@ At 585ed411077a5b1fca5c2ea0b995f52f768cfb34 the user transcript confirmed 55 syn
 ### C5.1C implementation checkpoint
 
 Explicit version-specific Codex path, strict directory validation, executable SHA256 inventory, session binding and revalidation, durable create-only approval records, and supervised independent fixture Git inspection are implemented. Expected 345 assertions across 18 suites, not yet Windows verified. Read-only host diagnostic inventories and binds for that session only; it does not establish durable approval. Actual pilot and initialization remain disabled. Durable approval is not yet wired to pilot lifecycle. Legacy unbound lookup remains for previous test entry points. Other Git call sites must be audited. Hash-to-launch race, same-user tampering and executable dependencies are not eliminated. Git authentication and per-workspace isolation remain outstanding.
+
+### C5.1C push and workspace preparation
+
+Commits 39525e4, 77bf0f6 and 559c644 add a push-only command-line gh credential helper using the bound absolute gh path, reject unbound push, disable clone templates, check regular local config file and allowlist clone config keys, and verify removal of agent remotes. Three additional synthetic assertions bring expected regression to 348 checks across 18 suites. No actual push, clone or helper authentication verified. Config value validation, pre-inspection checks after agent execution, credential isolation from same-user processes, durable approval lifecycle integration and cleanup provenance remain open. No pilot activation.
