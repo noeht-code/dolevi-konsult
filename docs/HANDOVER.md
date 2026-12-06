@@ -1,3 +1,7 @@
+# Design branch update — 2026-12-06
+
+This section supersedes the historical v0.6 planning status below, on bridge/v0.6.0-design only. Draft PR 15 remains unmerged. Latest observed complete Windows readiness: d3719d0b06ed1fe5f4c32ee8426e3fc41e5530b9; 404 functional assertions, 23 suites, 66 syntax checks, 102 matching raw blobs. Use $HOME\Dolevi-Bridge-v060-LF. C5.3 raw blob check implemented at 9a9905d, not yet verified. All three gates remain closed. Read tools/bridge/BRIDGE_KNOWLEDGE_BASE.md, V060_C52_VERIFICATION.md and V060_C52_REVIEW.md before continuing. Remaining C5.3 security work and live pilot outstanding; no application or WP status change. Preserve historical evidence below.
+
 # Project handover — 2026-11-25
 
 ## Current state
