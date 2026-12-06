@@ -26,13 +26,17 @@ try{
   Check (Reject {Assert-BridgeTrustedRevision $root ('0'*40)}) 'Wrong revision rejected'
   [IO.File]::WriteAllText((Join-Path $root 'extra.txt'),'synthetic')
   Check (Reject {Assert-BridgeTrustedRevision $root $base}) 'Dirty revision rejected'
+  Assert-BridgeHostWorkspaceConfig $root
+  Check $true 'Clean workspace config accepted'
+  Check (Reject {Get-BridgePushAuthArguments}) 'Unbound push authentication rejected'
   Invoke-BridgePublicationGit $root 'config credential.helper synthetic-command'|Out-Null
   Check (Reject {Assert-BridgeIsolatedGitConfig $root}) 'Local credential helper rejected'
+  Check (Reject {Assert-BridgeHostWorkspaceConfig $root}) 'Workspace credential helper rejected'
  }
  Check ($env:GIT_CONFIG_GLOBAL -ceq $config) 'Environment restored after success'
  Check (Reject {Invoke-BridgeIsolatedGitEnvironment {throw 'synthetic'}}) 'Exception propagated'
  Check ($env:GIT_CONFIG_GLOBAL -ceq $config) 'Environment restored after exception'
- Write-Host 'PILOT ISOLATION TESTS PASS: 10'
+ Write-Host 'PILOT ISOLATION TESTS PASS: 13'
 }finally{
  $env:GIT_CONFIG_GLOBAL=$old
  $env:GIT_CONFIG_NOSYSTEM=$oldSystem
