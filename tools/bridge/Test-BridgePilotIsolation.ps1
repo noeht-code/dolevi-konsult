@@ -45,6 +45,15 @@ try{
   Check (Reject {Assert-BridgeTrustedRevision $root $base}) 'Dirty revision rejected'
   Assert-BridgeHostWorkspaceConfig $root
   Check $true 'Clean workspace config accepted'
+  Invoke-BridgePublicationGit $root 'update-index --assume-unchanged -- tools/bridge/fixture.ps1'|Out-Null
+  Check (Reject {Assert-BridgeHostWorkspaceConfig $root}) 'Assume unchanged rejected'
+  Invoke-BridgePublicationGit $root 'update-index --no-assume-unchanged -- tools/bridge/fixture.ps1'|Out-Null
+  Invoke-BridgePublicationGit $root 'update-index --skip-worktree -- tools/bridge/fixture.ps1'|Out-Null
+  Check (Reject {Assert-BridgeHostWorkspaceConfig $root}) 'Skip worktree rejected'
+  Invoke-BridgePublicationGit $root 'update-index --no-skip-worktree -- tools/bridge/fixture.ps1'|Out-Null
+  Assert-BridgeHostWorkspaceConfig $root
+  Check $true 'Restored index flags accepted'
+
   Invoke-BridgePublicationGit $root 'config remote.origin.url https://example.invalid/repo.git'|Out-Null
   Check (Reject {Assert-BridgeHostWorkspaceConfig $root}) 'Wrong remote value rejected'
   Invoke-BridgePublicationGit $root 'config --unset remote.origin.url'|Out-Null
@@ -59,7 +68,7 @@ try{
  Check ($env:GIT_CONFIG_GLOBAL -ceq $config) 'Environment restored after success'
  Check (Reject {Invoke-BridgeIsolatedGitEnvironment {throw 'synthetic'}}) 'Exception propagated'
  Check ($env:GIT_CONFIG_GLOBAL -ceq $config) 'Environment restored after exception'
- Write-Host 'PILOT ISOLATION TESTS PASS: 18'
+ Write-Host 'PILOT ISOLATION TESTS PASS: 21'
 }finally{
  $env:GIT_CONFIG_GLOBAL=$old
  $env:GIT_CONFIG_NOSYSTEM=$oldSystem
