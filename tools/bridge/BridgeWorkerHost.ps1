@@ -57,6 +57,11 @@ function Push-BridgeHostCommit([string]$Directory,[string]$Branch,[string]$Head,
 }
 function New-BridgeHostDraftPR([string]$Directory,[string]$Branch,[string]$Head,[string]$Base){
  Assert-BridgeHostPublicationIdentity $Branch $Head
+ if($Base -cnotmatch '\A[a-f0-9]{40}\z'){throw 'PUBLICATION_BASE_ID'}
+ $baseRef=ConvertFrom-Json -InputObject (Invoke-BridgeHostGh $Directory 'api --method GET repos/noeht-code/dolevi-konsult/git/ref/heads/develop/1.10.0') -ErrorAction Stop
+ Assert-BridgePublishedRef $baseRef 'develop/1.10.0' $Base
+ $headRef=ConvertFrom-Json -InputObject (Invoke-BridgeHostGh $Directory "api --method GET repos/noeht-code/dolevi-konsult/git/ref/heads/$Branch") -ErrorAction Stop
+ Assert-BridgePublishedRef $headRef $Branch $Head
  $body=@{title='Bridge v0.6 fixture pilot';body='Disposable fixture pilot. Do not merge.';head=$Branch;base='develop/1.10.0';draft=$true}|ConvertTo-Json -Compress
  Assert-BridgeHostAccount $Directory
  $raw=Invoke-BridgeHostGh $Directory 'api --method POST repos/noeht-code/dolevi-konsult/pulls --input -' $body
