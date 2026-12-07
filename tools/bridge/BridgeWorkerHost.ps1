@@ -77,16 +77,16 @@ function New-BridgeHostDraftPR([string]$Directory,[string]$Branch,[string]$Head,
 function Send-BridgeHostReport([string]$Directory,$Summary){
  $issue=[int]$Summary.issue
  if($issue -le 0){throw 'REPORT_ISSUE'}
- $body=$Summary|ConvertTo-Json -Compress
+ $body=Get-BridgeReportBody $Summary
  $inputJson=@{body=$body}|ConvertTo-Json -Compress
  Assert-BridgeHostAccount $Directory
  $raw=Invoke-BridgeHostGh $Directory "api --method POST repos/noeht-code/dolevi-konsult/issues/$issue/comments --input -" $inputJson
  $receipt=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
- if($receipt.id -le 0 -or $receipt.body -cne $body -or $receipt.issue_url -cne "https://api.github.com/repos/noeht-code/dolevi-konsult/issues/$issue"){throw 'REPORT_RECEIPT'}
+ if(($receipt.id -isnot [int] -and $receipt.id -isnot [long]) -or $receipt.user.login -cne 'noeht-code' -or $receipt.id -le 0 -or $receipt.body -cne $body -or $receipt.issue_url -cne "https://api.github.com/repos/noeht-code/dolevi-konsult/issues/$issue"){throw 'REPORT_RECEIPT'}
  $commentId=[long]$receipt.id
  $readback=ConvertFrom-Json -InputObject (Invoke-BridgeHostGh $Directory "api --method GET repos/noeht-code/dolevi-konsult/issues/comments/$commentId") -ErrorAction Stop
- if($readback.id -ne $commentId -or $readback.body -cne $body -or $readback.issue_url -cne $receipt.issue_url){throw 'REPORT_READBACK'}
- return 'REPORT_CONFIRMED'
+ if(($readback.id -isnot [int] -and $readback.id -isnot [long]) -or $readback.user.login -cne 'noeht-code' -or $readback.id -ne $commentId -or $readback.body -cne $body -or $readback.issue_url -cne $receipt.issue_url){throw 'REPORT_READBACK'}
+ return @{schema='dolevi-report-receipt-1';runId=$Summary.runId;issue=$issue;author='noeht-code';commentId=$commentId;bodySha256=(Get-BridgeReportDigest $Summary)}
 }
 
 function Get-BridgePushAuthArguments {
