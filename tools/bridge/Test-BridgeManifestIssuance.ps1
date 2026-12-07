@@ -59,6 +59,8 @@ try{
  Check (Reject $executable (Join-Path $temp 'exec.txt') 'ISSUANCE_TREE_ENTRY') 'Executable tree entry rejected'
  Check (Reject $revision (Join-Path $temp 'invalid.json') 'ISSUANCE_OUTPUT_NAME') 'Unsupported output extension rejected'
  Check (Reject $revision (Join-Path $temp 'NUL.txt') 'ISSUANCE_OUTPUT_NAME') 'Reserved output name rejected'
+ [IO.File]::WriteAllBytes($file,[byte[]]@(65,10,66,10))
+ Git @('add','--','tools/bridge/fixture.ps1')|Out-Null
  Git @('update-index','--chmod=-x','tools/bridge/fixture.ps1')|Out-Null
  $other=Join-Path $dir 'aaa.ps1'
  [IO.File]::WriteAllText($other,'second')
