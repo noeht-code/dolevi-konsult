@@ -41,6 +41,7 @@ function Assert-BridgeGitMetadata([string]$Directory){
  if(Test-Path -LiteralPath $packed){
   $item=Get-Item -LiteralPath $packed -Force -ErrorAction Stop
   if($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Length -gt 4194304){throw 'WORKSPACE_PACKED_REFS_TYPE'}
+  Assert-BridgeSingleLink $packed
   foreach($line in [IO.File]::ReadAllLines($packed)){
    if($line -match '(?i)\srefs/replace(?:/|$)'){throw 'WORKSPACE_PACKED_REPLACEMENT'}
   }
