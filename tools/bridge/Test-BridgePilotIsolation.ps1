@@ -21,8 +21,7 @@ try{
   $base=Invoke-BridgePublicationGit $root 'rev-parse HEAD'
   # Synthetic global config is outside the trusted tree after moving into a child repo.
   Remove-Item -LiteralPath $config
-  Assert-BridgeTrustedRevision $root $base
-  Check $true 'Exact clean revision accepted'
+  Check (Reject {Assert-BridgeTrustedRevision $root $base}) 'Empty trusted tree rejected'
   $bridge=Join-Path $root 'tools\bridge'
   [void][IO.Directory]::CreateDirectory($bridge)
   $file=Join-Path $bridge 'fixture.ps1'
