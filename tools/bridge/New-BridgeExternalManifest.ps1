@@ -19,6 +19,9 @@ function Assert-IssuancePlainPath([string]$Path,[bool]$Directory){
  return $item.FullName
 }
 $root=Assert-IssuancePlainPath ([IO.Path]::GetFullPath($RepositoryRoot)) $true
+# Check the literal leaf before Windows device-path normalization.
+$literalLeaf=($OutputPath -split '[\\/]')[-1]
+if($literalLeaf -cnotmatch '\A[A-Za-z0-9_-][A-Za-z0-9._-]*\.txt\z' -or $literalLeaf -match '^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)'){throw 'ISSUANCE_OUTPUT_NAME'}
 $out=[IO.Path]::GetFullPath($OutputPath)
 $parent=Assert-IssuancePlainPath ([IO.Path]::GetDirectoryName($out)) $true
 $name=[IO.Path]::GetFileName($out)
