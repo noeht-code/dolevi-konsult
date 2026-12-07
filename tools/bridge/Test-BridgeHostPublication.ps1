@@ -26,6 +26,12 @@ function Invoke-BridgePublicationGit([string]$Directory,[string]$Arguments){
  }
 }
 function Invoke-BridgeHostGh([string]$Directory,[string]$Arguments,[string]$InputText=''){
+ if($Arguments -ceq 'api --hostname github.com --method GET user'){
+  if($script:mode -eq 'WrongAccount'){return '{"login":"other","type":"User"}'}
+  if($script:mode -eq 'WrongType'){return '{"login":"noeht-code","type":"Bot"}'}
+  if($script:mode -eq 'OversizedAccount'){return ('x'*32769)}
+  return '{"login":"noeht-code","type":"User"}'
+ }
  if($Arguments -like '*git/ref/heads/develop/1.10.0'){
   $sha=$script:fixtureBase;if($script:mode -eq 'StaleBase'){$sha='d'*40}
   return (@{ref='refs/heads/develop/1.10.0';object=@{type='commit';sha=$sha}}|ConvertTo-Json -Depth 5 -Compress)
@@ -60,4 +66,18 @@ Check ($script:posts -eq 1) 'No retry after wrong PR'
 $script:mode='Normal'
 $pr=New-BridgeHostDraftPR 'unused' $branch $head $base
 Check ($pr.number -eq 7) 'Matching draft PR accepted'
-Write-Host 'HOST PUBLICATION TESTS PASS: 10'
+$beforePush=$script:pushes
+$beforePost=$script:posts
+$script:mode='WrongAccount'
+Check (Reject {Push-BridgeHostCommit 'unused' $branch $head $base} 'GH_ACCOUNT_MISMATCH') 'Wrong account blocks push'
+Check (Reject {New-BridgeHostDraftPR 'unused' $branch $head $base} 'GH_ACCOUNT_MISMATCH') 'Wrong account blocks PR'
+Check (Reject {Send-BridgeHostReport 'unused' @{issue=1}} 'GH_ACCOUNT_MISMATCH') 'Wrong account blocks report'
+Check ($script:pushes -eq $beforePush -and $script:posts -eq $beforePost) 'No mutation on account rejection'
+$script:mode='WrongType'
+Check (Reject {Assert-BridgeHostAccount 'unused'} 'GH_ACCOUNT_MISMATCH') 'Non-user account rejected'
+$script:mode='OversizedAccount'
+Check (Reject {Assert-BridgeHostAccount 'unused'} 'GH_ACCOUNT_RESPONSE') 'Oversized account response rejected'
+$script:mode='Normal'
+Assert-BridgeHostAccount 'unused'
+Check $true 'Expected account accepted'
+Write-Host 'HOST PUBLICATION TESTS PASS: 17'
