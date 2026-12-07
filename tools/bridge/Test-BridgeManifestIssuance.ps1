@@ -57,5 +57,18 @@ try{
  Git @('commit','-qm','executable')|Out-Null
  $executable=Git @('rev-parse','HEAD')
  Check (Reject $executable (Join-Path $temp 'exec.txt') 'ISSUANCE_TREE_ENTRY') 'Executable tree entry rejected'
+ Check (Reject $revision (Join-Path $temp 'invalid.json') 'ISSUANCE_OUTPUT_NAME') 'Unsupported output extension rejected'
+ Check (Reject $revision (Join-Path $temp 'NUL.txt') 'ISSUANCE_OUTPUT_NAME') 'Reserved output name rejected'
+ Git @('update-index','--chmod=-x','tools/bridge/fixture.ps1')|Out-Null
+ $other=Join-Path $dir 'aaa.ps1'
+ [IO.File]::WriteAllText($other,'second')
+ $otherHash=(Get-FileHash -LiteralPath $other -Algorithm SHA256).Hash.ToLowerInvariant()
+ Git @('add','--','tools/bridge/aaa.ps1')|Out-Null
+ Git @('commit','-qm','multiple files')|Out-Null
+ $multiple=Git @('rev-parse','HEAD')
+ $sorted=Join-Path $temp 'sorted.txt'
+ Issue $multiple $sorted
+ $expectedSorted=$otherHash+'  tools/bridge/aaa.ps1'+[char]10+$expected
+ Check ([IO.File]::ReadAllText($sorted) -ceq $expectedSorted) 'Ordinal path sorting and exact committed bytes'
  Write-Host "MANIFEST ISSUANCE TESTS PASS: $count"
 }finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Recurse -Force}}
