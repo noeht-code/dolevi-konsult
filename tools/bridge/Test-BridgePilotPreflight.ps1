@@ -17,8 +17,10 @@ try{
  Write-BridgeGuardRecord (Join-Path $g.state "publication-$id.json") @{runId=$id;branch=$branch;head=$head;base=$run.base}
  Write-BridgeGuardRecord (Join-Path $g.state "pr-intent-$id.json") @{runId=$id;branch=$branch;head=$head;base=$run.base}
  Write-BridgeGuardRecord (Join-Path $g.state "publication-receipt-$id.json") @{runId=$id;branch=$branch;head=$head;pr=123;draft=$true}
- Write-BridgeGuardRecord (Join-Path $g.state "report-intent-$id.json") @{runId=$id;branch=$branch;head=$head;pr=123;issue=42;taskHash=$run.taskHash}
- Write-BridgeGuardRecord (Join-Path $g.state "report-receipt-$id.json") @{runId=$id;confirmed=$true}
+ $summary=@{schema='dolevi-result-2';runId=$id;branch=$branch;head=$head;pr=123;issue=42;taskHash=$run.taskHash;status='PASS';attempts=1;cleanup=$true}
+ Write-BridgeGuardRecord (Join-Path $g.state "report-intent-$id.json") $summary
+ Write-BridgeGuardRecord (Join-Path $g.state "report-receipt-$id.json") @{schema='dolevi-report-receipt-1';runId=$id;issue=42;author='noeht-code';commentId=123;bodySha256=(Get-BridgeReportDigest $summary)}
+ Add-BridgeGuardEvent $g $run REPORT_CONFIRMED
  Write-BridgeGuardRecord (Join-Path $g.state "workspace-$id.json") @{runId=$id;source=(Join-Path $root ('agent-'+$id));destination=(Join-Path $root ('publication-'+$id))}
  Complete-BridgeGuardRun $g $run PASS $true $true
  Assert-BridgePilotHistory $g
@@ -28,7 +30,7 @@ try{
  Remove-Item -LiteralPath $p
  Check (Reject {Assert-BridgePilotHistory $g}) 'Missing receipt rejected'
  [IO.File]::WriteAllText($p,$original)
- [IO.File]::WriteAllText($p,($original.Replace('true','false')))
+ [IO.File]::WriteAllText($p,($original.Replace('noeht-code','other')))
  Check (Reject {Assert-BridgePilotHistory $g}) 'Unconfirmed receipt rejected'
  [IO.File]::WriteAllText($p,$original)
  $extra=Join-Path $g.state 'publication-intent.json'
