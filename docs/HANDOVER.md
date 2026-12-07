@@ -1,3 +1,6 @@
+## Verified C5.3 checkpoint — 2026-12-07
+Verified code revision: 1292529b88e8a11bb5507dc70be6b0853c069810. User-supplied Windows transcript: 25 suites, 70 syntax checks, planned 436 functional assertions, FULL C5.1 COMPONENT REGRESSION PASS, HOST ENVIRONMENT PASS, HOST READINESS PASS (READ ONLY), FULL C5.1 READINESS PASS. Codex 0.172.0; remote base 263c8327413d9d92685521596e3c9d321b311b20. No unexpected failures. Next: independent bootstrap completion and C5.3.3 authentication, then publication, receipts and phase graph. No gate activation, merge or release approval. This documentation commit is not the tested revision.
+
 
 ## C5.3 regression checkpoint (2026-12-07)
 Design branch bridge/v0.6.0-design, draft PR 15. Candidate code through 34e5965 includes raw blob, index, metadata hardlink and external manifest checks and issuance tests. Expected 25 suites / 436 assertions, not executed; last verified d3719d0 with 404 assertions. Run Test-BridgeC51.ps1 in a fresh LF detached worktree at the exact reviewed checkpoint revision, CodexVersion 0.172.0. All three pilot gates remain closed. Independent bootstrap installation, descendant containment, path alias policy, authentication, publication, receipts and phase graph remain open. No app changes or release approval.
