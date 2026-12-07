@@ -89,8 +89,8 @@ function Read-BridgeGuardRecord([string]$Path){
 }
 # Both valid paths share a prefix and suffix; no retries or skipped phases.
 function Assert-BridgePhasePrefix([string[]]$Phases){
- $normal=@('RUN_CREATED','APPROVAL_CONSUMED','CODEX_STARTED','CODEX_COMPLETED','INDEPENDENT_TEST_PASS','PUBLICATION_STARTED','PUBLICATION_CONFIRMED','CLEANUP_CONFIRMED','RUN_COMPLETED')
- $corrected=@('RUN_CREATED','APPROVAL_CONSUMED','CODEX_STARTED','CODEX_COMPLETED','FIXTURE_CONTENT_FAIL','AWAIT_CORRECTION_APPROVAL','CORRECTION_APPROVED','CORRECTION_STARTED','CODEX_COMPLETED','INDEPENDENT_TEST_PASS','PUBLICATION_STARTED','PUBLICATION_CONFIRMED','CLEANUP_CONFIRMED','RUN_COMPLETED')
+ $normal=@('RUN_CREATED','APPROVAL_CONSUMED','CODEX_STARTED','CODEX_COMPLETED','INDEPENDENT_TEST_PASS','PUBLICATION_STARTED','PUBLICATION_CONFIRMED','CLEANUP_CONFIRMED','REPORT_CONFIRMED','RUN_COMPLETED')
+ $corrected=@('RUN_CREATED','APPROVAL_CONSUMED','CODEX_STARTED','CODEX_COMPLETED','FIXTURE_CONTENT_FAIL','AWAIT_CORRECTION_APPROVAL','CORRECTION_APPROVED','CORRECTION_STARTED','CODEX_COMPLETED','INDEPENDENT_TEST_PASS','PUBLICATION_STARTED','PUBLICATION_CONFIRMED','CLEANUP_CONFIRMED','REPORT_CONFIRMED','RUN_COMPLETED')
  foreach($candidate in @(@{path=$normal},@{path=$corrected})){
   if($Phases.Count -gt $candidate.path.Count){continue}
   $valid=$true
@@ -99,7 +99,7 @@ function Assert-BridgePhasePrefix([string[]]$Phases){
  }
  throw 'INVALID_PHASE_TRANSITION'
 }
-function Add-BridgeGuardEvent($Guard,$Run,[ValidateSet('RUN_CREATED','APPROVAL_CONSUMED','CODEX_STARTED','CODEX_COMPLETED','FIXTURE_CONTENT_FAIL','AWAIT_CORRECTION_APPROVAL','CORRECTION_APPROVED','CORRECTION_STARTED','INDEPENDENT_TEST_PASS','PUBLICATION_STARTED','PUBLICATION_CONFIRMED','CLEANUP_CONFIRMED','RUN_COMPLETED')][string]$Phase){
+function Add-BridgeGuardEvent($Guard,$Run,[ValidateSet('RUN_CREATED','APPROVAL_CONSUMED','CODEX_STARTED','CODEX_COMPLETED','FIXTURE_CONTENT_FAIL','AWAIT_CORRECTION_APPROVAL','CORRECTION_APPROVED','CORRECTION_STARTED','INDEPENDENT_TEST_PASS','PUBLICATION_STARTED','PUBLICATION_CONFIRMED','CLEANUP_CONFIRMED','REPORT_CONFIRMED','RUN_COMPLETED')][string]$Phase){
  try{
   if($Guard.blocked -or (Test-Path -LiteralPath (Join-Path $Guard.state 'halt.json'))){throw 'Guard blocked'}
   $a=Read-BridgeGuardRecord (Join-Path $Guard.state 'active-run.json')
@@ -132,7 +132,7 @@ function Assert-BridgeGuardHistory($Guard){
   $e=Read-BridgeGuardRecord $f.FullName
   if(-not $groups.ContainsKey($id)){$groups[$id]=@()}
   $events=$groups[$id]
-  if($seq -ne ($events.Count+1) -or $seq -gt 64 -or $e.schema -cne 'dolevi-event-1' -or $e.runId -cne $id -or $e.seq -ne $seq -or $e.phase -cnotmatch '^(RUN_CREATED|APPROVAL_CONSUMED|CODEX_STARTED|CODEX_COMPLETED|FIXTURE_CONTENT_FAIL|AWAIT_CORRECTION_APPROVAL|CORRECTION_APPROVED|CORRECTION_STARTED|INDEPENDENT_TEST_PASS|PUBLICATION_STARTED|PUBLICATION_CONFIRMED|CLEANUP_CONFIRMED|RUN_COMPLETED)$' -or [string]::IsNullOrWhiteSpace($e.utc)){throw 'Invalid journal event'}
+  if($seq -ne ($events.Count+1) -or $seq -gt 64 -or $e.schema -cne 'dolevi-event-1' -or $e.runId -cne $id -or $e.seq -ne $seq -or $e.phase -cnotmatch '^(RUN_CREATED|APPROVAL_CONSUMED|CODEX_STARTED|CODEX_COMPLETED|FIXTURE_CONTENT_FAIL|AWAIT_CORRECTION_APPROVAL|CORRECTION_APPROVED|CORRECTION_STARTED|INDEPENDENT_TEST_PASS|PUBLICATION_STARTED|PUBLICATION_CONFIRMED|CLEANUP_CONFIRMED|REPORT_CONFIRMED|RUN_COMPLETED)$' -or [string]::IsNullOrWhiteSpace($e.utc)){throw 'Invalid journal event'}
   if(($seq -eq 1) -ne ($e.phase -ceq 'RUN_CREATED') -or ($events.Count -gt 0 -and $events[-1] -ceq 'RUN_COMPLETED')){throw 'Invalid journal sequence'}
   Assert-BridgePhasePrefix (@($events)+@($e.phase))
   $groups[$id]=@($events)+@($e.phase)
