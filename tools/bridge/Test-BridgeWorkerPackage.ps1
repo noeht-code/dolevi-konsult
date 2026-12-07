@@ -5,7 +5,7 @@ $count=0;$g=$null
 function Check($ok,$name){if(-not $ok){throw $name};$script:count++;Write-Host "PASS: $name"}
 function Reject([scriptblock]$action){try{& $action|Out-Null;return $false}catch{return $true}}
 try{
- foreach($scenario in @('Normal','Injected','PushFailure','WrongRef','WrongPR','CleanupFailure','ReportFailure','ProvisionFailure')){
+ foreach($scenario in @('Normal','Injected','PushFailure','WrongRef','WrongPR','CleanupFailure','ReportFailure','WrongReceipt','ProvisionFailure')){
   $dir=Join-Path $root $scenario
   $source=Join-Path $dir 'source';$destination=Join-Path $dir 'destination';$guardRoot=Join-Path $dir 'guard'
   foreach($p in @($source,$destination,(Join-Path $guardRoot 'approvals'),(Join-Path $guardRoot 'claims'))){[void][IO.Directory]::CreateDirectory($p)}
@@ -37,7 +37,7 @@ try{
    $script:prs++
    @{number=123;draft=($scenario -ne 'WrongPR');state='open';head=@{ref=$b;sha=$h;repo=@{full_name='noeht-code/dolevi-konsult'}};base=@{ref='develop/1.10.0';sha=$sha;repo=@{full_name='noeht-code/dolevi-konsult'}}}
   }
-  $report={param($summary) $script:reports++;if($scenario -eq 'ReportFailure'){throw 'Synthetic report failure'};@{schema='dolevi-report-receipt-1';runId=$summary.runId;issue=$summary.issue;author='noeht-code';commentId=123;bodySha256=(Get-BridgeReportDigest $summary)}}
+  $report={param($summary) $script:reports++;if($scenario -eq 'ReportFailure'){throw 'Synthetic report failure'};@{schema='dolevi-report-receipt-1';runId=$summary.runId;issue=$summary.issue;author='noeht-code';commentId=123;bodySha256=$(if($scenario -eq 'WrongReceipt'){'d'*64}else{Get-BridgeReportDigest $summary})}}
   $cleanup={param($a,$b) if($scenario -eq 'CleanupFailure'){throw 'Synthetic cleanup failure'};Remove-Item -LiteralPath $a,$b -Recurse -Force;'CLEANUP_CONFIRMED'}
   $result=Invoke-BridgeWorkerTask $g $identity $source $destination $refresh $execute $approve $push $create $report $cleanup $provision
   Write-Host ('DIAGNOSTIC '+$scenario+' '+($result|ConvertTo-Json -Compress)+' calls='+$script:executions+','+$script:pushes+','+$script:prs+','+$script:reports)
@@ -47,7 +47,7 @@ try{
   Check ($script:executions -eq $expectedExec) "$scenario execution count"
   Check ($script:pushes -eq [int]($scenario -ne 'ProvisionFailure')) "$scenario push count"
   Check ($script:prs -eq [int]($scenario -notin @('ProvisionFailure','PushFailure','WrongRef'))) "$scenario PR count"
-  Check ($script:reports -eq [int]($scenario -in @('Normal','Injected','ReportFailure'))) "$scenario report count"
+  Check ($script:reports -eq [int]($scenario -in @('Normal','Injected','ReportFailure','WrongReceipt'))) "$scenario report count"
   Check ((Test-Path -LiteralPath (Join-Path $g.state 'active-run.json')) -eq (-not $success)) "$scenario active marker"
   if($success){Assert-BridgeGuardReady $g;Check $true "$scenario ready after completion"}
   else{Check (Reject {Assert-BridgeGuardReady $g}) "$scenario blocked after failure"}
