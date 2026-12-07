@@ -1,5 +1,21 @@
 # Trusted orchestration; callbacks are host code, never task-supplied.
 . (Join-Path $PSScriptRoot 'BridgePublication.ps1')
+# Stable report serialization across JSON persistence and process restarts.
+function Get-BridgeReportBody($Summary){
+ $ordered=[ordered]@{}
+ foreach($key in @('schema','issue','taskHash','runId','status','branch','head','pr','attempts','cleanup')){
+  if($null -eq $Summary.$key){throw 'REPORT_SUMMARY_FIELD'}
+  $ordered[$key]=$Summary.$key
+ }
+ ConvertTo-Json -InputObject $ordered -Compress
+}
+function Get-BridgeReportDigest($Summary){
+ $sha=[Security.Cryptography.SHA256]::Create()
+ try{return [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes((Get-BridgeReportBody $Summary)))).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}
+}
+function Assert-BridgeReportReceipt($Receipt,$Summary){
+ if($Receipt.schema -cne 'dolevi-report-receipt-1' -or $Receipt.runId -cne $Summary.runId -or $Receipt.issue -ne $Summary.issue -or $Receipt.author -cne 'noeht-code' -or ($Receipt.commentId -isnot [int] -and $Receipt.commentId -isnot [long]) -or $Receipt.commentId -le 0 -or $Receipt.bodySha256 -cne (Get-BridgeReportDigest $Summary)){throw 'REPORT_UNCONFIRMED'}
+}
 function Invoke-BridgeWorkerTask {
  param($Guard,$Identity,[string]$Source,[string]$Destination,[scriptblock]$Refresh,[scriptblock]$Execute,[scriptblock]$Approve,[scriptblock]$Push,[scriptblock]$CreatePR,[scriptblock]$Report,[scriptblock]$Cleanup,[scriptblock]$Provision)
  $ErrorActionPreference='Stop'
@@ -32,8 +48,9 @@ function Invoke-BridgeWorkerTask {
   $stage='REPORT'
   $summary=@{schema='dolevi-result-2';issue=$Identity.issue;taskHash=$Identity.taskHash;runId=$run.runId;status='PASS';branch=$branch;head=$head;pr=$pr;attempts=$r.attempts;cleanup=$true}
   Write-BridgeGuardRecord (Join-Path $Guard.state ('report-intent-'+$run.runId+'.json')) $summary
-  if((& $Report $summary) -cne 'REPORT_CONFIRMED'){throw 'REPORT_UNCONFIRMED'}
-  Write-BridgeGuardRecord (Join-Path $Guard.state ('report-receipt-'+$run.runId+'.json')) @{runId=$run.runId;confirmed=$true}
+  $reportReceipt=& $Report $summary
+  Assert-BridgeReportReceipt $reportReceipt $summary
+  Write-BridgeGuardRecord (Join-Path $Guard.state ('report-receipt-'+$run.runId+'.json')) $reportReceipt
   $stage='COMPLETE'
   # Preserve intent under a run-specific filename before removing active marker.
   [IO.File]::Move((Join-Path $Guard.state 'publication-intent.json'),(Join-Path $Guard.state ('publication-'+$run.runId+'.json')))
