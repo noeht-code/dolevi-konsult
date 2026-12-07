@@ -1,3 +1,6 @@
+## Verified C5.3 regression — 2026-12-07
+Exact tested revision 32a5bc1ab294a253c0e59d0a61bc4c00b0d840ae: 500/500 functional assertions, 28/28 suites, 74/74 syntax checks, full read-only host readiness including account PASS. See tools/bridge/V060_C53_VERIFICATION.md for evidence and limits. Next independent installation/bootstrap readiness; all three gates remain closed. No merge or release approval.
+
 ## Environment binding review — 2026-12-07
 See V060_ENVIRONMENT_PORTABILITY.md for the observed hardcoded names, repository/branch/host bindings, executable and platform assumptions, pilot restrictions and migration policy. Distinguish approved installation policy from platform adapters and protocol invariants. Never turn task-controlled input into trusted configuration. Review is targeted, not exhaustive.
 
