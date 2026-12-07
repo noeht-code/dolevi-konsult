@@ -86,7 +86,7 @@ function Assert-BridgeTrustedBlobs([string]$Directory,[string]$Revision){
  Assert-BridgeGuardDirectory $Directory
  $tree=Invoke-BridgePublicationGit $Directory ('ls-tree -r '+$Revision+' -- tools/bridge/')
  if($tree -isnot [string]){throw 'TRUSTED_TREE_FORMAT'}
- if($tree -ceq ''){return}
+ if($tree -ceq ''){throw 'TRUSTED_TREE_EMPTY'}
  $entries=@($tree -split '\r?\n')
  if($entries.Count -gt 1000){throw 'TRUSTED_TREE_LIMIT'}
  foreach($entry in $entries){
