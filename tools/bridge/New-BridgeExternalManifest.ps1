@@ -8,10 +8,25 @@ param(
 $ErrorActionPreference='Stop'
 # Run only in an independently trusted release environment.
 if($Revision -cnotmatch '\A[a-f0-9]{40}\z' -or $GitSha256 -notmatch '\A[a-f0-9]{64}\z'){throw 'ISSUANCE_IDENTITY'}
-$root=[IO.Path]::GetFullPath($RepositoryRoot)
+function Assert-IssuancePlainPath([string]$Path,[bool]$Directory){
+ $item=Get-Item -LiteralPath $Path -Force -ErrorAction Stop
+ if($item.PSIsContainer -ne $Directory){throw 'ISSUANCE_PATH_TYPE'}
+ $current=$item
+ while($null -ne $current){
+  if($current.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'ISSUANCE_REPARSE'}
+  if($current.PSIsContainer){$current=$current.Parent}else{$current=$current.Directory}
+ }
+ return $item.FullName
+}
+$root=Assert-IssuancePlainPath ([IO.Path]::GetFullPath($RepositoryRoot)) $true
 $out=[IO.Path]::GetFullPath($OutputPath)
+$parent=Assert-IssuancePlainPath ([IO.Path]::GetDirectoryName($out)) $true
+$name=[IO.Path]::GetFileName($out)
+if($name -cnotmatch '\A[A-Za-z0-9_-][A-Za-z0-9._-]*\.txt\z' -or $name -match '^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)'){throw 'ISSUANCE_OUTPUT_NAME'}
+$out=Join-Path $parent $name
 if($out.StartsWith($root.TrimEnd([char]92)+[char]92,[StringComparison]::OrdinalIgnoreCase)){throw 'ISSUANCE_INTERNAL_OUTPUT'}
 if(-not [IO.Path]::IsPathRooted($GitPath) -or [IO.Path]::GetFileName($GitPath) -ine 'git.exe'){throw 'ISSUANCE_GIT_PATH'}
+$GitPath=Assert-IssuancePlainPath $GitPath $false
 if((Get-FileHash -LiteralPath $GitPath -Algorithm SHA256).Hash -ine $GitSha256){throw 'ISSUANCE_GIT_HASH'}
 foreach($entry in Get-ChildItem Env:){
  if($entry.Name -match '^GIT_'){throw 'ISSUANCE_AMBIENT_GIT'}
