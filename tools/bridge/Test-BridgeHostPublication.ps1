@@ -80,4 +80,12 @@ Check (Reject {Assert-BridgeHostAccount 'unused'} 'GH_ACCOUNT_RESPONSE') 'Oversi
 $script:mode='Normal'
 Assert-BridgeHostAccount 'unused'
 Check $true 'Expected account accepted'
-Write-Host 'HOST PUBLICATION TESTS PASS: 17'
+$beforePost=$script:posts
+$script:mode='StaleBase'
+Check (Reject {New-BridgeHostDraftPR 'unused' $branch $head $base} 'REMOTE_REF_MISMATCH') 'Stale base blocks PR creation'
+$script:mode='WrongRef'
+Check (Reject {New-BridgeHostDraftPR 'unused' $branch $head $base} 'REMOTE_REF_MISMATCH') 'Changed published head blocks PR creation'
+$script:mode='Normal'
+Check (Reject {New-BridgeHostDraftPR 'unused' $branch $head 'invalid'} 'PUBLICATION_BASE_ID') 'Invalid base blocks PR creation'
+Check ($script:posts -eq $beforePost) 'No PR POST on rejected refs'
+Write-Host 'HOST PUBLICATION TESTS PASS: 21'
