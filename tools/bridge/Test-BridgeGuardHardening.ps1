@@ -13,13 +13,12 @@ function Fresh($name){
 try{
  $g=Fresh 'history'
  $r=Start-BridgeGuardRun $g 1 ('a'*64) ('b'*40)
- Add-BridgeGuardEvent $g $r CODEX_STARTED
- Add-BridgeGuardEvent $g $r CODEX_COMPLETED
+ foreach($phase in @('APPROVAL_CONSUMED','CODEX_STARTED','CODEX_COMPLETED','INDEPENDENT_TEST_PASS','PUBLICATION_STARTED','PUBLICATION_CONFIRMED','CLEANUP_CONFIRMED','REPORT_CONFIRMED')){Add-BridgeGuardEvent $g $r $phase}
  Complete-BridgeGuardRun $g $r PASS $true $true
  $files=@(Get-ChildItem (Join-Path $g.state 'journal')|Sort-Object Name)
- Check ($files.Count -eq 4) 'Four durable event records'
+ Check ($files.Count -eq 10) 'Ten durable event records'
  $phases=@($files|ForEach-Object{(Read-BridgeGuardRecord $_.FullName).phase})
- Check (($phases -join ',') -ceq 'RUN_CREATED,CODEX_STARTED,CODEX_COMPLETED,RUN_COMPLETED') 'Journal order'
+ Check (($phases -join ',') -ceq 'RUN_CREATED,APPROVAL_CONSUMED,CODEX_STARTED,CODEX_COMPLETED,INDEPENDENT_TEST_PASS,PUBLICATION_STARTED,PUBLICATION_CONFIRMED,CLEANUP_CONFIRMED,REPORT_CONFIRMED,RUN_COMPLETED') 'Journal order'
  Assert-BridgeGuardReady $g
  Check $true 'Completed history accepted'
  [IO.File]::WriteAllText($files[1].FullName,'{broken')
@@ -51,6 +50,7 @@ try{
  Exit-BridgeGuard $g;$g=$null
  $g=Fresh 'result-failure'
  $r=Start-BridgeGuardRun $g 3 ('a'*64) ('b'*40)
+ foreach($phase in @('APPROVAL_CONSUMED','CODEX_STARTED','CODEX_COMPLETED','INDEPENDENT_TEST_PASS','PUBLICATION_STARTED','PUBLICATION_CONFIRMED','CLEANUP_CONFIRMED','REPORT_CONFIRMED')){Add-BridgeGuardEvent $g $r $phase}
  $p=Join-Path $g.state ('results\'+$r.runId+'.json')
  [IO.File]::WriteAllText($p,'collision')
  Check (Reject {Complete-BridgeGuardRun $g $r PASS $true $true}) 'CreateNew result collision rejected'
