@@ -1,3 +1,6 @@
+## Verified C5.3 regression — 2026-12-07
+Exact tested revision 32a5bc1ab294a253c0e59d0a61bc4c00b0d840ae: 500/500 functional assertions, 28/28 suites, 74/74 syntax checks, full read-only host readiness including account PASS. See tools/bridge/V060_C53_VERIFICATION.md for evidence and limits. Next independent installation/bootstrap readiness; all three gates remain closed. No merge or release approval.
+
 ## C5.3 implementation checkpoint — 2026-12-07
 Candidate code through 45c235911af3de3870afac45accf7f13aa7a1d7d: account checks, publication rechecks, structured report receipts, strict phase sequences including REPORT_CONFIRMED, standalone read-only bootstrap and associated tests. Planned 28 suites / 482 assertions / 74 syntax checks, not yet executed. Last verified code remains 1292529b88e8a11bb5507dc70be6b0853c069810. Read tools/bridge/V060_ENVIRONMENT_PORTABILITY.md for hardcoded bindings and migration rules. Remaining integration review includes host report mocks, worker journal expectations, actual independent bootstrap installation and full regression. All three gates remain closed; no merge or release approval.
 
