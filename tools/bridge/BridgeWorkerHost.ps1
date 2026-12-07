@@ -8,6 +8,13 @@ function Invoke-BridgeHostGh([string]$Directory,[string]$Arguments,[string]$Inpu
  if($r.status -cne 'EXITED' -or $r.exitCode -ne 0 -or $r.termination -cne 'NOT_REQUIRED'){throw 'GH_OPERATION_UNCONFIRMED'}
  return $r.stdout
 }
+# Read-only authenticated identity check. Never print tokens or raw account responses.
+function Assert-BridgeHostAccount([string]$Directory){
+ $raw=Invoke-BridgeHostGh $Directory 'api --hostname github.com --method GET user'
+ if($raw -isnot [string] -or $raw.Length -gt 32768){throw 'GH_ACCOUNT_RESPONSE'}
+ $account=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+ if($account -isnot [pscustomobject] -or $account.login -isnot [string] -or $account.login -cne 'noeht-code' -or $account.type -cne 'User'){throw 'GH_ACCOUNT_MISMATCH'}
+}
 function New-BridgeHostWorkspace([string]$Parent,[string]$Name,[string]$Base){
  Assert-BridgeGuardDirectory $Parent
  if($Name -cnotmatch '\A(agent|publication)-[a-f0-9]{32}\z' -or $Base -cnotmatch '\A[a-f0-9]{40}\z'){throw 'WORKSPACE_ID'}
