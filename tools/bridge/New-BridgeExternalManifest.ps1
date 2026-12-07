@@ -30,9 +30,12 @@ function Read-GitBytes([string]$Arguments,[int]$Limit){
  $p.StartInfo.EnvironmentVariables['GIT_TERMINAL_PROMPT']='0'
  $p.StartInfo.EnvironmentVariables['GIT_NO_LAZY_FETCH']='1'
  $memory=New-Object IO.MemoryStream
+ $started=$false
  try{
   if(-not $p.Start()){throw 'ISSUANCE_START'}
-  $err=$p.StandardError.ReadToEndAsync()
+  $started=$true
+  $errBuffer=New-Object byte[] 4096
+  $err=$p.StandardError.BaseStream.ReadAsync($errBuffer,0,$errBuffer.Length)
   $buffer=New-Object byte[] 8192
   $clock=[Diagnostics.Stopwatch]::StartNew()
   while($true){
@@ -46,10 +49,12 @@ function Read-GitBytes([string]$Arguments,[int]$Limit){
   }
   $remaining=30000-[int]$clock.ElapsedMilliseconds
   if($remaining -le 0 -or -not $p.WaitForExit($remaining)){throw 'ISSUANCE_TIMEOUT'}
-  if($p.ExitCode -ne 0){throw 'ISSUANCE_GIT_FAILED'}
+  $remaining=30000-[int]$clock.ElapsedMilliseconds
+  if($remaining -le 0 -or -not $err.Wait($remaining)){throw 'ISSUANCE_TIMEOUT'}
+  if($err.Result -ne 0 -or $p.ExitCode -ne 0){throw 'ISSUANCE_GIT_FAILED'}
   return ,($memory.ToArray())
  }finally{
-  if(-not $p.HasExited){$p.Kill()}
+  if($started -and -not $p.HasExited){$p.Kill();if(-not $p.WaitForExit(5000)){throw 'ISSUANCE_TERMINATION_UNCONFIRMED'}}
   $p.Dispose()
   $memory.Dispose()
  }
