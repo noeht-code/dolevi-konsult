@@ -1,3 +1,7 @@
+
+## C5.3 bootstrap lessons (pending execution verification)
+Reference manifests must originate from approved committed bytes, not the checkout being verified. Separate verifier and issuer candidates avoid circular trust; independent approval and installation remain necessary. Raw-byte Git reads avoid CRLF normalization. Reject empty trusted inventories, index concealment flags and hardlinked metadata; check packed-refs before reading. Point-in-time checks do not establish same-user isolation. Issuer process handling lacks Job Object descendant containment; do not claim equivalence with the production supervisor. See V060_BOOTSTRAP_DESIGN.md. Planned regression: 25 suites, 436 assertions (estimate), prior verified baseline d3719d0 with 404 assertions. No new execution evidence.
+
 # Development Bridge knowledge base
 Status: living engineering reference, not release authorization. Updated 2026-12-06.
 Owner: product owner approves scope and risk; technical lead maintains design and evidence; implementation agent implements/tests. English documentation, Swedish discussion.
