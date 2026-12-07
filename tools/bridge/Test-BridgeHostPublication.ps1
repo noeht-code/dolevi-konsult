@@ -11,6 +11,9 @@ $branch=$script:fixtureBranch
 $script:mode='Normal'
 $script:pushes=0
 $script:posts=0
+$script:reportPosts=0
+$script:reportReads=0
+$script:reportBody=''
 function Assert-BridgeHostWorkspaceConfig([string]$Directory){}
 function Get-BridgePushAuthArguments {return '-c credential.helper='}
 function Invoke-BridgePublicationGit([string]$Directory,[string]$Arguments){
@@ -31,6 +34,24 @@ function Invoke-BridgeHostGh([string]$Directory,[string]$Arguments,[string]$Inpu
   if($script:mode -eq 'WrongType'){return '{"login":"noeht-code","type":"Bot"}'}
   if($script:mode -eq 'OversizedAccount'){return ('x'*32769)}
   return '{"login":"noeht-code","type":"User"}'
+ }
+ if($Arguments -ceq 'api --method POST repos/noeht-code/dolevi-konsult/issues/1/comments --input -'){
+  $script:reportPosts++
+  $script:reportBody=(ConvertFrom-Json -InputObject $InputText).body
+  $comment=@{id=123;user=@{login='noeht-code'};body=$script:reportBody;issue_url='https://api.github.com/repos/noeht-code/dolevi-konsult/issues/1'}
+  if($script:mode -eq 'BadReportPost'){$comment.id='123'}
+  return ($comment|ConvertTo-Json -Depth 5 -Compress)
+ }
+ if($Arguments -ceq 'api --method GET repos/noeht-code/dolevi-konsult/issues/comments/123'){
+  $script:reportReads++
+  $comment=@{id=123;user=@{login='noeht-code'};body=$script:reportBody;issue_url='https://api.github.com/repos/noeht-code/dolevi-konsult/issues/1'}
+  switch($script:mode){
+   'BadReportBody'{$comment.body='changed'}
+   'BadReportAuthor'{$comment.user.login='other'}
+   'BadReportIssue'{$comment.issue_url+='2'}
+   'BadReportId'{$comment.id=124}
+  }
+  return ($comment|ConvertTo-Json -Depth 5 -Compress)
  }
  if($Arguments -like '*git/ref/heads/develop/1.10.0'){
   $sha=$script:fixtureBase;if($script:mode -eq 'StaleBase'){$sha='d'*40}
@@ -88,4 +109,18 @@ Check (Reject {New-BridgeHostDraftPR 'unused' $branch $head $base} 'REMOTE_REF_M
 $script:mode='Normal'
 Check (Reject {New-BridgeHostDraftPR 'unused' $branch $head 'invalid'} 'PUBLICATION_BASE_ID') 'Invalid base blocks PR creation'
 Check ($script:posts -eq $beforePost) 'No PR POST on rejected refs'
-Write-Host 'HOST PUBLICATION TESTS PASS: 21'
+Check ($script:reportPosts -eq 0) 'Wrong account never posts report'
+$summary=@{schema='dolevi-result-2';issue=1;taskHash=('a'*64);runId=('c'*32);status='PASS';branch=$branch;head=$head;pr=7;attempts=1;cleanup=$true}
+$script:mode='Normal'
+$receipt=Send-BridgeHostReport 'unused' $summary
+Assert-BridgeReportReceipt $receipt $summary
+Check ($receipt.commentId -eq 123 -and $script:reportPosts -eq 1 -and $script:reportReads -eq 1) 'Report POST and GET verified'
+$script:mode='BadReportPost'
+Check (Reject {Send-BridgeHostReport 'unused' $summary} 'REPORT_RECEIPT') 'String POST comment ID rejected'
+Check ($script:reportReads -eq 1) 'Invalid POST receipt prevents readback'
+foreach($mode in @('BadReportBody','BadReportAuthor','BadReportIssue','BadReportId')){
+ $script:mode=$mode
+ Check (Reject {Send-BridgeHostReport 'unused' $summary} 'REPORT_READBACK') "$mode rejected"
+}
+Check ($script:reportPosts -eq 6 -and $script:reportReads -eq 5) 'No report retries'
+Write-Host 'HOST PUBLICATION TESTS PASS: 30'
