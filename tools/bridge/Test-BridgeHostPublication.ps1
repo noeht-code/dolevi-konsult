@@ -71,7 +71,7 @@ $beforePost=$script:posts
 $script:mode='WrongAccount'
 Check (Reject {Push-BridgeHostCommit 'unused' $branch $head $base} 'GH_ACCOUNT_MISMATCH') 'Wrong account blocks push'
 Check (Reject {New-BridgeHostDraftPR 'unused' $branch $head $base} 'GH_ACCOUNT_MISMATCH') 'Wrong account blocks PR'
-Check (Reject {Send-BridgeHostReport 'unused' @{issue=1}} 'GH_ACCOUNT_MISMATCH') 'Wrong account blocks report'
+Check (Reject {Send-BridgeHostReport 'unused' @{schema='dolevi-result-2';issue=1;taskHash=('a'*64);runId=('c'*32);status='PASS';branch=$branch;head=$head;pr=7;attempts=1;cleanup=$true}} 'GH_ACCOUNT_MISMATCH') 'Wrong account blocks report'
 Check ($script:pushes -eq $beforePush -and $script:posts -eq $beforePost) 'No mutation on account rejection'
 $script:mode='WrongType'
 Check (Reject {Assert-BridgeHostAccount 'unused'} 'GH_ACCOUNT_MISMATCH') 'Non-user account rejected'
