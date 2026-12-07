@@ -51,6 +51,7 @@ function Invoke-BridgeWorkerTask {
   $reportReceipt=& $Report $summary
   Assert-BridgeReportReceipt $reportReceipt $summary
   Write-BridgeGuardRecord (Join-Path $Guard.state ('report-receipt-'+$run.runId+'.json')) $reportReceipt
+  Add-BridgeGuardEvent $Guard $run REPORT_CONFIRMED
   $stage='COMPLETE'
   # Preserve intent under a run-specific filename before removing active marker.
   [IO.File]::Move((Join-Path $Guard.state 'publication-intent.json'),(Join-Path $Guard.state ('publication-'+$run.runId+'.json')))
