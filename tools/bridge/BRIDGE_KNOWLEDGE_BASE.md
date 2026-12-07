@@ -1,3 +1,6 @@
+## Environment binding review — 2026-12-07
+See V060_ENVIRONMENT_PORTABILITY.md for the observed hardcoded names, repository/branch/host bindings, executable and platform assumptions, pilot restrictions and migration policy. Distinguish approved installation policy from platform adapters and protocol invariants. Never turn task-controlled input into trusted configuration. Review is targeted, not exhaustive.
+
 ## C5.3 verified checkpoint — 2026-12-07
 Windows regression at 1292529b88e8a11bb5507dc70be6b0853c069810 completed all 25 suites and 70 syntax checks; planned assertion total 436. Component regression and read-only host readiness passed. Earlier 478cd51 failed the reserved output name test. Checking the literal leaf before GetFullPath (1292529) resolved the observed failure in both standalone and full regression; exact underlying Windows exception was not captured. Preserve pre-normalization and post-normalization validation. No real publication or independent bootstrap installation was exercised. All pilot gates remain closed.
 
