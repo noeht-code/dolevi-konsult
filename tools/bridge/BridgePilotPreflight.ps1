@@ -29,7 +29,8 @@ function Assert-BridgePilotHistory($Guard){
   $p=$records.publication;$q=$records['pr-intent'];$a=$records['publication-receipt'];$b=$records['report-intent'];$c=$records['report-receipt']
   Assert-BridgeHostPublicationIdentity $p.branch $p.head
   if($p.branch -cne ('bridge/v060-pilot-'+$r.issue+'-'+$id)){throw 'PILOT_BRANCH_BINDING'}
-  if($p.base -cne $r.base -or $q.base -cne $r.base -or $b.taskHash -cne $r.taskHash -or $b.issue -ne $r.issue -or $a.pr -le 0 -or $a.draft -isnot [bool] -or -not $a.draft -or $b.pr -ne $a.pr -or $c.confirmed -isnot [bool] -or -not $c.confirmed){throw 'PILOT_RECEIPT_BINDING'}
+  if($p.base -cne $r.base -or $q.base -cne $r.base -or $b.taskHash -cne $r.taskHash -or $b.issue -ne $r.issue -or $a.pr -le 0 -or $a.draft -isnot [bool] -or -not $a.draft -or $b.pr -ne $a.pr){throw 'PILOT_RECEIPT_BINDING'}
+  Assert-BridgeReportReceipt $c $b
   foreach($x in @($q,$a,$b)){if($x.branch -cne $p.branch -or $x.head -cne $p.head){throw 'PILOT_PUBLICATION_BINDING'}}
  }
  foreach($f in @(Get-ChildItem -LiteralPath $Guard.state -Force)){
