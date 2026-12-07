@@ -16,6 +16,7 @@ try{
  Invoke-BridgeIsolatedGitEnvironment {
  Assert-BridgeIsolatedGitConfig $trustedDirectory
  Assert-BridgeTrustedRevision $trustedDirectory $ExpectedRevision
+ Assert-BridgeHostAccount $trustedDirectory
  Assert-BridgePilotHistory $g
  Assert-BridgeGuardDirectory (Join-Path $guardRoot 'claims')
  $identity=Get-BridgeRemoteIdentity $Issue $trustedDirectory
