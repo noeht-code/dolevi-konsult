@@ -48,6 +48,7 @@ function Push-BridgeHostCommit([string]$Directory,[string]$Branch,[string]$Head,
  # Empty lease requires branch absence; never overwrite existing remote branch.
  Assert-BridgeHostWorkspaceConfig $Directory
  $auth=Get-BridgePushAuthArguments
+ Assert-BridgeHostAccount $Directory
  Invoke-BridgePublicationGit $Directory "$auth push --force-with-lease=refs/heads/$($Branch): https://github.com/noeht-code/dolevi-konsult.git $($Head):refs/heads/$Branch"|Out-Null
  $raw=Invoke-BridgeHostGh $Directory "api --method GET repos/noeht-code/dolevi-konsult/git/ref/heads/$Branch"
  $receipt=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
@@ -57,6 +58,7 @@ function Push-BridgeHostCommit([string]$Directory,[string]$Branch,[string]$Head,
 function New-BridgeHostDraftPR([string]$Directory,[string]$Branch,[string]$Head,[string]$Base){
  Assert-BridgeHostPublicationIdentity $Branch $Head
  $body=@{title='Bridge v0.6 fixture pilot';body='Disposable fixture pilot. Do not merge.';head=$Branch;base='develop/1.10.0';draft=$true}|ConvertTo-Json -Compress
+ Assert-BridgeHostAccount $Directory
  $raw=Invoke-BridgeHostGh $Directory 'api --method POST repos/noeht-code/dolevi-konsult/pulls --input -' $body
  $created=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
  Assert-BridgePublishedPR $created $Branch $Head $Base
@@ -72,6 +74,7 @@ function Send-BridgeHostReport([string]$Directory,$Summary){
  if($issue -le 0){throw 'REPORT_ISSUE'}
  $body=$Summary|ConvertTo-Json -Compress
  $inputJson=@{body=$body}|ConvertTo-Json -Compress
+ Assert-BridgeHostAccount $Directory
  $raw=Invoke-BridgeHostGh $Directory "api --method POST repos/noeht-code/dolevi-konsult/issues/$issue/comments --input -" $inputJson
  $receipt=ConvertFrom-Json -InputObject $raw -ErrorAction Stop
  if($receipt.id -le 0 -or $receipt.body -cne $body -or $receipt.issue_url -cne "https://api.github.com/repos/noeht-code/dolevi-konsult/issues/$issue"){throw 'REPORT_RECEIPT'}
