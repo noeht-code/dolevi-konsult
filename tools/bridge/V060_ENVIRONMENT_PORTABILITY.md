@@ -23,3 +23,6 @@ Separate installation policy, platform adapters, task capability policy and vers
 
 ## Current limitations
 The review does not prove all hardcoded values have been found. Shared account identity is not human approval; login names can change. Separate directories do not isolate same-user processes; hash checks are point-in-time. Current bootstrap is read-only and requires independently authenticated launcher, verifier and manifest. No refactoring or gate activation is authorized by this document.
+
+## Product owner decision — 2026-12-07
+Retain current hardcoded bindings in v0.6.0. Document them for future environment upgrades; do not refactor them now unless a concrete security risk or functional defect requires a change. Future portability architecture is a proposal, not current implementation scope.
