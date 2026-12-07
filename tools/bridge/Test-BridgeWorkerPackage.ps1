@@ -37,7 +37,7 @@ try{
    $script:prs++
    @{number=123;draft=($scenario -ne 'WrongPR');state='open';head=@{ref=$b;sha=$h;repo=@{full_name='noeht-code/dolevi-konsult'}};base=@{ref='develop/1.10.0';sha=$sha;repo=@{full_name='noeht-code/dolevi-konsult'}}}
   }
-  $report={param($summary) $script:reports++;if($scenario -eq 'ReportFailure'){throw 'Synthetic report failure'};'REPORT_CONFIRMED'}
+  $report={param($summary) $script:reports++;if($scenario -eq 'ReportFailure'){throw 'Synthetic report failure'};@{schema='dolevi-report-receipt-1';runId=$summary.runId;issue=$summary.issue;author='noeht-code';commentId=123;bodySha256=(Get-BridgeReportDigest $summary)}}
   $cleanup={param($a,$b) if($scenario -eq 'CleanupFailure'){throw 'Synthetic cleanup failure'};Remove-Item -LiteralPath $a,$b -Recurse -Force;'CLEANUP_CONFIRMED'}
   $result=Invoke-BridgeWorkerTask $g $identity $source $destination $refresh $execute $approve $push $create $report $cleanup $provision
   Write-Host ('DIAGNOSTIC '+$scenario+' '+($result|ConvertTo-Json -Compress)+' calls='+$script:executions+','+$script:pushes+','+$script:prs+','+$script:reports)
