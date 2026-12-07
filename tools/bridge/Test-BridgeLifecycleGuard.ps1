@@ -24,6 +24,7 @@ try{
  Check (Reject {Complete-BridgeGuardRun $g $r PASS $true $false}) 'Unconfirmed report rejected'
  $wrong=$r.Clone();$wrong.runId='c'*32
  Check (Reject {Complete-BridgeGuardRun $g $wrong PASS $true $true}) 'Wrong identity rejected'
+ foreach($phase in @('APPROVAL_CONSUMED','CODEX_STARTED','CODEX_COMPLETED','INDEPENDENT_TEST_PASS','PUBLICATION_STARTED','PUBLICATION_CONFIRMED','CLEANUP_CONFIRMED','REPORT_CONFIRMED')){Add-BridgeGuardEvent $g $r $phase}
  Complete-BridgeGuardRun $g $r PASS $true $true
  Check (Test-Path -LiteralPath (Join-Path $g.state ('results\'+$r.runId+'.json'))) 'Terminal result retained'
  Assert-BridgeGuardReady $g
