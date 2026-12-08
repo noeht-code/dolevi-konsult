@@ -38,5 +38,35 @@ try{
  Check (-not (Test-Path -LiteralPath $marker)) 'Rejected cases never load readiness code'
  & $launcher @argsMap
  Check (Test-Path -LiteralPath $marker) 'Verified inventory permits synthetic readiness'
+
+ # Exercise fixed dispatch with synthetic entry points only.
+ $operations=@{ApproveExecutables='Approve-BridgePilotExecutables.ps1';InitializeState='Initialize-BridgePilotState.ps1';AttendedPilot='Invoke-BridgeAttendedPilot.ps1'}
+ foreach($op in $operations.Keys){
+  $file=Join-Path $bridge $operations[$op]
+  $body='param($ExpectedRevision,$CodexVersion,[switch]$Rotate,[int]$Issue); if($ExpectedRevision -cne ("a"*40) -or $CodexVersion -cne "0.172.0"){throw "DISPATCH_BINDING"}; [IO.File]::WriteAllText((Join-Path (Split-Path (Split-Path (Split-Path $PSScriptRoot))) "'+$op+'.txt"),"OK")'
+  [IO.File]::WriteAllText($file,$body,[Text.Encoding]::ASCII)
+ }
+ $lines=@(Get-ChildItem -LiteralPath $bridge -File | Sort-Object Name | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant()+'  tools/bridge/'+$_.Name })
+ [IO.File]::WriteAllText($manifest,($lines -join [char]10)+[char]10,[Text.Encoding]::ASCII)
+ $argsMap.ExpectedManifestSha256=(Get-FileHash -LiteralPath $manifest).Hash
+ foreach($op in @('Readiness','ApproveExecutables','InitializeState','AttendedPilot')){
+  $a=$argsMap.Clone();$a.Operation=$op
+  if($op -ceq 'AttendedPilot'){$a.Issue=42}
+  $bad=$a.Clone();$bad.ExpectedManifestSha256='b'*64
+  Check (Reject {& $launcher @bad} 'MANIFEST_HASH_MISMATCH') "Bad manifest blocks $op"
+ }
+ foreach($op in $operations.Keys){Check (-not (Test-Path -LiteralPath (Join-Path $root ($op+'.txt')))) "No dispatch on invalid manifest: $op"}
+ Check (Reject {& $launcher @argsMap -Operation AttendedPilot} 'BOOTSTRAP_OPERATION_ARGUMENT') 'Missing issue rejected'
+ Check (Reject {& $launcher @argsMap -Operation Readiness -Issue 42} 'BOOTSTRAP_OPERATION_ARGUMENT') 'Unexpected issue rejected'
+ Check (Reject {& $launcher @argsMap -Operation InitializeState -Rotate} 'BOOTSTRAP_OPERATION_ARGUMENT') 'Unexpected rotation rejected'
+ $invalid=$false
+ try{& $launcher @argsMap -Operation Unknown}catch{$invalid=$true}
+ Check $invalid 'Unknown operation rejected'
+ foreach($op in $operations.Keys){
+  $a=$argsMap.Clone();$a.Operation=$op
+  if($op -ceq 'AttendedPilot'){$a.Issue=42}
+  & $launcher @a
+  Check (Test-Path -LiteralPath (Join-Path $root ($op+'.txt'))) "Verified dispatch: $op"
+ }
  Write-Host "BOOTSTRAP TESTS PASS: $count"
 }finally{if(Test-Path -LiteralPath $root){Remove-Item -LiteralPath $root -Recurse -Force}}
