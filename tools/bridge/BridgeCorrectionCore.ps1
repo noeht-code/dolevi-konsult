@@ -28,14 +28,14 @@ function Invoke-BridgeCorrectionCore {
    & $Approve $Root $StateDirectory $e | Out-Null
    $identity=& $Refresh
    $r.consumed=Use-BridgeStoredApproval $Root $StateDirectory $e $identity.taskHash $identity.base
-  }catch{$r.status='STOPPED';$r.history+='APPROVAL_REJECTED';return $r}
+  }catch{Write-Host ('CORRECTION_APPROVAL_ERROR: '+$_.Exception.Message);Write-Host $_.ScriptStackTrace;$r.status='STOPPED';$r.history+='APPROVAL_REJECTED';return $r}
   if(-not $r.consumed){$r.status='STOPPED';return $r}
   $r.attempts=2;$r.history+='CORRECTION_RUNNING'
   if((& $Execute $Root 'Correction') -cne 'CODEX_PROTOCOL_PASS'){throw 'Correction protocol failure'}
   $inspection=Get-BridgeFixtureInspection $Root $Base
   $r.history+=$inspection.outcome
   $r.status=Get-BridgeCorrectionDecision 2 $inspection.outcome
- }catch{$r.status='MANUAL_REVIEW';$r.history+='OPERATIONAL_FAILURE'}
+ }catch{Write-Host ('CORRECTION_CORE_ERROR: '+$_.Exception.Message);Write-Host $_.ScriptStackTrace;$r.status='MANUAL_REVIEW';$r.history+='OPERATIONAL_FAILURE'}
  return $r
 }
 # Production bindings for future trusted runner. Not invoked by component tests.
