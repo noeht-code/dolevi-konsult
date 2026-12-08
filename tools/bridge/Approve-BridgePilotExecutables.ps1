@@ -1,6 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$CodexVersion,[Parameter(Mandatory=$true)][string]$ExpectedRevision,[switch]$Rotate)
 $ErrorActionPreference='Stop'
-throw 'EXECUTABLE_APPROVAL_DISABLED_PENDING_C52_REVIEW'
 . (Join-Path $PSScriptRoot 'BridgePilotPreflight.ps1')
 . (Join-Path $PSScriptRoot 'BridgeExecutableRotation.ps1')
 Assert-BridgePilotEnvironment $PSScriptRoot $CodexVersion
