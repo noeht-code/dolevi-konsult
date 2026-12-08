@@ -1,6 +1,5 @@
 param([Parameter(Mandatory=$true)][string]$CodexVersion,[Parameter(Mandatory=$true)][string]$ExpectedRevision)
 $ErrorActionPreference='Stop'
-throw 'INITIALIZATION_DISABLED_PENDING_C51_VERIFICATION'
 . (Join-Path $PSScriptRoot 'BridgePilotPreflight.ps1')
 Assert-BridgePilotEnvironment $PSScriptRoot $CodexVersion
 $root=Join-Path $env:LOCALAPPDATA 'DoleviBridge'
