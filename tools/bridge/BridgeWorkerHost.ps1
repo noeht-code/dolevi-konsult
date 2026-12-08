@@ -114,7 +114,7 @@ function Assert-BridgeHostWorkspaceConfig([string]$Directory){
  if($config.PSIsContainer -or ($config.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'WORKSPACE_CONFIG_FILE'}
  $keys=Invoke-BridgePublicationGit $Directory 'config --local --no-includes --name-only --list'
  foreach($key in ($keys -split '\r?\n')){
-  if($key -cnotmatch '\A(core\.(repositoryformatversion|filemode|bare|logallrefupdates|symlinks|ignorecase)|remote\.origin\.(url|fetch)|branch\.develop/1\.10\.0\.(remote|merge))\z'){throw 'WORKSPACE_CONFIG_KEY'}
+  if($key -cnotmatch '\A(core\.(repositoryformatversion|filemode|bare|logallrefupdates|symlinks|ignorecase)|remote\.origin\.(url|fetch|tagopt)|branch\.develop/1\.10\.0\.(remote|merge))\z'){throw ('WORKSPACE_CONFIG_KEY: '+$key)}
  }
  $seen=@{}
  foreach($key in ($keys -split '\r?\n')){
@@ -125,6 +125,7 @@ function Assert-BridgeHostWorkspaceConfig([string]$Directory){
    'core.repositoryformatversion' {if($value -cne '0'){throw 'WORKSPACE_CONFIG_VALUE'}}
    'core.bare' {if($value -cne 'false'){throw 'WORKSPACE_CONFIG_VALUE'}}
    'remote.origin.url' {if($value -cne 'https://github.com/noeht-code/dolevi-konsult.git'){throw 'WORKSPACE_CONFIG_VALUE'}}
+   'remote.origin.tagopt' {if($value -cne '--no-tags'){throw 'WORKSPACE_CONFIG_VALUE: remote.origin.tagopt'}}
    'remote.origin.fetch' {if($value -cne '+refs/heads/develop/1.10.0:refs/remotes/origin/develop/1.10.0'){throw 'WORKSPACE_CONFIG_VALUE'}}
    'branch.develop/1.10.0.remote' {if($value -cne 'origin'){throw 'WORKSPACE_CONFIG_VALUE'}}
    'branch.develop/1.10.0.merge' {if($value -cne 'refs/heads/develop/1.10.0'){throw 'WORKSPACE_CONFIG_VALUE'}}
