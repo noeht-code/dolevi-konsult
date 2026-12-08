@@ -5,11 +5,16 @@ param(
  [Parameter(Mandatory=$true)][string]$ExpectedVerifierSha256,
  [Parameter(Mandatory=$true)][string]$ExpectedManifestSha256,
  [Parameter(Mandatory=$true)][string]$ExpectedRevision,
- [Parameter(Mandatory=$true)][string]$CodexVersion
+ [Parameter(Mandatory=$true)][string]$CodexVersion,
+ [ValidateSet('Readiness','ApproveExecutables','InitializeState','AttendedPilot')][string]$Operation='Readiness',
+ [int]$Issue=0,
+ [switch]$Rotate
 )
 $ErrorActionPreference='Stop'
 # Authenticate this launcher independently before executing it.
-# Read-only readiness only; no task execution or gate activation.
+# Fixed operation dispatch; mutation entry points retain their independent gates.
+if($Operation -cnotin @('Readiness','ApproveExecutables','InitializeState','AttendedPilot')){throw 'BOOTSTRAP_OPERATION'}
+if(($Operation -ceq 'AttendedPilot' -and $Issue -le 0) -or ($Operation -cne 'AttendedPilot' -and $PSBoundParameters.ContainsKey('Issue')) -or ($Operation -cne 'ApproveExecutables' -and $PSBoundParameters.ContainsKey('Rotate'))){throw 'BOOTSTRAP_OPERATION_ARGUMENT'}
 function Get-PlainBootstrapItem([string]$Path){
  if($Path -cnotmatch '\A[A-Za-z]:\\[^:]+\z'){throw 'BOOTSTRAP_PATH'}
  $item=Get-Item -LiteralPath $Path -Force -ErrorAction Stop
@@ -36,3 +41,11 @@ if((Get-FileHash -LiteralPath $verifier.FullName -Algorithm SHA256).Hash -ine $E
 Write-Host 'BOOTSTRAP INVENTORY PASS (READ ONLY)'
 & (Join-Path $root.FullName 'tools\bridge\Test-BridgePilotHostReadiness.ps1') -ExpectedRevision $ExpectedRevision -CodexVersion $CodexVersion
 Write-Host 'BOOTSTRAP READINESS PASS (READ ONLY)'
+
+switch -CaseSensitive ($Operation){
+ 'Readiness' { }
+ 'ApproveExecutables' { & (Join-Path $root.FullName 'tools\bridge\Approve-BridgePilotExecutables.ps1') -ExpectedRevision $ExpectedRevision -CodexVersion $CodexVersion -Rotate:$Rotate }
+ 'InitializeState' { & (Join-Path $root.FullName 'tools\bridge\Initialize-BridgePilotState.ps1') -ExpectedRevision $ExpectedRevision -CodexVersion $CodexVersion }
+ 'AttendedPilot' { & (Join-Path $root.FullName 'tools\bridge\Invoke-BridgeAttendedPilot.ps1') -ExpectedRevision $ExpectedRevision -CodexVersion $CodexVersion -Issue $Issue }
+ default { throw 'BOOTSTRAP_OPERATION' }
+}
