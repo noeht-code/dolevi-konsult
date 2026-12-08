@@ -1,7 +1,5 @@
 param([Parameter(Mandatory=$true)][int]$Issue,[Parameter(Mandatory=$true)][string]$CodexVersion,[Parameter(Mandatory=$true)][string]$ExpectedRevision)
 $ErrorActionPreference='Stop'
-# Deliberate gate: Package 3 must review and enable this entry point.
-throw 'PILOT_DISABLED_PENDING_PACKAGE_3'
 . (Join-Path $PSScriptRoot 'BridgePilotPreflight.ps1')
 if($Issue -le 0){throw 'INVALID_ISSUE'}
 if($env:OPENAI_API_KEY -or $env:CODEX_API_KEY){throw 'API_KEY_NOT_AUTHORIZED'}
