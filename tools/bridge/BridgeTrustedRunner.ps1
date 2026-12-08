@@ -53,6 +53,8 @@ function Invoke-BridgeTrustedRunner {
   Add-BridgeGuardEvent $Guard $run INDEPENDENT_TEST_PASS
   return @{status='READY_FOR_PUBLICATION_CHECKS';run=$run;attempts=$result.attempts;publication=$false}
  }catch{
+  Write-Host ('RUNNER_ERROR: '+$_.Exception.Message)
+  Write-Host $_.ScriptStackTrace
   $Guard.blocked=$true
   if($run){try{Stop-BridgeGuardRun $Guard OPERATIONAL_FAILURE}catch{}}
   return @{status='MANUAL_REVIEW';run=$run;publication=$false}
