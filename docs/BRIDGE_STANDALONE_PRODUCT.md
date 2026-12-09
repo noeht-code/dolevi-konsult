@@ -1,3 +1,6 @@
+## Migration readiness — 2026-12-09
+Both real pilots passed on qualified RC4 f9a806b047c3d30437d71ed85b8f0373a07e3874. Release scope and operator manual recorded under tools/bridge. Recommend private standalone repository, preserve history, no fixture merges. Await owner confirmation before repository creation. Historical activation checkpoint below is superseded.
+
 # Standalone Dolevi Development Bridge
 
 Owner decision 2026-12-08: Bridge is an independent product, not a component of Dolevi Konsult. It should support multiple personal development and automation projects. Functional safety and reliability remain requirements; advanced external threat defense is deferred until public distribution is considered.
