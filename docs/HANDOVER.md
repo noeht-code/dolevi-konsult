@@ -1,3 +1,6 @@
+## Current Bridge release checkpoint — 2026-12-09
+RC4 attended fixture edition qualified at f9a806b047c3d30437d71ed85b8f0373a07e3874. Real recovery and both end-to-end pilots PASS; PRs 19 and 20 independently verified, unmerged. Read tools/bridge/V060_RELEASE.md, V060_OPERATOR_MANUAL.md and V060_RC4_QUALIFICATION.md. No further code changes required for this bounded milestone. Standalone migration awaits owner confirmation of visibility and migration approach. Generic tasks and unattended v0.6 remain outstanding. Historical checkpoints below are superseded for Bridge status.
+
 ## Verified C5.3 regression — 2026-12-07
 Exact tested revision 32a5bc1ab294a253c0e59d0a61bc4c00b0d840ae: 500/500 functional assertions, 28/28 suites, 74/74 syntax checks, full read-only host readiness including account PASS. See tools/bridge/V060_C53_VERIFICATION.md for evidence and limits. Next independent installation/bootstrap readiness; all three gates remain closed. No merge or release approval.
 
