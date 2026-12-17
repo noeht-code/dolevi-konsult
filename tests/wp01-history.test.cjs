@@ -28,4 +28,12 @@ assert.equal(run('receivableStatus({...i,archiveSnapshot:null})'),'Historik sakn
 assert.match(run('invoiceRegisterCard({...i,archiveSnapshot:null})'),/Historiska rader saknas/);
 assert.equal(i.archiveHtml,'frozen');
 i.payments.push({amount:50});assert.equal(run('receivableRemaining(i)'),200);
+assert.equal(run('invoiceCustomer(i).name'),'Original');
+assert.equal(run('invoicePeriod(invoiceItems(i))'),'2026-01-01 \u2013 2026-01-01');
+assert.equal(run('receivablePaid(i)'),50);
+assert.equal(run('receivableStatus(i)'),'Delbetald');
+i.payments.push({amount:200});
+assert.equal(run('receivablePaid(i)'),250);
+assert.equal(run('receivableRemaining(i)'),0);
+assert.equal(run('receivableStatus(i)'),'Betald');
 console.log('WP-01 history assertions passed');
