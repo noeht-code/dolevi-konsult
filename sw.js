@@ -1,5 +1,5 @@
-// Dolevi Konsult v1.10.0-wp03-test.1 – cache only application assets; never cache customer data or invoices.
-const CACHE='dolevi-shell-v1.10.0-wp03-test.1';
+// Dolevi Konsult v1.10.0-wp04-test.1 – cache only application assets; never cache customer data or invoices.
+const CACHE='dolevi-shell-v1.10.0-wp04-test.1';
 const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('dolevi-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });

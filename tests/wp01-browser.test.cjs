@@ -33,6 +33,10 @@ const http=require('node:http');
  const invalid=structuredClone(payload);invalid.data.invoices[0].payments[0].amount=251;
  let rejected=false;try{validateBackup(invalid)}catch{rejected=true}check(rejected,'overpayment rejected');
  const legacy=structuredClone(payload);legacy.version='1.8.4';delete legacy.data.invoices[0].archiveSnapshot;delete legacy.data.invoices[0].payments;
+ await prepareRestore({target:{files:[new File([JSON.stringify(legacy)],'older.json')]}});
+ check(!$('restoreNow')&&receivableTotal(data.invoices[0])===250,'cannot discard a known snapshot');
+ // Simulate recovery without any local history in this synthetic browser.
+ localStorage.removeItem(storeKey);storedRevision=null;data=structuredClone(seed);
  await restore(legacy);check(receivableTotal(data.invoices[0])===null,'legacy unknown total');check(JSON.stringify(await bytes(data.invoices[0]))===JSON.stringify(before),'legacy frozen PDF');
  return 'Backup restore, historical PDF bytes, legacy synthetic fixture and overpayment checks passed';
  });

@@ -64,3 +64,13 @@ $node="$env:ProgramFiles\nodejs\node.exe"
 ~~~
 
 History and backup suites passed frozen reads, payment limits and missing-history checks. Real Chromium passed file restore and historical PDF byte equality after restore and live edits. The WP-02 Chromium suite passed fractional boundaries, 200 + 50 = 250 SEK and payment reduction, report/draft/PDF agreement, frozen rates, missing evidence and substituted zero VAT rejection, line and aggregate rejection on create/edit, malformed draft membership, zero settlement without payment controls and invalid defaults before mutation. The two half-öre rows give 0.03 SEK gross versus legacy 0.01 SEK. Independent review and installed iPhone tests remain outstanding.
+
+## WP-04 installed iPhone acceptance pending
+
+Run all tests/*.test.cjs with the installed Node executable and Playwright module path above. WP-04 uses synthetic data in routed Chromium, without a service worker or real share sheet.
+
+1. Back up first. Upgrade the existing installation in place. Check build, retained records, offline relaunch and unchanged home-screen identity.
+2. T06. Preview, save and cancel a draft. Verify no number consumed. Archive once, check row locks, large amounts at narrow width and exactly one increment. Reject reuse with leading zeros.
+3. T15. Share ordinary and partial credit PDFs to Files. Compare parties, references, dates, signed lines, VAT, totals, payment details and attachment pages. Change live data, restart offline and reopen both documents from the register. Compare against saved files.
+4. T13. In disposable test data verify JSON round trip, cancel, unreadable file, malformed file and older copy missing a credit. Confirm unchanged records after rejection. Simulate failed storage in Chromium. Reconcile against a separate register before proceeding after recovery.
+5. Record device, iOS, build and results. Stop on mismatch. Apply the separate release gates in HANDOVER.md.
