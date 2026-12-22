@@ -10,7 +10,7 @@ const code=names.map(name=>{const line=script.split('\n').find(l=>l.startsWith('
 const data={entries:[{id:1,quantity:2,price:100,date:'2026-01-01'}],customers:[{id:1,name:'Original'}]};
 const i={status:'issued',customerId:1,entryIds:[1],invoiceNumber:'100',archiveSnapshot:{entries:structuredClone(data.entries),customer:structuredClone(data.customers[0])},archiveHtml:'frozen',payments:[]};
 const ctx=vm.createContext({data,money:String,esc:String,localDate:()=> '2026-01-01',i});
-vm.runInContext(code,ctx);
+vm.runInContext(script.slice(script.indexOf("// WP02 calculations"),script.indexOf("// End WP02 calculations"))+code,ctx);
 const run=s=>vm.runInContext(s,ctx);
 const card=run('invoiceRegisterCard(i)');
 assert.equal(run('invoiceNet(i)'),200);

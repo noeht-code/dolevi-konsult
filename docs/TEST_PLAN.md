@@ -34,3 +34,19 @@ T07 expected: original archived document and historical values remain identical;
 | 100000 | 100000 | 100000 | 0 |
 
 Add fractional quantity, rounding, multiple VAT rates if supported, repeated credits, refund limits and malformed references. Automated domain tests plus manual installed-iPhone acceptance required. Production requires separate legal, archival, numbering and recovery verification.
+
+## WP-02 local results, 2026-12-22
+After the archive correction, all four commands below passed again. Chromium rejected deleted, null, blank, non-string and incomplete versioned archive HTML before confirmation, with unchanged memory and local storage. An unversioned record without HTML still passed validation. Restore inspects the frozen document in an inert template because PDF export depends on its structure. This cannot authenticate the contents.
+
+Test build 1.10.0-wp02-test.1. Windows PowerShell used the installed executable and process-local module path. Node v22.24.0, Playwright 1.55.1, Chromium 140.0.7339.186. Synthetic data only.
+
+~~~powershell
+$env:NODE_PATH="$env:LOCALAPPDATA\DoleviBridge\test-tools\node_modules;$env:NODE_PATH"
+$node="$env:ProgramFiles\nodejs\node.exe"
+& $node tests/wp01-history.test.cjs             # exit 0
+& $node tests/wp01-backup-validation.test.cjs   # exit 0
+& $node tests/wp01-browser.test.cjs             # exit 0
+& $node tests/wp02-calculations.test.cjs        # exit 0
+~~~
+
+History and backup suites passed frozen reads, payment limits and missing-history checks. Real Chromium passed file restore and historical PDF byte equality after restore and live edits. The WP-02 Chromium suite passed fractional boundaries, 200 + 50 = 250 SEK and payment reduction, report/draft/PDF agreement, frozen rates, missing evidence and substituted zero VAT rejection, line and aggregate rejection on create/edit, malformed draft membership, zero settlement without payment controls and invalid defaults before mutation. The two half-öre rows give 0.03 SEK gross versus legacy 0.01 SEK. Independent review and installed iPhone tests remain outstanding.

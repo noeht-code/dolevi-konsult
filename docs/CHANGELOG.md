@@ -4,6 +4,7 @@ This is a milestone summary; detailed older requirements are preserved in [histo
 
 | Version | Change |
 |---|---|
+| 1.10.0-wp02-test.1 | Shared line rounding and invoice VAT, frozen amounts, draft and restore checks, bounded inputs and zero-balance settlement. Test shell cache updated. |
 | 0.x–1.6.x | Prototype, customers/projects/articles, entries, reports, drafts, invoice layout and attachments |
 | 1.7–1.7.2 | Invoice register, configuration, independent language/jurisdiction |
 | 1.7.3 | PWA/offline shell |

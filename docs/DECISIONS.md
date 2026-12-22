@@ -19,3 +19,10 @@ No approval of production use. New decisions must record rationale, affected req
 
 ## Development cost constraint
 Use free services and standard GitHub-hosted runners for automated testing. Any additional cost requires explicit project owner approval. Codex CLI integration is the selected first automation pilot; authentication, usage limits and end-to-end integration remain to be verified.
+
+## WP-02 engineering choices for the test build
+For historical prices and VAT (CR-005), use hundredths of quantity and integer öre per unit. Multiply with BigInt and round half up per registration. Grouped lines sum those rounded amounts so report selection and attachment totals reconcile even when grouped quantity times price would differ. Round VAT half up once on document net. Add it to net for gross. A zero balance is settled even without payments.
+
+Limit quantity to 10 million per row and price, line net and total net across stored registrations to SEK 10 billion each. This conservative aggregate cap keeps any report subset and percentage calculation safe in integer arithmetic. Gross and payments can reach SEK 12.5 billion. Missing or null optional defaults remain unset. These are engineering limits, not business policy.
+
+New drafts capture one illustrative rate (0, 6, 12 or 25 percent). Old drafts without a rate use 25 percent. Unmarked issued snapshots retain WP-01's floating product sum and single gross rounding at 25 percent because the old preference did not affect invoices. No rewrite on load. Missing historical rows cannot establish a debt. Mixed rates, partial credit allocation, older data outside input limits and legal treatment remain open. No legal compliance claim. See WP-02 in TEST_PLAN.md.
