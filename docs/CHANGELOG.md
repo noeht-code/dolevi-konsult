@@ -1,6 +1,6 @@
 # Changelog
 
-This is a milestone summary; detailed older requirements are preserved in history/. User acceptance is not equivalent to a full regression run.
+This is a milestone summary; detailed older requirements are preserved in [history](history/). User acceptance is not equivalent to a full regression run.
 
 | Version | Change |
 |---|---|
@@ -17,4 +17,5 @@ This is a milestone summary; detailed older requirements are preserved in histor
 | 1.9.5 | Date/time layout and collapsible report filters |
 | 1.9.6 | Harmonized control heights; user accepted registration layout |
 | 1.9.7 | Centered dates, quantity keypad, report defaults and compact totals; user accepted design baseline |
+| 1.10.0-wp01-test.1 (test only, 2026-12-22) | Issued invoice reads use archived data. Missing historical rows block new payments. Owner reported [iPhone acceptance and authentic restore on retest](WP01_MANUAL_ACCEPTANCE.md). [Closure pending](STATUS.md). Main and test deployment unchanged by this documentation update. |
 | 1.10.0 (planned) | Credit invoices, refunds, historical integrity, selected icon; not released |
