@@ -35,6 +35,20 @@ T07 expected: original archived document and historical values remain identical;
 
 Add fractional quantity, rounding, multiple VAT rates if supported, repeated credits, refund limits and malformed references. Automated domain tests plus manual installed-iPhone acceptance required. Production requires separate legal, archival, numbering and recovery verification.
 
+## WP-03 local results, 2026-12-22
+
+Windows PowerShell, installed Node and Playwright Chromium, build 1.10.0-wp03-test.1. Synthetic fixtures only. The WP-03 suite checks T07–T13 including all seven signed balances above, repeated partial credits down to one öre, legacy VAT rounding, excess amounts, locked versus released entries, repricing, rebilling and unchanged original PDF bytes. It also checks canceled review, failed storage, stale data, numbering, credit PDF text, invalid backups and file restore. WP-01 browser tests exercise legacy file restore including missing snapshots. No private backup, installed iPhone, simultaneous writer stress test or live service was used.
+
+~~~powershell
+$env:NODE_PATH="$env:LOCALAPPDATA\DoleviBridge\test-tools\node_modules;$env:NODE_PATH"
+$node="$env:ProgramFiles\nodejs\node.exe"
+& $node tests/wp01-backup-validation.test.cjs # exit 0
+& $node tests/wp01-browser.test.cjs           # exit 0
+& $node tests/wp01-history.test.cjs           # exit 0
+& $node tests/wp02-calculations.test.cjs      # exit 0
+& $node tests/wp03-credit.test.cjs            # exit 0
+~~~
+
 ## WP-02 local results, 2026-12-22
 After the archive correction, all four commands below passed again. Chromium rejected deleted, null, blank, non-string and incomplete versioned archive HTML before confirmation, with unchanged memory and local storage. An unversioned record without HTML still passed validation. Restore inspects the frozen document in an inert template because PDF export depends on its structure. This cannot authenticate the contents.
 

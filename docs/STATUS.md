@@ -1,6 +1,6 @@
 # Status — 2026-12-22
 
-**WP-02 candidate 1.10.0-wp02-test.1** Owner authorized continuation after #40 and #45. Local synthetic tests passed. Independent review, integration checkpoint, owner delivery PR and iPhone acceptance remain separate.
+**WP-03 candidate 1.10.0-wp03-test.1** Local credit invoices use the corrected WP-02 archive and calculations. See [test evidence](TEST_PLAN.md). Independent review, integration checkpoint, owner delivery PR and iPhone acceptance remain separate.
 
 The approved design baseline is 1.9.7 (`eda7c197d8cd522d1b0730b80add0909b4035551`). Development targets 1.10.0 on `develop/1.10.0`. The current build is test-only. This order leaves main and the test deployment unchanged. No production release is approved.
 
@@ -12,6 +12,6 @@ The [acceptance record](WP01_MANUAL_ACCEPTANCE.md) covers the installed iPhone a
 
 ## Remaining work
 
-- Review the [WP-02 test results](TEST_PLAN.md) and [rounding decisions](DECISIONS.md) before credit work.
+- Confirm [credit policies](DECISIONS.md) and test PDF sharing and offline restart on iPhone.
 - Backlog includes CI test wiring, file-read diagnostics, clearer archive actions, amount wrapping and workflow cleanup.
-- Credits, returns, refunds, persistence safety, PDF changes and the approved [icon](../assets/approved-icon.webp) remain ahead. Keep PDF preview, permanent archival, Swedish compliance, production numbering, recovery and clean initialization open for separate decisions.
+- The approved [icon](../assets/approved-icon.webp), permanent archival, Swedish compliance, production numbering, recovery and clean initialization remain open.

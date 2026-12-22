@@ -17,6 +17,13 @@
 
 No approval of production use. New decisions must record rationale, affected requirements and tests. Do not treat proposed schema as final.
 
+## WP-03 provisional test decisions for CR-001 through CR-012
+
+- T07–T10 use positive net öre per original registration. Round cumulative VAT with WP-02 and subtract VAT already credited. Cap VAT at historical VAT and clear the exact remainder on full credit. This avoids drift on repeated small credits. For unversioned snapshots retain WP-01 gross and 25%, assigning any net rounding difference from the last row backwards without negative lines. Missing historical parties, identifiers, document or usable net prevent credit. Confirm legacy exceptions and mixed-rate policy before release.
+- T09 releases the original registration IDs once on explicit full return. Edit prices in Tid before making another report draft. Keeping closed is final. Confirm whether later reversals should be supported.
+- T10 and T13 use the configured next positive test number above earlier numeric documents, including zero-padded equivalents. Cancel or leave the form to discard a draft. Number gaps, series exhaustion, multi-device allocation and recovery across restored backups need production policy.
+- T11 and T12 limit refunds to current refund due. Payment undo is hidden after credit to preserve history. Refund corrections, date ordering, audit controls and permanent PDF retention remain open. No real money moves.
+
 ## Development cost constraint
 Use free services and standard GitHub-hosted runners for automated testing. Any additional cost requires explicit project owner approval. Codex CLI integration is the selected first automation pilot; authentication, usage limits and end-to-end integration remain to be verified.
 
