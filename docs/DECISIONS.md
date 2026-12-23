@@ -17,5 +17,19 @@
 
 No approval of production use. New decisions must record rationale, affected requirements and tests. Do not treat proposed schema as final.
 
+## WP-03 provisional test decisions for CR-001 through CR-012
+
+- T07–T10 use positive net öre per original registration. Round cumulative VAT with WP-02 and subtract VAT already credited. Cap VAT at historical VAT and clear the exact remainder on full credit. This avoids drift on repeated small credits. For unversioned snapshots retain WP-01 gross and 25%, assigning any net rounding difference from the last row backwards without negative lines. Missing historical parties, identifiers, document or usable net prevent credit. Confirm legacy exceptions and mixed-rate policy before release.
+- T09 releases the original registration IDs once on explicit full return. Edit prices in Tid before making another report draft. Keeping closed is final. Confirm whether later reversals should be supported.
+- T10 and T13 use the configured next positive test number above earlier numeric documents, including zero-padded equivalents. Cancel or leave the form to discard a draft. Number gaps, series exhaustion, multi-device allocation and recovery across restored backups need production policy.
+- T11 and T12 limit refunds to current refund due. Payment undo is hidden after credit to preserve history. Refund corrections, date ordering, audit controls and permanent PDF retention remain open. No real money moves.
+
 ## Development cost constraint
 Use free services and standard GitHub-hosted runners for automated testing. Any additional cost requires explicit project owner approval. Codex CLI integration is the selected first automation pilot; authentication, usage limits and end-to-end integration remain to be verified.
+
+## WP-02 engineering choices for the test build
+For historical prices and VAT (CR-005), use hundredths of quantity and integer öre per unit. Multiply with BigInt and round half up per registration. Grouped lines sum those rounded amounts so report selection and attachment totals reconcile even when grouped quantity times price would differ. Round VAT half up once on document net. Add it to net for gross. A zero balance is settled even without payments.
+
+Limit quantity to 10 million per row and price, line net and total net across stored registrations to SEK 10 billion each. This conservative aggregate cap keeps any report subset and percentage calculation safe in integer arithmetic. Gross and payments can reach SEK 12.5 billion. Missing or null optional defaults remain unset. These are engineering limits, not business policy.
+
+New drafts capture one illustrative rate (0, 6, 12 or 25 percent). Old drafts without a rate use 25 percent. Unmarked issued snapshots retain WP-01's floating product sum and single gross rounding at 25 percent because the old preference did not affect invoices. No rewrite on load. Missing historical rows cannot establish a debt. Mixed rates, partial credit allocation, older data outside input limits and legal treatment remain open. No legal compliance claim. See WP-02 in TEST_PLAN.md.

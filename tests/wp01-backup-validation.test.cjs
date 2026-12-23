@@ -9,7 +9,7 @@ const names = ['invoiceItems','invoiceNet','receivableTotal','receivablePaid','r
 const code = names.map(name => script.split('\n').find(line => line.startsWith('function '+name+'('))).join('\n');
 const validator = script.slice(script.indexOf('function validateBackup('), script.indexOf('async function prepareRestore('));
 const ctx = vm.createContext({money:String,esc:String,localDate:()=> '2026-01-02'});
-vm.runInContext(code+'\n'+validator,ctx);
+vm.runInContext(script.slice(script.indexOf("// WP02 calculations"),script.indexOf("// End WP02 calculations"))+code+'\n'+validator,ctx);
 const validate = ctx.validateBackup;
 const backup = {format:'dolevi-demo-backup',data:{company:{},customers:[{id:1}],projects:[{id:1,customerId:1}],articles:[],entries:[{id:1,projectId:1,quantity:1,price:900}],invoices:[{id:1,customerId:1,status:'issued',entryIds:[1],archiveSnapshot:{entries:[{quantity:1,price:100}]},payments:[{id:1,date:'2026-01-01',amount:125,note:''}]}]}};
 const accepted = validate(structuredClone(backup));
