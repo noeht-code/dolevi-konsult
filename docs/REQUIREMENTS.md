@@ -40,4 +40,4 @@ Workflow: open archived original → create credit draft → choose full/partial
 ## Compliance and open issues
 Earlier discussion identified Swedish amendment-invoice requirements (reference, changed amounts, date and VAT). Treat this as a design basis, not independently verified legal sign-off. Recheck current Skatteverket guidance before production: https://www.skatteverket.se/ . Full invoice compliance, durable archive, numbering across restores/devices and PDF fidelity remain release gates. No live bookkeeping or bank integration.
 
-Open implementation details: rounding/allocation across partial credits; handling old snapshots without explicit VAT; concurrent drafts and stale state; correction of refunds; exact price-edit workflow after return. Resolve and document before release; do not silently invent policy.
+CR-001 through CR-012 are implemented for local testing under Fakturor → Betalningar / Kredit. Enter positive line amounts excluding VAT, review and archive. For a full credit explicitly choose whether registrations remain closed or return to Tid for editing. See DECISIONS.md for provisional policies and TEST_PLAN.md for T07–T13.
