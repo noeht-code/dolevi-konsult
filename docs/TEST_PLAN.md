@@ -65,9 +65,11 @@ $node="$env:ProgramFiles\nodejs\node.exe"
 
 History and backup suites passed frozen reads, payment limits and missing-history checks. Real Chromium passed file restore and historical PDF byte equality after restore and live edits. The WP-02 Chromium suite passed fractional boundaries, 200 + 50 = 250 SEK and payment reduction, report/draft/PDF agreement, frozen rates, missing evidence and substituted zero VAT rejection, line and aggregate rejection on create/edit, malformed draft membership, zero settlement without payment controls and invalid defaults before mutation. The two half-öre rows give 0.03 SEK gross versus legacy 0.01 SEK. Independent review and installed iPhone tests remain outstanding.
 
-## WP-04 installed iPhone acceptance pending
+## WP-05 installed iPhone checklist
 
-Run all tests/*.test.cjs with the installed Node executable and Playwright module path above. WP-04 uses synthetic data in routed Chromium, without a service worker or real share sheet.
+WP-04 accepted 25/25 by the owner on 2026-12-25 (#52). Repeat the focused checks below on WP-05. At enlarged text verify the date controls, long labels, credit metadata, article amounts, separate actions and bottom safe area. Use gross 100 000 kr, payment 40 000, credits 20 000 and 80 000, refund 40 000. Verify balances 60 000, 40 000, −40 000 and zero, both linked PDFs and unchanged original. On disposable synthetic storage only, inspect rejected history, cancel reset, then confirm empty restart and verify external files.
+
+Run all tests/*.test.cjs with the installed Node executable and Playwright module path above. WP-04 and WP-05 use synthetic data in routed Chromium, without a service worker or real share sheet.
 
 1. Back up first. Upgrade the existing installation in place. Check build, retained records, offline relaunch and unchanged home-screen identity.
 2. T06. Preview, save and cancel a draft. Verify no number consumed. Archive once, check row locks, large amounts at narrow width and exactly one increment. Reject reuse with leading zeros.

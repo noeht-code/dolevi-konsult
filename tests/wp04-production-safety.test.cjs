@@ -65,7 +65,7 @@ const assert=require('node:assert/strict');
    check(saved===stored()&&await pdf(data.invoices[0])===doc,'round trip');
    issueCredit(data.invoices[0],json(data),{invoiceDate:localDate(new Date()),reason:'Correction',decision:'',allocation:[1600000]});
    const credit=await pdf(data.credits[0]);
-   for(const s of ['KREDITFAKTURA NR 602','Avser faktura','601','-16000,00','-4000,00','-20000,00'])check(credit.includes(s),s);
+   for(const s of ['KREDITFAKTURA NR 602','Avser faktura','601','-16 000,00','-4 000,00','-20 000,00'])check(credit.includes(s),s);
    await prepare(file);
    check(!$('restoreNow')&&data.credits.length===1,'cannot erase credit');
    return [doc,credit];

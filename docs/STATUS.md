@@ -1,6 +1,6 @@
-# Status — 2026-12-22
+# Status — 2026-12-25
 
-**WP-04 candidate 1.10.0-wp04-test.1** Test only. See [device checks](TEST_PLAN.md) and [recovery and cutover](HANDOVER.md). Review, integration, owner delivery and installed-iPhone acceptance remain separate.
+**WP-05 candidate 1.10.0-wp05-test.1** on integrated WP-04. The owner accepted 25/25 practical installed-iPhone checks for WP-04 on 2026-12-25 (#52). Issue #55 preserves planning and screenshot observations. WP-05 still needs review, delivery and [device checks](TEST_PLAN.md).
 
 The approved design baseline is 1.9.7 (`eda7c197d8cd522d1b0730b80add0909b4035551`). Development targets 1.10.0 on `develop/1.10.0`. The current build is test-only. This order leaves main and the test deployment unchanged. No production release is approved.
 
