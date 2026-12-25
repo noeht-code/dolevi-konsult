@@ -43,7 +43,7 @@ const assert=require('node:assert/strict');
     },selector);
    }
   }
-  await mobile('#invoicePreview .invoice-sheet');
+  await mobile('#draftPdf');
   await page.evaluate(()=>{
    $('archiveTest').click();
    const i=data.invoices[0];
@@ -54,7 +54,7 @@ const assert=require('node:assert/strict');
    $('creditForm').querySelector('[name=net]').value='16000';
    $('creditForm').requestSubmit();
   });
-  await mobile('#creditReview .invoice-sheet');
+  await mobile('#creditPdfPreview');
   const backup=await page.evaluate(async()=>{
    const check=(v,m)=>{if(!v)throw Error(m)};
    const first=()=>data.invoices[0],balance=()=>settlement(first()).balance;
@@ -65,7 +65,7 @@ const assert=require('node:assert/strict');
    check(balance()===-4000000,'returnable');
    openReceivable(first().id);$('refundForm').elements.amount.value='40000';$('refundForm').requestSubmit();
    check(balance()===0&&JSON.stringify(first())===JSON.stringify(JSON.parse(before).invoices[0]),'original');
-   document.querySelector('[data-read-invoice]').click();
+   document.querySelector('[data-read-invoice][aria-expanded=false]')?.click();
    check(document.querySelectorAll('[data-credit-pdf]').length===2&&document.querySelectorAll('#issuedInvoiceDetails details').length===2&&$('issuedInvoiceList').innerText.includes('Krediterat'),'links');
    const docs=[frozen,...await Promise.all(data.credits.map(pdf))];
    for(const [j,doc] of docs.entries()){

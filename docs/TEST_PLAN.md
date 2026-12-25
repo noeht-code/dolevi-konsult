@@ -1,5 +1,14 @@
 # Test plan
 
+## WP-07 installed iPhone acceptance (pending)
+
+Use synthetic TEST data only. Record iOS version, installed identity, cache revision and results. Keep external copies before testing recovery.
+
+- [ ] Relaunch offline. Switch Normal vy / Kompakt vy, restart and verify persistence. Check long names, large signed amounts and touch targets in portrait. Sort and filter mixed numbers 99–111. Expand and collapse in place, record a test payment and credit, follow both links and verify the original PDF stays identical.
+- [ ] Open draft, original and credit PDFs. Inspect all pages, Swedish characters, references, negative credits, bottom totals, payment and company details, repeated headings and trailing attachments. Verify TEST and draft labels.
+- [ ] Share once to Files for each PDF and JSON. Count files and check extensions, contents and absence of extra text. Cancel and verify no download. Check Mail attachment without sending and native Print preview.
+- [ ] Compare a backup preceding 111. Verify replacement is blocked, preview and cancel additions, then add a missing customer and project. Check documents, payments and next number. Use isolated synthetic browser fixtures for unreadable storage, failed writes, fresh restore and production activation gates. Never reset a live installation.
+
 ## WP-06 release gates
 
 - [ ] Use installed Node and Playwright. In PowerShell set `$env:CHROME_LOG_FILE=Join-Path $env:TEMP 'wp06-chrome.log'` and run `Get-ChildItem tests/*.test.cjs | ForEach-Object { node $_.FullName; if ($LASTEXITCODE) { throw $_.Name } }`. WP-06 uses synthetic isolated browser storage and loopback only. Check git diff --check and status.
