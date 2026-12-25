@@ -715,6 +715,7 @@ function issueCredit(i,before,input){
   freezePdf(c);d.credits.push(c);
   d.appConfig.nextInvoiceNumber=String(BigInt(raw)+1n);
  });
+ if(production)alert('Kreditfaktura '+data.credits.at(-1).invoiceNumber+' utfärdad. Spara PDF och säkerhetskopia i Filer.');
 }
 function creditPanel(i){
  const {credits,refunds,credited,refunded,balance}=settlement(i);
@@ -1189,7 +1190,7 @@ function archiveTestInvoice(i){
  writeStore(next);
  Object.assign(original,i);next.invoices[next.invoices.indexOf(i)]=original;
  data=next;
- alert('Testkopia '+raw+' arkiverad lokalt. Spara PDF och säkerhetskopia i Filer.');invoices();
+ alert((production?'Faktura '+raw+' utfärdad.':'Testkopia '+raw+' arkiverad lokalt.')+' Spara PDF och säkerhetskopia i Filer.');invoices();
  return true;
 }
 function showInvoicePreview(i){

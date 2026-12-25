@@ -73,6 +73,9 @@ const server=http.createServer((req,res)=>{
    if(!file.name.includes('-test-backup-'))throw Error('test backup');
    return JSON.parse(await file.text());
   });
+  assert.equal(testBackup.version,'1.10.0-test.1');
+  assert.match(await test.locator('header').innerText(),/TEST/);
+  assert.doesNotMatch(await prod.locator('body').innerText(),/test|demo|prototyp/i);
   const result=await prod.evaluate(async ([old,testBackup])=>{
    const check=(ok,msg)=>{if(!ok)throw Error(msg+' '+window.messages)};
    const json=JSON.stringify,stored=()=>localStorage.getItem(storeKey);
@@ -81,7 +84,7 @@ const server=http.createServer((req,res)=>{
    rejects(()=>validateBackup(testBackup));rejects(()=>validateBackup(old));rejects(()=>validateBackup({...old,format}));
    const day=localDate(new Date()),party={address:'Gata 1',postalCode:'12345',city:'Ort',country:'Sverige'};
    data.company={...party,name:'Syntetisk AB',registeredOffice:'Ort',orgNumber:'123456-7890',vatNumber:'SE123456789001',bankgiro:'123-4567',approvedFtax:true};
-   data.customers=[{...party,id:1,name:'Kund AB',paymentDays:30}];
+   data.customers=[{...party,id:1,name:'Kund AB',address:'Kundgata 2',postalCode:'54321',city:'Stad',paymentDays:30}];
    data.projects=[{id:1,customerId:1,name:'Projekt',reference:'ABC'}];
    data.articles=[{id:101,name:'Konsult',unit:'h',price:1000}];
    data.entries=[{id:1,projectId:1,articleId:101,article:'Konsult',quantity:2,unit:'h',price:1000,date:day}];
@@ -92,6 +95,7 @@ const server=http.createServer((req,res)=>{
    $('lastUsed').value='499';$('activate').click();check(!data.active,'mismatch');
    $('lastUsed').value='500';$('activate').click();check(data.active,'activate');
    tab('reports');$('makeDraft').click();tab('invoices');
+   const serviceDay='2025-01-15';data.entries[0].date=serviceDay;save();
    const i=data.invoices[0];invoiceEditor(i.id);
    const clean=()=>check(!/test|demo|illustrativ|ingen giltig|ej giltig/i.test(document.body.innerText),'labels '+document.body.innerText);
    clean();check(/UTKAST – EJ UTFÄRDAD/.test($('invoiceEditor').innerText),'draft');
@@ -116,6 +120,7 @@ const server=http.createServer((req,res)=>{
    try{$('archiveTest').click()}finally{Storage.prototype.setItem=set;Storage.prototype.getItem=get}
    check(before===stored()&&memory===json(data),'interrupted');
    $('archiveTest').click();check(i.invoiceNumber==='501'&&i.status==='issued','issue');
+   check(messages.at(-1).startsWith('Faktura 501 utfärdad.'),'success');
    const pdf=originalPdf(i),payment={id:2,amount:2500,note:'',date:day};
    invoices();check($('archiveUsage').innerText.includes('%'),'usage');
    document.querySelector('[data-read-invoice][aria-expanded=false]')?.click();clean();
@@ -142,6 +147,7 @@ const server=http.createServer((req,res)=>{
    const input={invoiceDate:day,allocation:[200000],reason:'Fel',decision:'closed'};
    rejects(()=>issueCredit(current,json(data),{...input,invoiceDate:'2020-01-01'}));
    issueCredit(current,json(data),input);
+   check(messages.at(-1).startsWith('Kreditfaktura 502 utfärdad.'),'credit success');
    clean();check($('refundForm')&&!document.querySelector('[data-remove-payment]'),'credit actions');
    rejects(()=>reversePayment(data.invoices[0],4,json(data)));
    const late=structuredClone(data),stamp=Date.parse(late.credits[0].archivedAt)+1000;
@@ -155,6 +161,9 @@ const server=http.createServer((req,res)=>{
    check(settlement(data.invoices[0]).balance===0,'refund');
    openReceivable(i.id);clean();check($('issuedInvoiceDetails').innerText.includes('Återbetalning'),'refund view');
    const docs=[data.invoices[0],data.credits[0]].map(originalPdf);
+   for(const [j,doc] of docs.entries()){
+    for(const field of [j?'KREDITFAKTURA NR 502':'FAKTURA NR 501','Syntetisk AB','Gata 1','12345','Ort','Kund AB','Kundgata 2','54321','Stad','Org.nr 123456-7890','Säte Ort','Godkänd för F-skatt','Konsult',serviceDay,j?'(2) Tj':'(2 h) Tj','1 000,00',j?'-2 000,00':'2 000,00',j?'-500,00':'500,00','595.28 841.89',...(j?['Avser faktura','Orsak: Fel']:[])])check(doc.includes(field),'missing '+field+' in '+j);
+   }
    for(const doc of docs)check(!/TEST|DEMO|illustrativ/i.test(doc)&&doc.includes(day)&&doc.includes('SE123456789001')&&doc.includes('25 %'),'pdf');
    check(docs[0].includes('ABC')&&docs[0].includes('123-4567')&&docs[0].includes('2 500,00')&&docs[1].includes('-2 500,00')&&docs[1].includes('501'),'fields');
    for(const section of ['settings','invoices']){tab(section);check(!/test|demo|illustrativ/i.test(document.body.innerText),'labels')}
@@ -163,6 +172,7 @@ const server=http.createServer((req,res)=>{
    await exportInvoicePdf(data.credits[0]);check(file.name.includes('-production-')&&file.name.endsWith('502.pdf'),'credit filename');
    await exportBackup();check(file.name.includes('-production-backup-'),'backup filename');
    const payload=JSON.parse(await file.text()),bad=structuredClone(payload);
+   check(payload.version==='1.10.0','backup version');
    bad.data.credits[0].pdfArchive.base64+='x';rejects(()=>validateBackup(bad));
    rejects(()=>checkRecovery(unpack(before)));
    rejects(()=>unpack(stored().replace('Syntetisk','Altered')));

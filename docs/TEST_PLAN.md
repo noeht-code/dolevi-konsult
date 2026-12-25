@@ -1,6 +1,19 @@
 # Test plan
 
-## WP-07 1.10.0-wp07-rc.2 (cache wp07-2) installed iPhone acceptance (pending)
+## WP-07 1.10.0-wp07-rc.2 (cache wp07-2) installed iPhone acceptance
+
+On 2026-12-25 the owner confirmed WP-07/WP-07B on iPhone, 7/7. Existing data remained available, invoice sorting worked in Normal and Compact views, invoices and credits expanded inline, A4 PDFs and preview worked, export, Mail attachment and print preview worked, selective recovery restored a changed customer field while retaining newer invoices, and airplane mode worked. Detailed edge cases were not individually reported.
+
+The owner also [confirmed the separate TimeTracker Test installation](https://github.com/noeht-code/dolevi-konsult/pull/68#issuecomment-8076029351) after PR #68 and successful Pages run 51844168306. This acceptance predates the final packaging change.
+
+## Final owner checklist
+
+- [ ] Protect external JSON backups and issued PDF originals. Rehearse JSON restore in the matching environment using synthetic data.
+- [ ] Decide separately whether to publish production. Verify the installed identity, version, offline launch and empty inactive first start with no TEST data.
+- [ ] Use existing Företag settings to verify company, VAT, seat, F-tax and payment details. Reconcile the first/next invoice number against all prior documents in Appkonfiguration. Stop on any discrepancy.
+- [ ] Decide independently whether to activate. Preserve originals and updated protected backups after issuance and changes.
+
+## Detailed regression scenarios for retesting
 
 Use synthetic TEST data only. Record iOS version, installed identity, cache revision and results. Keep external copies before testing recovery.
 

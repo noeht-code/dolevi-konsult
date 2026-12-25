@@ -1,10 +1,18 @@
 # Status — 2026-12-25
 
+## Release packaging 1.10.0 · TEST 1.10.0-test.1 · cache 1.10.0-1
+
+On 2026-12-25 the owner confirmed WP-07/WP-07B on iPhone, 7/7. Existing data remained available, invoice sorting worked in Normal and Compact views, invoices and credits expanded inline, A4 PDFs and preview worked, export, Mail attachment and print preview worked, selective recovery restored a changed customer field while retaining newer invoices, and airplane mode worked. Detailed edge cases were not individually reported.
+
+The owner also [confirmed the separate TimeTracker Test installation](https://github.com/noeht-code/dolevi-konsult/pull/68#issuecomment-8076029351) after PR #68 and successful Pages run 51844168306. This acceptance predates the final packaging change.
+
+Header and JSON versions follow the build. Production issuance identifies invoices and credits by number. Keep protected external JSON backups and issued PDF originals for recovery and accounting. Production publication and activation remain separate owner decisions.
+
 ## WP-07 (1.10.0-wp07-rc.2, cache wp07-2)
 
 Local synthetic testing only. Fakturor combines numbered documents, stores the view per app store and opens PDF bytes through local links. New PDFs share a closing totals and company block. Existing stored originals remain authoritative. Recovery compares local and backup history before replacement. Owners can restore individual customer contact and address fields or names of matching customers, projects and articles. Missing records can be added separately. Financial history and existing registrations remain unchanged. An unreadable store has a separate raw export and recovery screen. Unknown history requires external reconciliation. Production recovery leaves issuance inactive.
 
-Installed iPhone verification remains pending. No rollout or production cutover.
+See the owner acceptance above. No production cutover.
 
 ## WP-06 RC2 (1.10.0-wp06-rc.2, cache wp06-2)
 
