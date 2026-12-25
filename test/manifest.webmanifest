@@ -7,7 +7,7 @@
   "start_url": "/dolevi-konsult/test/index.html",
   "scope": "/dolevi-konsult/test/",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#eef0f2",
   "theme_color": "#1768d1",
   "icons": [
     {
