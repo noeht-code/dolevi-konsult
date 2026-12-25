@@ -8,9 +8,10 @@ const html=require('node:fs').readFileSync('index.html');
  try{
   for(const env of ['test','production']){
    const read=file=>require('node:fs').readFileSync(require('node:path').join(dir,env,file),'utf8');
-   assert.ok(read('sw.js').includes("PREFIX+'wp07-2'"));
+   assert.ok(read('sw.js').includes("PREFIX+'1.10.0-1'"));
    const body=read('index.html').replace('const archiveLimit=','let archiveLimit=');
-   assert.ok(body.includes('class="pill">1.10.0-wp07-rc.2')&&body.includes("version:'1.10.0-wp07-rc.2'"));
+   const version=env==='test'?'1.10.0-test.1':'1.10.0';
+   assert.ok(body.includes('class="pill">'+version+'</span>')&&body.includes("version:'"+version+"'"));
    const p=await browser.newPage({serviceWorkers:'block'});
    p.on('pageerror',e=>errors.push(e.message));
    await p.route('**/*',r=>r.fulfill({contentType:'text/html',body}));
@@ -65,6 +66,10 @@ const html=require('node:fs').readFileSync('index.html');
     unchanged();
     const result=JSON.parse(memory);result.customers[0].name='Kund AB';
     apply();check(json(data)===json(result)&&stored()!==before,'restore');
+    for(const doc of [data.invoices[0],data.credits[0]]){
+     const pdf=originalPdf(doc),pages=pdf.match(/\/Type\s*\/Page\b/g);
+     check(pages&&pdf.includes('595.28 841.89')&&(pdf.match(/TEST \/ DEMO/g)||[]).length===(production?0:pages.length),'page markings');
+    }
     return [json(result),originalPdf(data.invoices[0]),originalPdf(data.credits[0])];
    },env);
    await p.reload();

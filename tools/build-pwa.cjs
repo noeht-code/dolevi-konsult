@@ -16,7 +16,7 @@ for(const env of ['test','production']){
  write('sw.js',read('sw.js').replace('dolevi-shell-','timetracker-'+env+'-'));
  let html=read('index.html').replace("const profile='legacy'","const profile='"+env+"'")
   .replace('content="Dolevi"','content="'+name+'"').replace(/<title>.*?<\/title>/,'<title>'+name+'</title>')
-  .replace('DOLEVI AB · DEMO',name);
+  .replace('DOLEVI AB · DEMO',env==='test'?'TimeTracker TEST':name);
  if(env==='production'){
   // Only presentation strings differ. Keep legacy document templates intact in test.
   html=html.replace(/Exempeldata sparas[^<]+/,'Lokal lagring · Spara separat arkiv efter varje ändring.')
@@ -31,10 +31,10 @@ for(const env of ['test','production']){
    .replaceAll('KREDITFAKTURA – TEST','KREDITFAKTURA').replaceAll('Endast test. ','')
    .replaceAll('TESTFAKTURA NR','FAKTURA NR').replace(/Illustrativ moms gäller[^<]+/,'Endast svenska konsulttjänster i SEK med 25 % moms kan utfärdas.')
    .replace('Inga verkliga betalningar eller fakturor hanteras.','Inga banktransaktioner utförs.')
-   .replace('Testarkiverad','Utfärdad').replace('Testkopia ','Faktura ').replace('Lås och tilldela testnummer','Utfärda faktura')
+   .replace('Testarkiverad','Utfärdad').replace('Arkivera testkredit','Utfärda kreditfaktura').replace('Arkivera låst testkredit','Utfärda kreditfaktura').replace('Lås och tilldela testnummer','Utfärda faktura')
    .replaceAll(/test(?=kredit|faktur|nummer|betalning|återbetalning|kopia|arkiv|reskontra)/g,'')
    .replaceAll('illustrativ moms','moms').replace("co.name||'Dolevi AB'","co.name||''");
  }
- write('index.html',html);
+ write('index.html',html.replaceAll('1.10.0-wp07-rc.2',env==='test'?'1.10.0-test.1':'1.10.0'));
 }
 console.log(out);
