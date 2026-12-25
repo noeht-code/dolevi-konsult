@@ -41,3 +41,7 @@ Workflow: open archived original → create credit draft → choose full/partial
 Earlier discussion identified Swedish amendment-invoice requirements (reference, changed amounts, date and VAT). Treat this as a design basis, not independently verified legal sign-off. Recheck current Skatteverket guidance before production: https://www.skatteverket.se/ . Full invoice compliance, durable archive, numbering across restores/devices and PDF fidelity remain release gates. No live bookkeeping or bank integration.
 
 CR-001 through CR-012 are implemented for local testing under Fakturor → Betalningar / Kredit. Enter positive line amounts excluding VAT, review and archive. For a full credit explicitly choose whether registrations remain closed or return to Tid for editing. See DECISIONS.md for provisional policies and TEST_PLAN.md for T07–T13.
+
+## WP-05 release gates
+
+Maintain test labels and the shared series. Require linked credit history, signed balances, version-compatible archives, legible A4 and narrow-screen controls. Preserve rollback checks. Allow explicit test reset only. WP-06 prepares an isolated rehearsal, separate clean stores and explicit activation subject to the [handover gates](HANDOVER.md).
