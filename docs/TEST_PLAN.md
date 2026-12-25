@@ -1,6 +1,20 @@
 # Test plan
 
-## WP-07 1.10.0-wp07-rc.2 (cache wp07-2) installed iPhone acceptance (pending)
+## WP-07 iPhone acceptance result 2026-12-25
+
+Owner-reported installed-iPhone acceptance on 2026-12-25: **PASS (7/7 checklist items)** for WP-07/WP-07B (#63, #65), published as 1.10.0-wp07-rc.2 via [PR #67](https://github.com/noeht-code/dolevi-konsult/pull/67). Pages deployment [51837719604](https://github.com/noeht-code/dolevi-konsult/actions/runs/51837719604) succeeded.
+
+- [x] Existing data retained.
+- [x] Invoice sorting, Normal vy and Kompakt vy.
+- [x] Invoice and credit expansion in place.
+- [x] New A4 layout and PDF preview.
+- [x] Export, Mail attachment and print preview.
+- [x] Selective restoration of a changed customer field from an older backup, retaining newer invoices.
+- [x] Airplane-mode operation.
+
+The owner confirmed all seven items worked. This is functional acceptance of the deployed legacy TEST installation, not an itemized report of every detailed edge case below. Separate sibling installation, production publication and activation, final compliance and archival/recovery arrangements remain pending. No production data was created or test data reset.
+
+## WP-07 1.10.0-wp07-rc.2 (cache wp07-2) detailed acceptance scenarios
 
 Use synthetic TEST data only. Record iOS version, installed identity, cache revision and results. Keep external copies before testing recovery.
 

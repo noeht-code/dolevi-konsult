@@ -4,7 +4,7 @@
 
 Local synthetic testing only. Fakturor combines numbered documents, stores the view per app store and opens PDF bytes through local links. New PDFs share a closing totals and company block. Existing stored originals remain authoritative. Recovery compares local and backup history before replacement. Owners can restore individual customer contact and address fields or names of matching customers, projects and articles. Missing records can be added separately. Financial history and existing registrations remain unchanged. An unreadable store has a separate raw export and recovery screen. Unknown history requires external reconciliation. Production recovery leaves issuance inactive.
 
-Installed iPhone verification remains pending. No rollout or production cutover.
+Owner-reported installed-iPhone acceptance passed all seven requested checks on 2026-12-25; see [acceptance record](TEST_PLAN.md#wp-07-iphone-acceptance-result-2026-12-25). Root TEST deployment succeeded. Next: separate TEST installation and production release gates in the WP-06 runbook. No production publication, activation or data reset.
 
 ## WP-06 RC2 (1.10.0-wp06-rc.2, cache wp06-2)
 
