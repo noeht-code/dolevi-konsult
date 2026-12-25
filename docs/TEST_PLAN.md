@@ -84,3 +84,7 @@ Run all tests/*.test.cjs with the installed Node executable and Playwright modul
 3. T15. Share ordinary and partial credit PDFs to Files. Compare parties, references, dates, signed lines, VAT, totals, payment details and attachment pages. Change live data, restart offline and reopen both documents from the register. Compare against saved files.
 4. T13. In disposable test data verify JSON round trip, cancel, unreadable file, malformed file and older copy missing a credit. Confirm unchanged records after rejection. Simulate failed storage in Chromium. Reconcile against a separate register before proceeding after recovery.
 5. Record device, iOS, build and results. Stop on mismatch. Apply the separate release gates in HANDOVER.md.
+
+## WP-06 RC2 regression evidence
+
+Run all eight WP-01–06 scripts using the installed tools above. The generated-build suite checks opened originals, credits, drafts, settlement labels, confirmed and cancelled correction, immutable PDF bytes, restore and rollback, clock isolation and capacity limits. Repeat on installed iPhone with synthetic TEST data before release approval.

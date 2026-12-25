@@ -65,6 +65,8 @@ const server=http.createServer((req,res)=>{
    data.entries=[{id:1,projectId:1,articleId:101,article:'Tid',quantity:1,unit:'h',price:100,date:localDate(new Date())}];
    data.appConfig.nextInvoiceNumber='501';
    tab('reports');$('makeDraft').click();tab('invoices');invoiceEditor(data.invoices[0].id);$('archiveTest').click();
+   invoices();document.querySelector('[data-read-invoice]').click();
+   if(!$('issuedInvoiceDetails').innerText.includes('TESTKOPIA'))throw Error('missing test warning');
    await exportInvoicePdf(data.invoices[0]);
    if(!file.name.includes('-test-')||!(await file.text()).includes('TEST / DEMO'))throw Error('test PDF');
    await exportBackup();
@@ -91,6 +93,8 @@ const server=http.createServer((req,res)=>{
    $('lastUsed').value='500';$('activate').click();check(data.active,'activate');
    tab('reports');$('makeDraft').click();tab('invoices');
    const i=data.invoices[0];invoiceEditor(i.id);
+   const clean=()=>check(!/test|demo|illustrativ|ingen giltig|ej giltig/i.test(document.body.innerText),'labels '+document.body.innerText);
+   clean();check(/UTKAST – EJ UTFÄRDAD/.test($('invoiceEditor').innerText),'draft');
    const before=stored(),memory=json(data);
    for(const [obj,key,value] of [[data.company,'vatNumber','SE'],[data.company,'bankgiro',''],[data.customers[0],'address',''],[data.customers[0],'country','DK'],[data.company,'name',''],[i,'invoiceDate','2020-01-01'],[i,'vatRate',0],[data.entries[0],'vatRate',12],[data.entries[0],'reverseCharge',true],[data.entries[0],'currency','EUR'],[data.entries[0],'article',''],[data.entries[0],'date','2025-02-31'],[data.entries[0],'quantity',0],[data.entries[0],'price',0],[data.appConfig,'nextInvoiceNumber','507'],[data,'active',false]]){
     const original=obj[key];obj[key]=value;
@@ -112,13 +116,44 @@ const server=http.createServer((req,res)=>{
    try{$('archiveTest').click()}finally{Storage.prototype.setItem=set;Storage.prototype.getItem=get}
    check(before===stored()&&memory===json(data),'interrupted');
    $('archiveTest').click();check(i.invoiceNumber==='501'&&i.status==='issued','issue');
-   savePayments(i,[{id:2,amount:2500,note:'',date:day}]);
+   const pdf=originalPdf(i),payment={id:2,amount:2500,note:'',date:day};
+   invoices();check($('archiveUsage').innerText.includes('%'),'usage');
+   document.querySelector('[data-read-invoice]').click();clean();
+   check($('issuedInvoiceDetails').innerText.includes('PDF öppnas från arkivet.'),'archive');
+   const full={...data,padding:'x'.repeat(4500000)},raw=stored();
+   rejects(()=>writeStore(full));check(stored()===raw,'hard limit');
+   const revision=storedRevision;
+   try{storedRevision='x'.repeat(3600000);check(archiveUsage().includes('migrering'),'early warning')}finally{storedRevision=revision}
+   savePayments(i,[payment]);clean();
+   const prior=unpack(stored());validateBackup(envelope(prior));
+   const undo=document.querySelector('[data-remove-payment]');
+   window.confirm=()=>false;undo.click();check(i.payments.length===1,'cancel');
+   window.confirm=()=>true;undo.click();clean();
+   const current=data.invoices[0],history=current.payments;
+   check(json(history[0])===json(payment)&&history[1].reversalOf===2&&history[1].date===day&&
+    settlement(current).balance===250000&&paidOre(current)===0&&originalPdf(current)===pdf,'correction');
+   check(!document.querySelector('[data-remove-payment]')&&$('issuedInvoiceDetails').innerText.includes('Rättelse av #2'),'history');
+   rejects(()=>checkRecovery(prior));rejects(()=>reversePayment(current,2,json(data)));
+   for(const patch of [{amount:1},{date:'bad'},{reversalOf:123}]){
+    const bad=structuredClone(data);Object.assign(bad.invoices[0].payments[1],patch);rejects(()=>validateBackup(envelope(bad)));
+   }
+   const twice=structuredClone(data);twice.invoices[0].payments.push({...history[1],id:history[1].id+1,recordedAt:new Date(history[1].id+1).toISOString()});rejects(()=>validateBackup(envelope(twice)));
+   savePayments(current,[...history,{...payment,id:4}]);
    const input={invoiceDate:day,allocation:[200000],reason:'Fel',decision:'closed'};
-   rejects(()=>issueCredit(i,json(data),{...input,invoiceDate:'2020-01-01'}));
-   issueCredit(i,json(data),input);
+   rejects(()=>issueCredit(current,json(data),{...input,invoiceDate:'2020-01-01'}));
+   issueCredit(current,json(data),input);
+   clean();check($('refundForm')&&!document.querySelector('[data-remove-payment]'),'credit actions');
+   rejects(()=>reversePayment(data.invoices[0],4,json(data)));
+   const late=structuredClone(data),stamp=Date.parse(late.credits[0].archivedAt)+1000;
+   Object.assign(late.invoices[0].payments[1],{id:stamp,recordedAt:new Date(stamp).toISOString()});
+   rejects(()=>validateBackup(envelope(late)));
+   document.querySelector('[data-read-invoice]').click();
+   $('issuedInvoiceDetails').querySelector('details').open=true;clean();
+   check($('issuedInvoiceDetails').innerText.includes('KREDITFAKTURA'),'credit view');
    check(data.credits[0].invoiceNumber==='502'&&data.credits[0].originalNumber==='501','credit');
    ledgerChange(data.invoices[0],json(data),d=>d.refunds.push({originalId:i.id,id:3,date:day,amount:2500}));
    check(settlement(data.invoices[0]).balance===0,'refund');
+   openReceivable(i.id);clean();check($('issuedInvoiceDetails').innerText.includes('Återbetalning'),'refund view');
    const docs=[data.invoices[0],data.credits[0]].map(originalPdf);
    for(const doc of docs)check(!/TEST|DEMO|illustrativ/i.test(doc)&&doc.includes(day)&&doc.includes('SE123456789001')&&doc.includes('25 %'),'pdf');
    check(docs[0].includes('ABC')&&docs[0].includes('123-4567')&&docs[0].includes('2 500,00')&&docs[1].includes('-2 500,00')&&docs[1].includes('501'),'fields');
@@ -138,14 +173,24 @@ const server=http.createServer((req,res)=>{
     check(!$('restoreNow')&&stored()===before,'unsafe restore');
    }
    await prepareRestore({target:{files:[file]}});$('restoreConfirm').click();$('restoreNow').click();
+   check(json(data.invoices[0].payments)===json([...history,{...payment,id:4}])&&originalPdf(data.invoices[0])===pdf,'restored evidence');
    check(!data.active&&data.company.name==='Syntetisk AB','restore gate');
    tab('settings');$('lastUsed').value='502';$('activate').click();check(data.active,'reconciled');
    return {docs,payload:JSON.parse(await file.text()),raw:stored()};
   },[old,testBackup]);
   assert(await test.evaluate(p=>{try{validateBackup(p)}catch{return true}},result.payload));
+  await prod.evaluate(()=>localStorage.setItem(clockKey,'2026-01-01T10:00:00Z'));
+  await test.evaluate(()=>{
+   localStorage.setItem(clockKey,'2026-01-02T10:00:00Z');
+   const raw=localStorage.getItem(storeKey);
+   tab('settings');$('resetPreview').click();$('resetCancel').click();
+   if(localStorage.getItem(storeKey)!==raw||localStorage.getItem(clockKey)!=='2026-01-02T10:00:00Z')throw Error('reset cancel');
+  });
   await test.evaluate(()=>{tab('settings');$('resetPreview').click();$('resetSaved').click()});
   await Promise.all([test.waitForEvent('load'),test.click('#resetNow')]);
+  assert.deepEqual(await test.evaluate(()=>[localStorage.getItem(clockKey),data.invoices.length,data.appConfig.nextInvoiceNumber,data.invoiceSequence.legacyLast]),[null,0,'','']);
   await prod.reload();
+  assert.equal(await prod.evaluate(()=>localStorage.getItem(clockKey)),'2026-01-01T10:00:00Z');
   assert.equal(await prod.evaluate(()=>localStorage.getItem(storeKey)),result.raw);
   assert.deepEqual(await prod.evaluate(async()=>{
    window.renderPdf=()=>{throw Error('renderer changed')};
