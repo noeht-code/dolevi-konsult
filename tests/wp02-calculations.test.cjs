@@ -3,7 +3,11 @@ const fs=require('node:fs');
 const {chromium}=require('playwright');
 
 (async()=>{
+ // Chromium on Windows can write debug.log to its inherited working directory.
+ const launchDir=process.cwd();
+ process.chdir(require('node:os').tmpdir());
  const browser=await chromium.launch();
+ process.chdir(launchDir);
  try{
   const page=await browser.newPage({serviceWorkers:'block'});
   const errors=[];
@@ -112,7 +116,7 @@ const {chromium}=require('playwright');
    $('restoreNow').click();
    check(data.invoices[0]!==i&&receivableTotal(data.invoices[0])===.03&&await pdf(data.invoices[0])===frozen,'frozen restore');
    const legacy=structuredClone(i);
-   delete legacy.calculationVersion;
+   delete legacy.originalRequired;delete legacy.pdfArchive;delete legacy.calculationVersion;
    delete legacy.vatRate;
    delete legacy.archiveSnapshot.amounts;
    delete legacy.archiveHtml;

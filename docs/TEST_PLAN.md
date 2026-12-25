@@ -1,5 +1,13 @@
 # Test plan
 
+## WP-06 release gates
+
+- [ ] Use installed Node and Playwright. In PowerShell set `$env:CHROME_LOG_FILE=Join-Path $env:TEMP 'wp06-chrome.log'` and run `Get-ChildItem tests/*.test.cjs | ForEach-Object { node $_.FullName; if ($LASTEXITCODE) { throw $_.Name } }`. WP-06 uses synthetic isolated browser storage and loopback only. Check git diff --check and status.
+- [ ] On installed iPhone follow the [runbook](HANDOVER.md#wp-06-operator-runbook). Record OS, build, install names, worker updates, retained counts, airplane-mode launches, narrow-screen controls, Swedish glyphs, long multipage attachments and readable totals. Verify distinct test markings on all pages.
+- [ ] Compare Files originals byte-for-byte before and after reload, changing live records and restoring a protected synthetic copy. Check ordinary and partial/full credit tax and references, balances, refund and sequence. Verify stale/corrupt copies and wrong environments fail without mutation. Confirm independent archive, capacity and recovery procedure. No reset of retained data.
+- [ ] Owner and technical lead must verify exact domestic consulting scope in SEK at 25%, dates, registration, F-tax, invoice and credit content against the supplied [Skatteverket basis](https://www.skatteverket.se/foretag/moms/saljavarorochtjanster/momslagensregleromfakturering.4.58d555751259e4d66168000403.html) and retention duration, accessibility, protection and migration against [BFN chapter 7](https://www.bfn.se/wp-content/uploads/vl13-2-bokforing.pdf). No automatic legal certification. Exemption, reverse charge, foreign trade and mixed rates are outside scope.
+- [ ] Obtain explicit publication and cutover decisions. Verify separate clean inactive install, external previous and first unused numbers, then independent activation approval. No live issuance during acceptance.
+
 All tests below are planned unless evidence is explicitly recorded. Use synthetic data only. Record version/commit, environment, inputs, expected/actual result and PASS/FAIL. Preserve a pre-upgrade backup outside GitHub.
 
 | ID | Coverage | Expected result |
@@ -76,3 +84,7 @@ Run all tests/*.test.cjs with the installed Node executable and Playwright modul
 3. T15. Share ordinary and partial credit PDFs to Files. Compare parties, references, dates, signed lines, VAT, totals, payment details and attachment pages. Change live data, restart offline and reopen both documents from the register. Compare against saved files.
 4. T13. In disposable test data verify JSON round trip, cancel, unreadable file, malformed file and older copy missing a credit. Confirm unchanged records after rejection. Simulate failed storage in Chromium. Reconcile against a separate register before proceeding after recovery.
 5. Record device, iOS, build and results. Stop on mismatch. Apply the separate release gates in HANDOVER.md.
+
+## WP-06 RC2 regression evidence
+
+Run all eight WP-01–06 scripts using the installed tools above. The generated-build suite checks opened originals, credits, drafts, settlement labels, confirmed and cancelled correction, immutable PDF bytes, restore and rollback, clock isolation and capacity limits. Repeat on installed iPhone with synthetic TEST data before release approval.

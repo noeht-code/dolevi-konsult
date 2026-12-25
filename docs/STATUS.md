@@ -1,5 +1,11 @@
 # Status — 2026-12-25
 
+## WP-06 RC2 (1.10.0-wp06-rc.2, cache wp06-2)
+
+Issued originals open their stored PDF. Production payment corrections append a dated full reversal referencing the original payment. After a credit or refund, reconcile manually pending a policy decision. No bank action occurs. TEST reset also stops its clock. At 80% of 4,500,000 stored JSON characters, export a separate backup and plan migration. Device quota can run out sooner. Keep the separate TEST rehearsal, reconciliation and cutover gates in the runbook.
+
+Local packaging and synthetic verification only. No change to Pages, main, installed identities or owner data. Both installed-iPhone acceptance and written owner release approval are outstanding. Production remains unpublished. See [handover](HANDOVER.md#wp-06-operator-runbook). Prior status follows.
+
 **WP-05 candidate 1.10.0-wp05-test.1** on integrated WP-04. The owner accepted 25/25 practical installed-iPhone checks for WP-04 on 2026-12-25 (#52). Issue #55 preserves planning and screenshot observations. WP-05 still needs review, delivery and [device checks](TEST_PLAN.md).
 
 The approved design baseline is 1.9.7 (`eda7c197d8cd522d1b0730b80add0909b4035551`). Development targets 1.10.0 on `develop/1.10.0`. The current build is test-only. This order leaves main and the test deployment unchanged. No production release is approved.

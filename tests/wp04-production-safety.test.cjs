@@ -2,7 +2,11 @@ const {chromium}=require('playwright');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 (async()=>{
+ // Chromium on Windows can write debug.log to its inherited working directory.
+ const launchDir=process.cwd();
+ process.chdir(require('node:os').tmpdir());
  const browser=await chromium.launch();
+ process.chdir(launchDir);
  try{
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width:375,height:812}});
   const errors=[];
