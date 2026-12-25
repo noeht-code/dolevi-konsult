@@ -5,15 +5,20 @@ const out=fs.mkdtempSync(path.join(os.tmpdir(),'wp06-'));
 for(const env of ['test','production']){
  const dir=path.join(out,env),scope='/dolevi-konsult/'+env+'/';
  const name=env==='test'?'TimeTracker Test':'TimeTracker';
+ const production=env==='production',version=production?'1.10.1':'1.10.1-test.1';
+ const icon=n=>production?'icons/clock-'+version+'-'+n+'.png':'icons/icon-'+n+'.png';
+ const iconPaths=text=>text.replace(/icons\/icon-(180|192|512)\.png/g,(_,n)=>icon(n));
  fs.mkdirSync(path.join(dir,'icons'),{recursive:true});
  for(const size of [180,192,512]){
-  const file='icons/icon-'+size+'.png';
-  fs.copyFileSync(path.join(root,file),path.join(dir,file));
+  const file=production?'icons/production/clock-'+size+'.png':icon(size);
+  fs.copyFileSync(path.join(root,file),path.join(dir,icon(size)));
  }
  const write=(file,body)=>fs.writeFileSync(path.join(dir,file),body);
  const manifest={...JSON.parse(read('manifest.webmanifest')),name,short_name:name,description:name,id:scope,scope,start_url:scope+'index.html'};
+ if(production)manifest.icons=manifest.icons.map(item=>({...item,src:iconPaths(item.src),purpose:'any'}));
+ else manifest.background_color='#eef0f2';
  write('manifest.webmanifest',JSON.stringify(manifest,null,2));
- write('sw.js',read('sw.js').replace('dolevi-shell-','timetracker-'+env+'-'));
+ write('sw.js',iconPaths(read('sw.js')).replace('dolevi-shell-','timetracker-'+env+'-'));
  let html=read('index.html').replace("const profile='legacy'","const profile='"+env+"'")
   .replace('content="Dolevi"','content="'+name+'"').replace(/<title>.*?<\/title>/,'<title>'+name+'</title>')
   .replace('DOLEVI AB · DEMO',env==='test'?'TimeTracker TEST':name);
@@ -35,6 +40,7 @@ for(const env of ['test','production']){
    .replaceAll(/test(?=kredit|faktur|nummer|betalning|återbetalning|kopia|arkiv|reskontra)/g,'')
    .replaceAll('illustrativ moms','moms').replace("co.name||'Dolevi AB'","co.name||''");
  }
- write('index.html',html.replaceAll('1.10.0-wp07-rc.2',env==='test'?'1.10.0-test.1':'1.10.0'));
+ if(!production)html=html.replace('</style>','@media screen{.app{background:#eef0f2}.card{background-color:white}}</style>');
+ write('index.html',iconPaths(html).replaceAll('1.10.0-wp07-rc.2',version));
 }
 console.log(out);

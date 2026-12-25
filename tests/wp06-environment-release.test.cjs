@@ -7,13 +7,21 @@ console.log(dir,again);
 const files=new Map();
 for(const env of ['','test/','production/']){
  const root=env?dir:'.';
- for(const file of ['index.html','manifest.webmanifest','sw.js',...[180,192,512].map(n=>'icons/icon-'+n+'.png')]){
+ const icon=n=>(env==='production/'?'icons/clock-1.10.1-':'icons/icon-')+n+'.png';
+ for(const file of ['index.html','manifest.webmanifest','sw.js',...[180,192,512].map(icon)]){
   const buf=fs.readFileSync(path.join(root,env,file));
   if(env)assert.deepEqual(buf,fs.readFileSync(path.join(again,env,file)));
+  if(file.endsWith('.png')){
+   const size=Number(file.match(/-(\d+)\.png$/)[1]);
+   assert.deepEqual([buf.readUInt32BE(16),buf.readUInt32BE(20)],[size,size]);
+   assert.deepEqual(buf,fs.readFileSync(env==='production/'?'icons/production/clock-'+size+'.png':file));
+  }
   files.set(base+env+file,buf);
   if(file==='index.html')files.set(base+env,buf);
   if(env&&file==='manifest.webmanifest'){
    const m=JSON.parse(buf);
+   assert.deepEqual(m.icons.map(i=>i.src),[192,512].map(n=>'./'+icon(n)));
+   if(env==='production/')assert.ok(m.icons.every(i=>i.purpose==='any'));
    assert.equal(m.name,env==='test/'?'TimeTracker Test':'TimeTracker');
    assert.equal(m.id,base+env);assert.equal(m.scope,m.id);assert.equal(m.start_url,m.id+'index.html');
   }
@@ -41,6 +49,24 @@ const server=http.createServer((req,res)=>{
    await page.addInitScript(()=>{window.confirm=()=>true;window.alert=m=>(window.messages??=[]).push(m)});
    await page.goto(url+env+'index.html');
    await page.waitForFunction(scope=>navigator.serviceWorker.controller?.scriptURL===scope+'sw.js',url+env);
+   if(env){
+    await page.setViewportSize({width:390,height:844});
+    const prod=env==='production/';
+    assert.equal(await page.locator('header .muted').innerText(),prod?'TimeTracker \u00b7 Ej aktiverad':'TimeTracker TEST');
+    assert.equal(await page.locator('.app').evaluate(el=>getComputedStyle(el).backgroundColor),prod?'rgb(255, 255, 255)':'rgb(238, 240, 242)');
+    const prefix=prod?'./icons/clock-1.10.1-':'./icons/icon-';
+    assert.equal(await page.locator('link[rel=apple-touch-icon]').getAttribute('href'),prefix+'180.png');
+    assert.ok(await page.evaluate(async prefix=>{
+     const cache=await caches.open('timetracker-'+profile+'-1.10.1-1');
+     for(const n of [180,192,512]){
+      const res=await cache.match(prefix+n+'.png');
+      if(!res)return false;
+      const image=await createImageBitmap(await res.blob());
+      if(image.width!==n||image.height!==n)return false;
+     }
+     return true;
+    },prefix));
+   }
    return page;
   }
   const legacy=await open('');
@@ -73,7 +99,7 @@ const server=http.createServer((req,res)=>{
    if(!file.name.includes('-test-backup-'))throw Error('test backup');
    return JSON.parse(await file.text());
   });
-  assert.equal(testBackup.version,'1.10.0-test.1');
+  assert.equal(testBackup.version,'1.10.1-test.1');
   assert.match(await test.locator('header').innerText(),/TEST/);
   assert.doesNotMatch(await prod.locator('body').innerText(),/test|demo|prototyp/i);
   const result=await prod.evaluate(async ([old,testBackup])=>{
@@ -172,7 +198,7 @@ const server=http.createServer((req,res)=>{
    await exportInvoicePdf(data.credits[0]);check(file.name.includes('-production-')&&file.name.endsWith('502.pdf'),'credit filename');
    await exportBackup();check(file.name.includes('-production-backup-'),'backup filename');
    const payload=JSON.parse(await file.text()),bad=structuredClone(payload);
-   check(payload.version==='1.10.0','backup version');
+   check(payload.version==='1.10.1','backup version');
    bad.data.credits[0].pdfArchive.base64+='x';rejects(()=>validateBackup(bad));
    rejects(()=>checkRecovery(unpack(before)));
    rejects(()=>unpack(stored().replace('Syntetisk','Altered')));

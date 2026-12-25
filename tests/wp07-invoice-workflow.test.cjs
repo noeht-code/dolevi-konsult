@@ -8,9 +8,9 @@ const html=require('node:fs').readFileSync('index.html');
  try{
   for(const env of ['test','production']){
    const read=file=>require('node:fs').readFileSync(require('node:path').join(dir,env,file),'utf8');
-   assert.ok(read('sw.js').includes("PREFIX+'1.10.0-1'"));
+   assert.ok(read('sw.js').includes("PREFIX+'1.10.1-1'"));
    const body=read('index.html').replace('const archiveLimit=','let archiveLimit=');
-   const version=env==='test'?'1.10.0-test.1':'1.10.0';
+   const version=env==='test'?'1.10.1-test.1':'1.10.1';
    assert.ok(body.includes('class="pill">'+version+'</span>')&&body.includes("version:'"+version+"'"));
    const p=await browser.newPage({serviceWorkers:'block'});
    p.on('pageerror',e=>errors.push(e.message));
