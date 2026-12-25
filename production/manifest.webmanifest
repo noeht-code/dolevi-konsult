@@ -1,0 +1,26 @@
+{
+  "id": "/dolevi-konsult/production/",
+  "name": "TimeTracker",
+  "short_name": "TimeTracker",
+  "description": "TimeTracker",
+  "lang": "sv",
+  "start_url": "/dolevi-konsult/production/index.html",
+  "scope": "/dolevi-konsult/production/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1768d1",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,1431 @@
+<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>TimeTracker</title><style>:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#152238;background:#f4f6fa}*{box-sizing:border-box}body{margin:0}.app{max-width:650px;margin:auto;min-height:100dvh;background:#fff;padding:24px 20px 100px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}h1{font-size:25px;margin:4px 0}h2{font-size:19px;margin:24px 0 12px}.muted{color:#697587;font-size:13px}.pill{background:#eaf1ff;color:#1754ac;padding:7px 10px;border-radius:30px;font-size:12px}.card{border:1px solid #e3e7ee;border-radius:14px;padding:16px;margin:10px 0;cursor:pointer}.card:hover{border-color:#4a8aff}.card strong{display:block;margin-bottom:6px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.btn{background:#1768d1;color:white;border:0;border-radius:10px;padding:12px 16px;font-weight:600;cursor:pointer}.secondary{background:#eef2f8;color:#1c3559}.full{width:100%}input,select,textarea{width:100%;border:1px solid #d9e0ea;border-radius:9px;padding:12px;font:inherit;margin:5px 0 13px}label{font-size:13px;font-weight:600}.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e9ef;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}.tabwrap{width:min(650px,100%);display:flex}.tab{flex:1;padding:14px 2px;background:none;border:0;color:#718096;font-size:11px;cursor:pointer}.tab.active{color:#1768d1;font-weight:700}.hidden{display:none}.notice{background:#fff8e7;padding:12px;border-radius:10px;color:#805d13;font-size:13px;margin:12px 0}.amount{font-weight:700;color:#1754ac}.back{background:none;border:0;color:#1768d1;padding:0;cursor:pointer;font-size:15px}.checkline{display:flex;align-items:center;gap:9px;margin:8px 0;font-size:13px}.checkline input{width:18px;height:18px;margin:0;flex-shrink:0}.draftbar{position:sticky;bottom:65px;background:#eef5ff;border:1px solid #c8dcfb;border-radius:12px;padding:12px;margin:12px 0;z-index:2}.empty{color:#6a7483;text-align:center;padding:35px 10px}
+/* A4 invoice presentation, screen and print */
+.invoice-sheet{background:#fff;color:#17243a;border:1px solid #dfe5ed;border-radius:4px;padding:32px 28px;margin-top:20px;font-size:13px;line-height:1.55;box-shadow:0 6px 24px #15223812;cursor:default}
+.invoice-sheet h2{font-size:23px;margin:0 0 12px;letter-spacing:.04em}.invoice-sheet h3{font-size:14px;margin:18px 0 6px}.invoice-sheet .invoice-top{display:flex;justify-content:space-between;gap:25px;border-bottom:2px solid #17243a;padding-bottom:18px;margin-bottom:20px}.invoice-sheet .invoice-top>div{min-width:0;flex:1}.invoice-sheet .invoice-top>div:last-child{text-align:right}.invoice-sheet .invoice-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;background:#f4f6fa;padding:12px;margin:15px 0 20px}.invoice-sheet .invoice-meta div{display:flex;justify-content:space-between;gap:8px}.invoice-sheet .invoice-comment{margin:5px 0 7px;white-space:pre-line;line-height:1.4;max-height:2.8em;overflow:hidden;font-size:12px}.invoice-sheet .invoice-comment:empty{margin:0;height:5px}.invoice-sheet .invoice-lines{width:100%;border-collapse:collapse;margin:16px 0 25px}.invoice-sheet .invoice-lines th{text-align:left;background:#eef2f7;border-bottom:1px solid #aab7c7;padding:9px 6px;font-size:11px}.invoice-sheet .invoice-lines td{padding:9px 6px;border-bottom:1px solid #e7ebf0;vertical-align:top}.invoice-sheet .invoice-lines .num{text-align:right;white-space:nowrap}.invoice-sheet .invoice-lines .refrow td{background:#f6f8fb;font-weight:700;padding-top:16px}.invoice-sheet .invoice-totals{margin-left:auto;max-width:290px}.invoice-sheet .invoice-totals .row{padding:6px 0}.invoice-sheet .invoice-totals .grand{border-top:2px solid #17243a;font-size:18px;margin-top:8px;padding-top:10px}.invoice-sheet .invoice-payment{border-top:1px solid #9caabd;margin-top:30px;padding-top:15px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.invoice-sheet .invoice-note{font-size:11px;color:#687588}.invoice-sheet .invoice-attachment{break-before:page;page-break-before:always;margin-top:32px}.invoice-sheet .invoice-attachment table{width:100%;border-collapse:collapse}.invoice-sheet .invoice-attachment th,.invoice-sheet .invoice-attachment td{padding:5px;border-bottom:1px solid #dfe5ed;text-align:left}.invoice-sheet .invoice-attachment .num{text-align:right}.invoice-entry-comment{color:#5c6676;font-size:11px;white-space:pre-wrap;margin-top:3px;overflow-wrap:anywhere}.invoice-print-actions{margin:12px 0}.invoice-print-warning{font-size:12px;color:#87571c;margin:10px 0}
+@media print{@page{size:A4;margin:15mm}html,body{background:white!important;margin:0!important;padding:0!important}body *{visibility:hidden!important}#invoicePreview,#invoicePreview *{visibility:visible!important}#invoicePreview{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:0!important}#invoicePreview .invoice-sheet{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;font-size:10pt!important}#invoicePreview .invoice-print-actions,#invoicePreview .invoice-print-warning,#invoicePreview .notice{display:none!important}#invoicePreview .invoice-top,#invoicePreview .invoice-meta,#invoicePreview .invoice-totals,#invoicePreview .invoice-payment{break-inside:avoid}#invoicePreview .invoice-lines tr{break-inside:avoid}#invoicePreview .invoice-attachment{break-before:page;page-break-before:always}#invoicePreview .invoice-meta{print-color-adjust:exact;-webkit-print-color-adjust:exact}nav,header{display:none!important}}
+ .archive-preview-viewport{width:100%;overflow:hidden;border:1px solid #e1e5ed;border-radius:6px;margin-top:10px;background:white}
+ .archive-preview-content{width:794px;transform-origin:top left}
+ .archive-preview-content .invoice-sheet{width:794px;max-width:none;margin:0;box-shadow:none;border:0;overflow-wrap:anywhere}
+ .archive-preview-content .invoice-top>div{min-width:0;overflow-wrap:anywhere}
+ .archive-preview-content .invoice-meta strong{overflow-wrap:anywhere}
+ .archive-preview-content .invoice-lines{table-layout:fixed}
+ .archive-preview-content .invoice-lines td,.archive-preview-content .invoice-lines th{overflow-wrap:anywhere}
+@media print{
+ body.printing-archive *{visibility:hidden!important}
+ body.printing-archive #issuedInvoiceDetails .archive-preview-content,
+ body.printing-archive #issuedInvoiceDetails .archive-preview-content *{visibility:visible!important}
+ body.printing-archive #issuedInvoiceDetails .archive-preview-content{position:absolute!important;left:0!important;top:0!important;transform:none!important;width:100%!important}
+ body.printing-archive #issuedInvoiceDetails .archive-preview-viewport{overflow:visible!important;position:static!important;height:auto!important;border:0!important}
+ body.printing-archive #issuedInvoiceDetails .invoice-sheet{width:100%!important;max-width:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+ body.printing-archive #issuedInvoiceDetails .invoice-attachment{break-before:page}
+}
+
+/* v1.9.7: consistent bottom navigation and customer hierarchy */
+.tabs{z-index:30}.tabwrap{align-items:stretch}.tab{min-width:0;min-height:63px;padding:7px 1px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.1}.tab-icon{height:25px;width:100%;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:25px}.tab-label{display:block;height:14px;line-height:14px;font-size:10px;white-space:nowrap;text-align:center}.tab.active .tab-label{font-weight:750}
+.customer-card{background:#e9eff8;border:1px solid #b9c9e1;border-radius:15px;padding:14px;margin:14px 0;box-shadow:0 2px 5px #1522380a}.customer-open{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:2px 0 8px;border:0;background:transparent;text-align:left;color:#152238;cursor:pointer}.customer-open strong{font-size:17px;display:block}.customer-open .muted{display:block;margin-top:4px}.customer-chevron{font-size:26px;color:#3166a3;flex-shrink:0}.customer-project{background:white;border:1px solid #d4deeb;border-radius:11px;padding:13px;margin:8px 0;cursor:pointer}.customer-project strong{margin-bottom:4px}.customer-project .muted{display:block}.customer-project .row{align-items:center}.customer-detail-head{display:flex;align-items:center;gap:12px;margin:8px 0 18px}.customer-detail-head h2{margin:0;flex:1}.customer-facts{border:1px solid #dbe3ef;border-radius:12px;padding:15px;background:#f9fbfe}.customer-fact{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e6eaf1;font-size:13px}.customer-fact:last-child{border-bottom:0}.customer-fact span:first-child{color:#68778a}.customer-fact span:last-child{text-align:right;overflow-wrap:anywhere}.customer-detail-project{padding:12px;border:1px solid #dbe3ef;border-radius:10px;margin:8px 0;background:white}.customer-detail-project .row{align-items:center}.customer-detail-project strong{display:block}.customer-detail-project .muted{display:block;margin-top:4px}.customer-detail-actions{display:flex;gap:8px;flex-wrap:wrap}.customer-detail-actions .btn{font-size:12px;padding:9px 12px}.customer-editor{margin-top:18px}
+
+/* v1.9.7 – compact time overview, accessible editing and iOS width stability */
+html,body{max-width:100%;overflow-x:clip} .app{width:100%;min-width:0;overflow-x:clip} .app>section{min-width:0} .row>*{min-width:0} .card{min-width:0;max-width:100%} .amount{overflow-wrap:anywhere}
+input,select,textarea{font-size:16px} .entry-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:0 0 12px}.entry-filters label{display:block;min-width:0;font-size:12px}.entry-filters select{margin:4px 0 0;padding:10px 28px 10px 9px;max-width:100%;font-size:16px;text-overflow:ellipsis}
+.entry-list{border:1px solid #dce4ef;border-radius:12px;overflow:hidden;margin-top:10px}.entry-line{width:100%;border:0;border-bottom:1px solid #e3e9f1;background:#fff;display:grid;grid-template-columns:68px minmax(0,1fr) auto 15px;align-items:center;gap:8px;text-align:left;padding:13px 10px;color:#152238;cursor:pointer;font-size:14px}.entry-line:last-child{border-bottom:0}.entry-line:active{background:#f1f5fb}.entry-line-date{font-size:12px;color:#607087;white-space:nowrap}.entry-line-name{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.entry-line-qty{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}.entry-line-arrow{color:#3166a3;font-size:20px}.entry-locked .entry-line-name:before{content:'🔒 ';font-size:11px}.entry-detail{border:1px solid #dbe3ef;border-radius:12px;background:#f9fbfe;padding:14px;margin:14px 0}.entry-detail-field{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #e4eaf2;font-size:14px}.entry-detail-field:last-child{border-bottom:0}.entry-detail-field span:first-child{color:#657487}.entry-detail-field span:last-child{text-align:right;overflow-wrap:anywhere}.entry-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.entry-date-controls{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px;align-items:center}.entry-date-controls input{margin:5px 0 13px;min-width:0}.entry-date-step{height:45px;padding:0;font-size:23px;line-height:1}.entry-section-title{font-size:18px;margin:20px 0 10px;overflow-wrap:anywhere}
+@media(max-width:380px){.entry-line{grid-template-columns:60px minmax(0,1fr) auto 12px;gap:5px;padding:12px 7px;font-size:13px}.entry-line-date{font-size:11px}}
+
+/* v1.9.7: compact Time filters and incremental list */
+.entry-filter-panel{border:1px solid #dce4ef;border-radius:12px;background:#f7f9fd;padding:10px;margin-top:13px}.entry-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.entry-filter-grid label{display:block;min-width:0;font-size:12px;color:#617188}.entry-filter-grid label:last-child{grid-column:1/-1}.entry-filter-grid select{display:block;width:100%;max-width:100%;min-width:0;margin:4px 0 0;padding:9px 28px 9px 9px;font-size:16px;text-overflow:ellipsis}.entry-draft-tag{display:block;color:#7b6032;font-size:10px;font-weight:500;margin-top:2px}.entry-line-name{min-width:0}.entry-line:has(.entry-draft-tag){min-height:52px}
+
+/* v1.9.7: collapsed customer, assignment and filter controls */
+.entry-filter-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#eef3fa;border:1px solid #cbd8e9;border-radius:12px;padding:13px 14px;text-align:left;color:#172b46;font:inherit;font-weight:650;cursor:pointer;margin:0 0 10px;min-height:48px}.entry-filter-title{flex:1;min-width:0;overflow-wrap:anywhere}.entry-filter-sep{color:#8092a9;padding:0 3px}.entry-filter-chevron{font-size:24px;color:#3166a3;line-height:1;flex:none}.entry-filter-body{border:1px solid #dce4ef;border-radius:12px;padding:12px;background:#f9fbfe;margin-bottom:12px}.entry-filter-body.hidden{display:none}.entry-filter-body .entry-filters{margin:0}.entry-filter-body .entry-filter-panel{margin-top:10px}.entry-filter-body .entry-filter-grid{gap:10px}
+
+/* v1.9.7: Articles now live under Company, with compact list and separate detail/edit screens */
+.company-articles-link{display:flex;align-items:center;gap:12px;width:100%;margin:18px 0;padding:15px 14px;background:#eef3fa;border:1px solid #cbd8e9;border-radius:12px;color:#172b46;text-align:left;font:inherit;cursor:pointer}.company-articles-link>span:nth-child(2){flex:1;min-width:0}.company-articles-link strong,.company-articles-link small{display:block}.company-articles-link small{color:#526781;font-size:12px;margin-top:3px}.company-link-arrow{font-size:27px;color:#627994}.article-head{align-items:center;justify-content:space-between;gap:10px}.article-head h2{margin:8px 0}.article-list{border:1px solid #dce4ef;border-radius:12px;overflow:hidden;margin-top:12px}.article-line{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;background:white;border:0;border-bottom:1px solid #e3e9f1;text-align:left;color:#172b46;font:inherit;cursor:pointer}.article-line:last-child{border-bottom:0}.article-main{flex:1;min-width:0}.article-main strong,.article-main small{display:block;overflow-wrap:anywhere}.article-main small{color:#627994;font-size:12px;margin-top:3px}.article-price{font-size:13px;white-space:nowrap;color:#526781}.article-arrow{font-size:25px;color:#7a8da5;line-height:1}.article-line:active,.company-articles-link:active{background:#e5edf9}
+
+/* v1.9.7: robust narrow-screen registration fields */
+#ef .entry-date-controls{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:7px;align-items:stretch;margin:6px 0 15px;min-width:0}
+#ef .entry-date-controls input{display:block;min-width:0;width:100%;max-width:100%;height:46px;margin:0;padding:8px 5px;font-size:16px;-webkit-appearance:none;appearance:auto}
+#ef .entry-date-controls .entry-date-step{width:40px;height:46px;min-width:0;margin:0;padding:0;align-self:stretch}
+#ef .entry-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin:6px 0 12px}
+#ef .entry-time-grid label{display:block;min-width:0;width:100%}
+#ef .entry-time-grid input[type=time]{display:block;width:100%;min-width:0;max-width:100%;margin:5px 0 0;padding:10px 5px;font-size:16px;height:46px}
+#ef .entry-clock-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 12px}
+#ef .entry-clock-actions button{width:100%;min-width:0;padding:12px 5px;white-space:normal}
+.report-filter-toggle{width:100%;display:flex;align-items:center;gap:12px;justify-content:space-between;background:#eef3fa;border:1px solid #cbd8e9;border-radius:12px;padding:13px 14px;text-align:left;color:#172b46;font:inherit;font-weight:650;cursor:pointer;margin:4px 0 10px;min-height:48px}
+.report-filter-toggle span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.report-filter-body{border:1px solid #dce4ef;border-radius:12px;padding:12px;background:#f9fbfe;margin-bottom:12px}
+.report-filter-body.hidden{display:none}
+.report-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.report-filter-grid label{display:block;min-width:0}
+.report-filter-grid label.report-full{grid-column:1/-1}
+.report-filter-grid input,.report-filter-grid select{display:block;min-width:0;width:100%;max-width:100%;margin:5px 0 0;padding:10px 7px;font-size:16px}
+.report-filter-grid select{padding-right:25px}
+@media(max-width:370px){.app{padding-left:13px;padding-right:13px}#ef .entry-date-controls{grid-template-columns:36px minmax(0,1fr) 36px;gap:5px}#ef .entry-date-controls .entry-date-step{width:36px}#ef .entry-time-grid{gap:8px}}
+
+/* v1.9.7 – iPhone-sized date/time controls and balanced report filters */
+#ef .entry-date-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:6px 0 16px;width:100%}
+#ef .entry-date-controls .entry-date-step{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;max-height:44px;margin:0;padding:0;line-height:1;border-radius:10px;align-self:center}
+#ef .entry-date-controls input[type=date]{box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;height:44px;min-height:44px;max-height:44px;margin:0;padding:0 8px;border-radius:10px;font-size:16px;line-height:normal;text-align:center;-webkit-appearance:none;appearance:none;background:#fff}
+#ef .entry-date-controls input[type=date]::-webkit-date-and-time-value{text-align:center;min-height:0}
+#ef .entry-date-controls input[type=date]::-webkit-datetime-edit{padding:0;line-height:normal}
+#ef .entry-time-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:8px 0 14px;align-items:start}
+#ef .entry-time-grid label{min-width:0;display:block}
+#ef .entry-time-grid input[type=time]{box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;height:44px;min-height:44px;max-height:44px;margin:6px 0 0;padding:0 10px;border-radius:10px;font-size:16px;line-height:normal;-webkit-appearance:none;appearance:none;background:#fff}
+#ef .entry-time-grid input[type=time]::-webkit-date-and-time-value{min-height:0;text-align:center}
+#ef .entry-time-grid input[type=time]::-webkit-datetime-edit{padding:0;line-height:normal}
+.report-filter-toggle{min-height:48px;padding:11px 13px;border-radius:12px;margin:8px 0 10px;line-height:1.35}
+.report-filter-body{padding:14px;border-radius:12px;background:#f9fbfe;margin-bottom:14px}
+.report-filter-grid{gap:12px 14px;align-items:start}
+.report-filter-grid label{font-size:13px;line-height:1.35}
+.report-filter-grid input[type=date],.report-filter-grid select{box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:44px;min-height:44px;max-height:44px;margin:6px 0 0;padding:0 10px;border-radius:10px;font-size:16px;line-height:normal;background:#fff}
+.report-filter-grid input[type=date]{-webkit-appearance:none;appearance:none;padding:0 7px;text-align:center}
+.report-filter-grid input[type=date]::-webkit-date-and-time-value{min-height:0;text-align:center}
+.report-filter-grid input[type=date]::-webkit-datetime-edit{padding:0;line-height:normal}
+.report-filter-grid select{padding-right:30px}
+@media(max-width:370px){#ef .entry-date-controls{grid-template-columns:40px minmax(0,1fr) 40px;gap:7px}#ef .entry-date-controls .entry-date-step{width:40px;height:44px}.report-filter-grid{gap:10px}}
+
+#ef input[type=date],.report-filter-grid input[type=date]{position:relative;color:#172b45;text-align:center;padding:0 4px!important}
+#ef input[type=date]::-webkit-date-and-time-value,.report-filter-grid input[type=date]::-webkit-date-and-time-value{display:flex;align-items:center;justify-content:center;height:42px;line-height:42px;margin:0;text-align:center}
+#ef input[type=date]::-webkit-datetime-edit,.report-filter-grid input[type=date]::-webkit-datetime-edit{display:flex;align-items:center;justify-content:center;height:42px;padding:0;line-height:42px}
+#rFilterChevron{display:block;width:14px;height:14px;flex:0 0 14px;border-right:3px solid #356499;border-bottom:3px solid #356499;transform:rotate(45deg);margin:0 6px 6px;font-size:0;box-sizing:border-box}
+#rFilterToggle[aria-expanded=true] #rFilterChevron{transform:rotate(225deg);margin:6px 6px 0}
+.report-totals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.report-totals label{min-width:0;font-size:13px}.report-total-value{display:flex;align-items:center;min-height:40px;border:1px solid #dce4ef;border-radius:10px;padding:0 10px;background:white;font-size:16px}
+#quantityPad{position:fixed;inset:0;z-index:10000;background:#0006;display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box}#quantityPad[hidden]{display:none}#quantityPad .pad-sheet{width:100%;max-width:420px;background:#f4f7fb;border-radius:18px;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box}#quantityPad output{display:block;text-align:right;font-size:30px;background:white;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}#quantityPad .pad-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#quantityPad button{min-height:48px;margin:0;font-size:20px}#quantityPad .pad-done{width:100%;margin-top:12px}#quantityPad .pad-error{color:#a12626;font-size:13px}
+
+.amount,.invoice-sheet .num,.invoice-totals strong:last-child,.invoice-lines td:not(:first-child){white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.row:has(>.amount),#invoiceForm .row{flex-wrap:wrap}
+.invoice-sheet table{table-layout:auto}
+.invoice-sheet{overflow-x:auto}
+@media screen{
+ #invoices,#settings{overflow-wrap:anywhere}
+ #invoices :is(label,input,select,textarea,.btn,details,.row>*){min-width:0;max-width:100%;box-sizing:border-box}
+ #invoices input[type=date]{display:block;width:100%;appearance:none;min-height:44px}
+ #invoices :is(.row,.invoice-print-actions){flex-wrap:wrap;gap:10px}
+ #invoices .btn{white-space:normal;margin-block:5px}
+ #invoices .invoice-sheet .invoice-comment{max-height:none;overflow:visible}
+ #invoices .invoice-sheet table{table-layout:fixed;width:100%}
+ #invoices .invoice-sheet :is(td,th,.num,.invoice-meta strong){white-space:normal;overflow-wrap:anywhere;min-width:0}
+ #invoices .invoice-meta>div{flex-wrap:wrap}
+ @media(max-width:600px){
+ #invoices form .row,#invoicePreview .invoice-top,#invoices .invoice-meta{display:grid;grid-template-columns:minmax(0,1fr)}
+ #invoices .invoice-sheet{padding:10px}
+ #invoices .invoice-sheet :is(th,td){padding:5px 2px;font-size:11px}
+ #invoices :is(#invoicePreview,#creditReview,details) .invoice-lines :is(thead,tbody,tr,td){display:block}
+ #invoices :is(#invoicePreview,#creditReview,details) .invoice-lines thead{display:none}
+ #invoices :is(#invoicePreview,#creditReview,details) .invoice-lines td{font-size:13px;text-align:right}
+ #invoices :is(#invoicePreview,#creditReview,details) .invoice-lines td:first-child{text-align:left;font-weight:bold;background:#eef2f7}
+ #invoices .invoice-lines td::before{float:left;font-weight:600}
+ #invoices :is(#invoicePreview,#creditReview,details) .invoice-lines td:nth-child(2)::before{content:'Antal'}
+ #invoices :is(#creditReview,details) .invoice-lines td:nth-child(2)::before{content:'Urspr. antal'}
+ #invoices :is(#invoicePreview,#creditReview,details) .invoice-lines td:nth-child(3)::before{content:'À-pris'}
+ #invoices :is(#invoicePreview,#creditReview,details) .invoice-lines td:nth-child(4)::before{content:'Moms'}
+ #invoices :is(#invoicePreview,#creditReview,details) .invoice-lines td:nth-child(5)::before{content:'Belopp exkl.'}
+ #invoices .invoice-totals .row{justify-content:space-between}
+ #invoices{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ }
+}
+.docOptions,.docHeader{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.docHeader{background:white;color:inherit;text-align:left;width:100%;margin:10px 0;padding:14px;border:1px solid #ccdbea;border-radius:12px;font:inherit;overflow-wrap:anywhere;min-height:48px}
+.docHeader b{white-space:nowrap;justify-self:end;grid-column:1/-1}
+.docHeader small{grid-column:1/-1}
+.compact .docHeader{margin:0;padding:7px;gap:3px;font-size:14px;border-radius:0;grid-template-columns:auto minmax(0,1fr)}
+.compact .docHeader strong{max-width:36vw}
+.compact .docHeader small,.compact .docHeader b{grid-column:auto}
+.compact .docHeader{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.compact .docHeader .amount{font-size:clamp(12px,3.4vw,15px);max-width:none}
+@media(max-width:370px){.compact .docHeader b{grid-column:1/-1}.compact .docHeader small{grid-column:1/-1}}
+.compact .docHeader span{min-width:0;overflow-wrap:anywhere}
+.docHeader[aria-expanded=true]{background:#e8f3ff}
+#issuedInvoiceDetails,#restorePreview{overflow-wrap:anywhere}
+#issuedInvoiceDetails .btn{margin-bottom:6px;max-width:100%;display:inline-block}
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#1768d1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TimeTracker"><link rel="apple-touch-icon" href="./icons/icon-180.png"></head><body><main class="app"><header><div><div class="muted">TimeTracker</div><h1 id="title">Kunder</h1></div><span class="pill">1.10.0</span></header><div class="notice">Lokal lagring · Spara separat arkiv efter varje ändring.</div><section id="customers"></section><section id="entries" class="hidden"></section><section id="articles" class="hidden"></section><section id="reports" class="hidden"></section><section id="invoices" class="hidden"></section><section id="settings" class="hidden"></section></main><nav class="tabs"><div class="tabwrap"><button class="tab active" data-tab="customers"><span class="tab-icon" aria-hidden="true">👥</span><span class="tab-label">Kunder</span></button><button class="tab " data-tab="entries"><span class="tab-icon" aria-hidden="true">🕒</span><span class="tab-label">Tid</span></button><button class="tab " data-tab="reports"><span class="tab-icon" aria-hidden="true">📊</span><span class="tab-label">Rapporter</span></button><button class="tab " data-tab="invoices"><span class="tab-icon" aria-hidden="true">🧾</span><span class="tab-label">Fakturor</span></button><button class="tab " data-tab="settings"><span class="tab-icon" aria-hidden="true">⚙️</span><span class="tab-label">Företag</span></button></div></nav><script>
+const seed={customers:[{id:1,name:'Exempelkund AB',email:'kontakt@exempel.invalid',paymentDays:30},{id:2,name:'Demobolaget AB',email:'',paymentDays:30}],projects:[{id:1,customerId:1,name:'Teknisk konsultation'},{id:2,customerId:1,name:'Projektledning'},{id:3,customerId:2,name:'Utveckling'}],entries:[],articles:[{id:101,name:'Arbetstid',unit:'timmar',price:null,mode:'quantity'},{id:102,name:'Övertid',unit:'timmar',price:null,mode:'quantity'},{id:103,name:'Hotell',unit:'nätter',price:null},{id:104,name:'Taxi',unit:'resor',price:null},{id:105,name:'Flyg',unit:'resor',price:null},{id:106,name:'Övrigt',unit:'stycken',price:null}]};const profile='production',production=profile==='production',environment=production?'production':'test';
+const storeKey=production?'timetracker-production-v1':'dolevi-demo-v01';
+if(profile!=='legacy'&&!location.pathname.startsWith('/dolevi-konsult/'+profile+'/')){
+ document.body.textContent='Fel installationssökväg. Stoppa arbetet.';
+ throw Error('Fel installationssökväg.');
+}
+const clockKey=production?'timetracker-production-clock':'dolevi-clock-start';
+const format=production?'timetracker-production-v1':'dolevi-demo-backup';
+function envelope(data){return {format,environment,data}}
+function checksum(value){
+ let hash=2166136261;
+ for(let j=0;j<value.length;j++)hash=Math.imul(hash^value.charCodeAt(j),16777619);
+ return (hash>>>0).toString(16);
+}
+function packed(d){return JSON.stringify({body:d,check:checksum(JSON.stringify(d))})}
+function unpack(raw){
+ const record=JSON.parse(raw);
+ if(!production)return record;
+ if(packed(record.body)!==raw)throw Error('Skadat register.');
+ return record.body;
+}
+let storedRevision=null;
+const archiveLimit=4500000;
+function archiveUsage(){
+ const used=storedRevision?.length||0;
+ return `<div id="archiveUsage"><p>Lokalt arkiv: ${used.toLocaleString('sv-SE')} av ${archiveLimit.toLocaleString('sv-SE')} tecken (${Math.floor(100*used/archiveLimit)} %). Enhetens lagring kan ta slut tidigare.</p>${used>=archiveLimit*.8?'<div class="notice">Arkivet är nästan fullt. Spara extern säkerhetskopia och planera migrering innan du fortsätter.</div>':''}</div>`;
+}
+function writeStore(next){
+ if(production){validateBackup(envelope(next));if(next!==data&&next.first!==undefined)checkRecovery(next)}
+ const before=localStorage.getItem(storeKey),raw=production?packed(next):JSON.stringify({...next,environment});
+ if(raw.length>archiveLimit)throw Error('Arkivet är fullt. Spara extern kopia och stoppa arbetet.');
+ if(before!==storedRevision)throw Error('Lagrade data har ändrats. Ladda om sidan.');
+ localStorage.setItem(storeKey,raw);
+ try{
+  if(localStorage.getItem(storeKey)!==raw)throw Error('Lagringen kunde inte verifieras.');
+ }catch(err){
+  let unchanged=true;
+  try{unchanged=localStorage.getItem(storeKey)===raw}catch{}
+  if(unchanged){
+   if(before===null)localStorage.removeItem(storeKey);else localStorage.setItem(storeKey,before);
+  }
+  throw err;
+ }
+ storedRevision=raw;
+}
+let data,startupFailure=false;
+try{
+ storedRevision=localStorage.getItem(storeKey);
+ data=storedRevision===null?(production?{environment,active:false,customers:[],projects:[],articles:[],entries:[],invoices:[],credits:[],refunds:[],company:{},invoiceSequence:{legacyLast:''},appConfig:{nextInvoiceNumber:'',vatRate:'25',jurisdiction:'SE',language:'sv',invoiceTemplate:'classic-a4'}}:seed):unpack(storedRevision);
+ if(!production&&data.environment===undefined)data.environment='test';
+ if(data.environment!==environment||production&&(!data.company||!data.appConfig||!data.invoiceSequence||!Array.isArray(data.invoices)))throw Error('Fel miljö');
+ if(!data||!Array.isArray(data.projects)||!Array.isArray(data.customers)||!Array.isArray(data.entries)||
+    data.projects.some(p=>!p||typeof p!=='object')||['customers','entries','invoices','articles','credits','refunds'].some(k=>k in data&&(!Array.isArray(data[k])||data[k].some(x=>!x||typeof x!=='object'))))throw Error('Ogiltiga lokala data.');
+}catch(err){
+ startupFailure=true;data=structuredClone(seed);
+}
+if(!Array.isArray(data.invoices))data.invoices=[];if(!data.company)data.company={name:'Dolevi AB',country:'Sverige',approvedFtax:true};if(!Array.isArray(data.articles))data.articles=seed.articles.map(a=>({...a}));if(!data.invoiceSequence)data.invoiceSequence={legacyLast:''};if(!data.appConfig)data.appConfig={nextInvoiceNumber:'',language:'sv',vatRate:'25',invoiceTemplate:'classic-a4',jurisdiction:'SE'};for(const p of data.projects){if(p.hourlyPrice===undefined){const c=data.customers.find(c=>c.id===p.customerId);p.hourlyPrice=c?.hourlyPrice??null}};let articleDetailId=null,articleEditMode=false;let configOpen=false;let customerDetailId=null,customerEditorMode=false,projectEditorMode=false;let current='customers',selectedCustomer=1;let lastEntryProjectId=null,lastEntryArticleId=null;let entryFormOpen=false;let entryDetailId=null;let entrySessionDate=null;let selectedEntryProjectId=null;let entryPeriod='all',entryBilling='unbilled',entryKind='all',entryVisibleLimit=30,entryFiltersOpen=false;const $=id=>document.getElementById(id),save=()=>writeStore(data);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=n=>new Intl.NumberFormat('sv-SE',{style:'currency',currency:'SEK'}).format(n);function tab(t){customerDetailId=null;customerEditorMode=false;projectEditorMode=false;window.scrollTo(0,0);if(t!=='settings')configOpen=false;if(t!=='articles'){articleDetailId=null;articleEditMode=false;}if(current==='entries'&&t!=='entries'){entryFormOpen=false;entryDetailId=null;entrySessionDate=null}current=t;['customers','entries','articles','reports','invoices','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==t));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===(t==='articles'?'settings':t)));$('title').textContent={customers:'Kunder',entries:'Tid',articles:'Artiklar',reports:'Rapporter',invoices:'Fakturor',settings:'Företagsuppgifter'}[t];render()}document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));function render(){if(production)document.querySelector('header .muted').textContent=data.active?'TimeTracker':'TimeTracker · Ej aktiverad';if(current==='customers')customers();if(current==='entries')entries();if(current==='articles')articles();if(current==='reports')reports();if(current==='invoices')invoices();if(current==='settings')settings()}
+let showArchivedCustomers=false;
+function customerProjectOpen(id){const project=data.projects.find(p=>p.id===id);if(!project)return;selectedCustomer=project.customerId;selectedEntryProjectId=project.id;lastEntryProjectId=project.id;entryFormOpen=false;tab('entries')}
+function openCustomerDetail(id){customerDetailId=id;customerEditorMode=false;projectEditorMode=false;customers();window.scrollTo(0,0)}
+function customerFact(label,value){return `<div class="customer-fact"><span>${esc(label)}</span><span>${esc(value||'–')}</span></div>`}
+function customers(){
+ const root=$('customers');
+ if(customerDetailId!==null){
+  const c=data.customers.find(c=>c.id===customerDetailId);if(!c){customerDetailId=null;customers();return}
+  root.innerHTML=`<div class="customer-detail-head"><button class="back" id="backCustomers">← Kunder</button><h2>${esc(c.name)}</h2><button class="btn secondary" id="editCustomerDetail" aria-label="Redigera kunduppgifter">✎</button></div><h3>Kunduppgifter</h3><div class="customer-facts">${customerFact('E-post',c.email)}${customerFact('Adress',[c.address,c.postalCode,c.city].filter(Boolean).join(', '))}${customerFact('Land',c.country)}${customerFact('Kontaktperson',c.contactPerson)}${customerFact('Telefon',c.phone)}${customerFact('Organisationsnummer',c.orgNumber)}${customerFact('Momsregistreringsnummer',c.vatNumber)}${customerFact('Betalningsvillkor',`${c.paymentDays??30} dagar`)}</div><div id="customerForm" class="customer-editor"></div><div class="row" style="margin-top:22px"><h2 style="margin:0">Uppdrag</h2><button class="btn" id="addProjectDetail">+ Nytt uppdrag</button></div>${data.projects.filter(p=>p.customerId===c.id&&(!p.archived||showArchivedCustomers)).map(p=>`<div class="customer-detail-project"><div class="row"><div><strong>${esc(p.name)}</strong><span class="muted">${p.reference?'Referens: '+esc(p.reference)+' · ':''}${p.hourlyPrice!=null&&p.hourlyPrice!==''?money(Number(p.hourlyPrice))+'/tim':'Artikelpris gäller'}${p.archived?' · Arkiverat':''}</span></div><button class="btn secondary" data-edit-project="${p.id}">Redigera</button></div></div>`).join('')||'<p class="muted">Inga uppdrag ännu.</p>'}<div id="projectForm" class="customer-editor"></div>`;
+  $('backCustomers').onclick=()=>{customerDetailId=null;customers();window.scrollTo(0,0)};
+  $('editCustomerDetail').onclick=()=>{customerEditorMode=true;customerForm(c.id)};
+  $('addProjectDetail').onclick=()=>{projectEditorMode=true;projectForm(null,c.id)};
+  root.querySelectorAll('[data-edit-project]').forEach(el=>el.onclick=()=>{projectEditorMode=true;projectForm(Number(el.dataset.editProject))});
+  return;
+ }
+ root.innerHTML=`<div class="row"><h2>Kunder och uppdrag</h2><button class="btn" id="addCustomer">+ Ny kund</button></div>${data.customers.filter(c=>!c.archived||showArchivedCustomers).map(c=>`<div class="customer-card" ${c.archived?'style="opacity:.72"':''}><button class="customer-open" data-open-customer="${c.id}"><span><strong>${esc(c.name)}</strong><span class="muted">${data.projects.filter(p=>p.customerId===c.id&&!p.archived).length} aktiva uppdrag${c.archived?' · Arkiverad kund':''}</span></span><span class="customer-chevron" aria-hidden="true">›</span></button>${data.projects.filter(p=>p.customerId===c.id&&(!p.archived||showArchivedCustomers)).map(p=>`<div class="customer-project" role="button" tabindex="0" data-open-project="${p.id}" title="Öppna registrering för uppdraget"><div class="row"><div><strong>${esc(p.name)}</strong>${p.reference?`<span class="muted">Er referens: ${esc(p.reference)}</span>`:''}<span class="muted">${p.hourlyPrice!=null&&p.hourlyPrice!==''?'Timpris '+money(Number(p.hourlyPrice)):'Artikelpris gäller'}${p.archived?' · Arkiverat':''}</span></div><span class="customer-chevron" aria-hidden="true">›</span></div></div>`).join('')||'<div class="muted">Inga uppdrag ännu.</div>'}</div>`).join('')}<button class="btn secondary full" id="toggleArchived">${showArchivedCustomers?'Dölj arkiverade':'Visa arkiverade kunder och uppdrag'}</button><div id="customerForm" class="customer-editor"></div><div id="projectForm" class="customer-editor"></div>`;
+ $('toggleArchived').onclick=()=>{showArchivedCustomers=!showArchivedCustomers;customers()};
+ $('addCustomer').onclick=()=>{customerEditorMode=true;customerForm(null)};
+ root.querySelectorAll('[data-open-customer]').forEach(el=>el.onclick=()=>openCustomerDetail(Number(el.dataset.openCustomer)));
+ root.querySelectorAll('[data-open-project]').forEach(el=>{el.onclick=()=>customerProjectOpen(Number(el.dataset.openProject));el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}});
+}
+function customerForm(id){const c=data.customers.find(c=>c.id===id);$('customerForm').innerHTML=`<h2>${c?'Redigera kund':'Ny kund'}</h2><form id="cf"><label>Kundnamn<input name="name" required maxlength="150" value="${esc(c?.name||'')}" placeholder="Företag AB"></label><label>E-post (valfritt)<input type="email" name="email" value="${esc(c?.email||'')}"></label><h3>Fakturaadress och kontakt</h3><label>Gatuadress / box<input name="address" value="${esc(c?.address||'')}" placeholder="Gata och nummer"></label><div class="row"><label style="flex:1">Postnummer<input name="postalCode" value="${esc(c?.postalCode||'')}" placeholder="123 45"></label><label style="flex:2">Postort<input name="city" value="${esc(c?.city||'')}"></label></div><label>Land<input name="country" value="${esc(c?.country||'Sverige')}"></label><label>Organisationsnummer (frivilligt)<input name="orgNumber" value="${esc(c?.orgNumber||'')}" placeholder="XXXXXX-XXXX"></label><label>Kontaktperson (frivilligt)<input name="contactPerson" value="${esc(c?.contactPerson||'')}"></label><label>Telefon (frivilligt)<input name="phone" type="tel" value="${esc(c?.phone||'')}"></label><label>Momsregistreringsnummer (frivilligt, framtida bruk)<input name="vatNumber" value="${esc(c?.vatNumber||'')}"></label><label>Betalningsvillkor (dagar)<input type="number" name="paymentDays" min="0" max="365" step="1" value="${c?.paymentDays??30}" required></label><p class="muted">Timpris sätts per uppdrag. Historiska registreringar behåller sina sparade priser.</p><div class="row"><button class="btn full">${c?'Spara ändringar':'Spara kund'}</button><button type="button" class="btn secondary" id="cancelCustomer">Avbryt</button>${c?`<button type="button" class="btn secondary" id="archiveCustomer">${c.archived?'Återaktivera kund':'Arkivera kund'}</button>`:''}</div></form>`;
+ $('cancelCustomer').onclick=()=>{customerEditorMode=false;$('customerForm').innerHTML=''};if(c)$('archiveCustomer').onclick=()=>{if(!c.archived&&!confirm('Arkivera kunden och dess uppdrag? Historik och fakturor behålls.'))return;c.archived=!c.archived;data.projects.filter(p=>p.customerId===c.id).forEach(p=>p.archived=c.archived);save();customers()};
+ $('cf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),name=String(f.get('name')||'').trim(),email=String(f.get('email')||'').trim(),paymentDays=Number(f.get('paymentDays'));if(!Number.isInteger(paymentDays)||paymentDays<0||paymentDays>365)return;if(!name)return; const extra={};['address','postalCode','city','country','orgNumber','contactPerson','phone','vatNumber'].forEach(k=>extra[k]=String(f.get(k)||'').trim());if(c){Object.assign(c,{name,email,paymentDays},extra)}else {const created={id:Date.now(),name,email,paymentDays,...extra};data.customers.push(created);customerDetailId=created.id}customerEditorMode=false;save();customers();window.scrollTo(0,0)};
+}
+function projectForm(id,customerId){const p=data.projects.find(p=>p.id===id);customerId=p?.customerId??customerId;const c=data.customers.find(c=>c.id===customerId);if(!c)return;
+ $('projectForm').innerHTML=`<h2>${p?'Redigera uppdrag':'Nytt uppdrag'} – ${esc(c.name)}</h2><form id="pf"><label>Uppdragsnamn<input name="name" required maxlength="150" value="${esc(p?.name||'')}"></label><label>Er referens (frivilligt)<input name="reference" maxlength="200" value="${esc(p?.reference||'')}" placeholder="Kontaktperson, beställningsnummer eller annat"></label><label>Standardtimpris för uppdraget, kr exkl. moms (frivilligt)<input type="number" name="hourlyPrice" min="0" step="0.01" value="${p?.hourlyPrice??''}" placeholder="Tomt = artikelpris"></label><p class="muted">Gäller nya timregistreringar. Redan sparade registreringar påverkas inte.</p><div class="row"><button class="btn full">${p?'Spara ändringar':'Spara uppdrag'}</button><button type="button" class="btn secondary" id="cancelProject">Avbryt</button>${p?`<button type="button" class="btn secondary" id="archiveProject">${p.archived?'Återaktivera uppdrag':'Arkivera uppdrag'}</button>`:''}</div></form>`;
+ $('cancelProject').onclick=()=>{projectEditorMode=false;$('projectForm').innerHTML=''};if(p)$('archiveProject').onclick=()=>{if(!p.archived&&!confirm('Arkivera uppdraget? Historik och fakturor behålls.'))return;p.archived=!p.archived;save();customers()};
+ $('pf').onsubmit=e=>{e.preventDefault();const form=new FormData(e.target),name=String(form.get('name')||'').trim(),reference=String(form.get('reference')||'').trim(),rateRaw=String(form.get('hourlyPrice')||'').trim(),hourlyPrice=rateRaw===''?null:Number(rateRaw);if(!name||(hourlyPrice!==null&&!validInput(()=>checkDefault(hourlyPrice))))return;if(p){p.name=name;p.reference=reference;p.hourlyPrice=hourlyPrice}else data.projects.push({id:Date.now(),customerId,name,reference,hourlyPrice});projectEditorMode=false;save();customers()};
+ $('projectForm').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function articles(){
+ const root=$('articles');
+ if(articleEditMode){articleForm(articleDetailId);return;}
+ if(articleDetailId!==null){
+  const a=data.articles.find(a=>String(a.id)===String(articleDetailId));
+  if(!a){articleDetailId=null;articles();return;}
+  root.innerHTML=`<button type="button" class="back" id="articleBack">← Tillbaka till artiklar</button><div class="row article-head"><h2>${esc(a.name)}</h2><button type="button" class="btn secondary" id="articleEdit">✎ Redigera</button></div><div class="entry-detail">${[['Benämning',a.name],['Enhet',a.unit],['Registreringssätt',a.mode==='time'?'Start- och sluttid':'Ange antal'],['Standardpris',a.price===null||a.price===undefined?'Inget standardpris':money(a.price)+' / '+a.unit]].map(([label,value])=>`<div class="entry-detail-field"><span>${esc(label)}</span><span>${esc(value)}</span></div>`).join('')}</div><p class="muted">Ändringar i artikelns standardpris påverkar inte tidigare registreringars sparade priser.</p>`;
+  $('articleBack').onclick=()=>{articleDetailId=null;articles();window.scrollTo(0,0)};
+  $('articleEdit').onclick=()=>{articleEditMode=true;articles();window.scrollTo(0,0)};
+  return;
+ }
+ const list=data.articles.map(a=>`<button type="button" class="article-line" data-article-id="${esc(a.id)}"><span class="article-main"><strong>${esc(a.name)}</strong><small>${esc(a.unit)} · ${a.mode==='time'?'Start/slut':'Antal'}</small></span><span class="article-price">${a.price===null||a.price===undefined?'–':money(a.price)}</span><span class="article-arrow" aria-hidden="true">›</span></button>`).join('');
+ root.innerHTML=`<button type="button" class="back" id="articleToCompany">← Tillbaka till Företag</button><div class="row article-head"><h2>Artiklar</h2><button type="button" class="btn" id="newArticle">+ Ny artikel</button></div><p class="muted">Standardpris är frivilligt och kan ändras vid registrering.</p><div class="article-list">${list||'<p class="muted">Inga artiklar ännu.</p>'}</div>`;
+ $('articleToCompany').onclick=()=>tab('settings');
+ $('newArticle').onclick=()=>{articleDetailId=null;articleEditMode=true;articles();window.scrollTo(0,0)};
+ root.querySelectorAll('[data-article-id]').forEach(el=>el.onclick=()=>{articleDetailId=el.dataset.articleId;articles();window.scrollTo(0,0)});
+}
+function articleForm(id){
+ const a=data.articles.find(a=>String(a.id)===String(id));
+ $('articles').innerHTML=`<button type="button" class="back" id="articleCancel">← Tillbaka</button><h2>${a?'Redigera artikel':'Ny artikel'}</h2><form id="af"><label>Artikelnamn<input name="name" required maxlength="100" value="${esc(a?.name||'')}" placeholder="Exempel: Hotell"></label><label>Enhet<input name="unit" required maxlength="40" value="${esc(a?.unit||'stycken')}" placeholder="timmar, nätter, resor ..."></label><label>Registreringssätt<select name="mode"><option value="quantity" ${a?.mode!=='time'?'selected':''}>Ange antal direkt</option><option value="time" ${a?.mode==='time'?'selected':''}>Start- och sluttid (även stämpelklocka)</option></select></label><label>Standardpris, kr exkl. moms (frivilligt)<input type="number" name="price" min="0" step="0.01" value="${a?.price??''}" placeholder="Lämna tomt om priset varierar"></label><div class="row"><button class="btn">${a?'Spara ändringar':'Spara artikel'}</button><button type="button" class="btn secondary" id="articleCancel2">Avbryt</button></div></form>`;
+ const cancel=()=>{articleEditMode=false;articles();window.scrollTo(0,0)};
+ $('articleCancel').onclick=cancel;$('articleCancel2').onclick=cancel;
+ $('af').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),raw=String(f.get('price')).trim();const value={name:String(f.get('name')).trim(),unit:String(f.get('unit')).trim(),mode:String(f.get('mode')),price:raw===''?null:Number(raw)};if(!value.name||!value.unit||value.price!==null&&!validInput(()=>checkDefault(value.price)))return;if(a)Object.assign(a,value);else {const id=Date.now();data.articles.push({id,...value});articleDetailId=id;}save();articleEditMode=false;articles();window.scrollTo(0,0)};
+}
+function entryDisplayDate(date){if(!date)return '–';const [y,m,d]=date.split('-').map(Number);const months=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];return d+' '+(months[m-1]||'')+(y!==new Date().getFullYear()?' '+y:'')}
+function entryQuantityLabel(e){return Number(e.quantity||0).toLocaleString('sv-SE',{maximumFractionDigits:2})+' '+(e.unit==='timmar'?'h':e.unit||'')}
+function entryDetail(id){const x=data.entries.find(e=>e.id===id);if(!x){entryDetailId=null;entries();return}const p=data.projects.find(p=>p.id===x.projectId),c=data.customers.find(c=>c.id===p?.customerId),locked=!!(x.draftId||x.invoiceId);$('entries').innerHTML=`<button class="back" id="entryBack">← Tillbaka till registreringar</button><h2>Registrering</h2><div class="entry-detail">${[['Datum',x.date],['Artikel',x.article],['Antal',entryQuantityLabel(x)],['Kund',c?.name||'–'],['Uppdrag',p?.name||'–'],['À-pris',money(x.price)],['Belopp',money(lineOre(x)/100)],['Kommentar',x.comment||'–'],['Status',locked?'Låst – kopplad till faktura/utkast':'Ej fakturerad']].map(([k,v])=>`<div class="entry-detail-field"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>${locked?'<p class="muted">Registreringen är låst och kan inte ändras här.</p>':`<div class="entry-detail-actions"><button class="btn" id="entryDetailEdit">Redigera</button><button class="btn secondary" id="entryDetailDelete">Ta bort</button></div>`}`;
+$('entryBack').onclick=()=>{entryDetailId=null;entries();window.scrollTo(0,0)};if(!locked){$('entryDetailEdit').onclick=()=>{selectedCustomer=c?.id??selectedCustomer;entryFormOpen=true;entryEditor(x.id);window.scrollTo(0,0)};$('entryDetailDelete').onclick=()=>{if(!confirm('Vill du ta bort registreringen?'))return;data.entries=data.entries.filter(e=>e.id!==id);save();entryDetailId=null;entries();window.scrollTo(0,0)}}}
+function entries(){
+ const c=data.customers.find(c=>c.id===selectedCustomer&&!c.archived)||data.customers.find(c=>!c.archived);if(!c){$('entries').innerHTML='<div class="empty">Skapa först en kund.</div>';return}selectedCustomer=c.id;
+ if(entryFormOpen){entryEditor();return}if(entryDetailId!==null){entryDetail(entryDetailId);return}
+ const now=new Date(),year=now.getFullYear(),month=now.getMonth();
+ const periodMatch=date=>{if(entryPeriod==='all')return true;if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date)))return false;const [y,m]=date.split('-').map(Number);const target=entryPeriod==='current'?new Date(year,month,1):new Date(year,month-1,1);return y===target.getFullYear()&&m===target.getMonth()+1};
+ const kindMatch=e=>{if(entryKind==='all')return true;const a=data.articles.find(a=>a.id===e.articleId);const unit=String(e.unit||a?.unit||'').trim().toLowerCase();const isTime=unit==='timmar'||unit==='timme'||unit==='h'||a?.mode==='time';return entryKind==='time'?isTime:!isTime};
+ const billingMatch=e=>entryBilling==='all'||(entryBilling==='billed'?!!e.invoiceId:!e.invoiceId);
+ const records=data.entries.filter(e=>data.projects.find(p=>p.id===e.projectId)?.customerId===c.id&&(selectedEntryProjectId===null||e.projectId===selectedEntryProjectId)&&periodMatch(e.date)&&kindMatch(e)&&billingMatch(e)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.id)-Number(a.id));
+ const shown=records.slice(0,entryVisibleLimit);
+ const filterSelect=(id,options,value)=>`<select id="${id}">${options.map(([v,label])=>`<option value="${v}" ${v===value?'selected':''}>${label}</option>`).join('')}</select>`;
+ $('entries').innerHTML=`<button type="button" id="entryFilterToggle" class="entry-filter-toggle" aria-expanded="${entryFiltersOpen?'true':'false'}" aria-controls="entryFilterBody"><span class="entry-filter-title">${esc(c.name)} <span class="entry-filter-sep">·</span> ${esc(selectedEntryProjectId===null?'Alla uppdrag':data.projects.find(p=>p.id===selectedEntryProjectId)?.name||'Alla uppdrag')}</span><span class="entry-filter-chevron" aria-hidden="true">${entryFiltersOpen?'⌃':'⌄'}</span></button><div id="entryFilterBody" class="entry-filter-body ${entryFiltersOpen?'':'hidden'}"><div class="entry-filters"><label>Kund<select id="entryCustomer">${data.customers.filter(x=>!x.archived).map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><label>Uppdrag<select id="entryProjectFilter"><option value="all">Alla uppdrag</option>${data.projects.filter(p=>p.customerId===c.id&&!p.archived).map(p=>`<option value="${p.id}" ${selectedEntryProjectId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label></div><div class="entry-filter-panel"><div class="entry-filter-grid"><label>Period${filterSelect('entryPeriod',[['all','Alla datum'],['current','Innevarande månad'],['previous','Föregående månad']],entryPeriod)}</label><label>Fakturastatus${filterSelect('entryBilling',[['unbilled','Ej fakturerat'],['all','Alla'],['billed','Fakturerat']],entryBilling)}</label><label>Typ${filterSelect('entryKind',[['all','Alla'],['time','Tid'],['cost','Kostnader / övrigt']],entryKind)}</label></div></div></div><button class="btn full" id="newEntry">+ Registrera</button><h2 class="entry-section-title">Registreringar <span class="muted">(${records.length} poster · senaste först)</span></h2>${records.length?`<div class="entry-list">${shown.map(x=>`<button type="button" class="entry-line ${x.draftId||x.invoiceId?'entry-locked':''}" data-open-entry="${x.id}" aria-label="Öppna ${esc(x.article)} ${esc(x.date)}"><span class="entry-line-date">${esc(entryDisplayDate(x.date))}</span><span class="entry-line-name">${esc(x.article)}${x.draftId&&!x.invoiceId?'<small class="entry-draft-tag">I utkast</small>':''}</span><span class="entry-line-qty">${esc(entryQuantityLabel(x))}</span><span class="entry-line-arrow">›</span></button>`).join('')}</div>${records.length>shown.length?`<button type="button" class="btn secondary full" id="entryMore" style="margin-top:12px">Visa 30 till (${records.length-shown.length} kvar)</button>`:''}`:'<div class="empty">Inga registreringar matchar filtren.</div>'}`;
+ $('entryFilterToggle').onclick=()=>{entryFiltersOpen=!entryFiltersOpen;entries()};
+ ['entryPeriod','entryBilling','entryKind'].forEach(id=>$(id).onchange=e=>{if(id==='entryPeriod')entryPeriod=e.target.value;else if(id==='entryBilling')entryBilling=e.target.value;else entryKind=e.target.value;entryVisibleLimit=30;entries()});
+ if($('entryMore'))$('entryMore').onclick=()=>{entryVisibleLimit+=30;entries()};
+ $('entryCustomer').onchange=e=>{selectedCustomer=Number(e.target.value);const p=data.projects.find(p=>p.customerId===selectedCustomer);lastEntryProjectId=p?.id??null;selectedEntryProjectId=null;entryVisibleLimit=30;entries()};
+ $('entryProjectFilter').onchange=e=>{selectedEntryProjectId=e.target.value==='all'?null:Number(e.target.value);if(selectedEntryProjectId!==null)lastEntryProjectId=selectedEntryProjectId;entryVisibleLimit=30;entries()};
+ $('newEntry').onclick=()=>{if(!data.projects.some(p=>p.customerId===selectedCustomer&&!p.archived)){alert('Kunden saknar aktiva uppdrag. Lägg till ett uppdrag under Kunder först.');return}if(selectedEntryProjectId!==null)lastEntryProjectId=selectedEntryProjectId;entryFormOpen=true;entryEditor();window.scrollTo(0,0)};
+ document.querySelectorAll('[data-open-entry]').forEach(b=>b.onclick=()=>{entryDetailId=Number(b.dataset.openEntry);entryDetail(entryDetailId);window.scrollTo(0,0)});
+}
+function entryEditor(editId=null){
+const editing=data.entries.find(e=>e.id===editId);if(editing&&(editing.draftId||editing.invoiceId)){alert("Registreringen är kopplad till ett fakturautkast eller en faktura och kan inte ändras. Ta bort utkastet först.");return}
+const opts=data.projects.filter(p=>p.customerId===selectedCustomer&&(!p.archived||p.id===editing?.projectId)).map(p=>`<option value="${p.id}">${esc(data.customers.find(c=>c.id===p.customerId)?.name)} – ${esc(p.name)}</option>`).join('');
+const articleOpts=data.articles.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+$('entries').innerHTML=`<button class="back" id="backToEntries">← Tillbaka</button><div class="muted" style="margin-top:12px">Kund: ${esc(data.customers.find(c=>c.id===selectedCustomer)?.name||'')}</div><h2>${editing?'Redigera registrering':'Ny registrering'}</h2><form id="ef"><label>Uppdrag<select id="projectSelect" name="projectId" required>${opts}</select></label><label>Artikel<select id="articleSelect" name="articleId" required>${articleOpts}</select></label><div class="muted" id="articleHint"></div><label>Datum</label><div class="entry-date-controls"><button type="button" class="btn secondary entry-date-step" id="dateMinus" aria-label="Föregående dag">−</button><input id="entryDate" type="date" name="date" required value=""><button type="button" class="btn secondary entry-date-step" id="datePlus" aria-label="Nästa dag">+</button></div><div id="timeFields" class="hidden"><div class="entry-time-grid"><label>Starttid<input type="time" id="startTime" name="startTime"></label><label>Sluttid<input type="time" id="endTime" name="endTime"></label></div><label>Rast, minuter<input type="number" min="0" step="1" value="0" id="breakMinutes" name="breakMinutes"></label><div class="entry-clock-actions"><button class="btn secondary" type="button" id="clockStart">▶ Stämpla in</button><button class="btn secondary" type="button" id="clockStop">■ Stämpla ut</button></div><div class="muted" id="clockHint"></div><div class="muted" id="calculatedHours" style="margin:8px 0"></div></div><label id="quantityLabel">Antal<input id="entryQuantity" inputmode="none" type="number" name="quantity" required min="0.01" step="0.01" placeholder="8"></label><label>À-pris, kr exkl. moms<input id="entryPrice" type="number" name="price" required min="0" step="0.01" placeholder="Ange pris"></label><div class="muted" id="priceHint"></div><label>Kommentar<textarea name="comment" rows="2" placeholder="Valfri beskrivning"></textarea></label><div class="row"><button class="btn full">${editing?'Spara ändringar':'Spara registrering'}</button>${editing?'<button type="button" class="btn secondary" id="cancelEntry">Avbryt</button>':''}</div></form>`;
+$('backToEntries').onclick=()=>{entryFormOpen=false;entryDetailId=null;entries();window.scrollTo(0,0)};const dateField=$('entryDate');if(!editing)dateField.value=entrySessionDate||localDate(new Date());const stepDate=n=>{if(!dateField.value)return;const [y,m,d]=dateField.value.split('-').map(Number);const day=new Date(y,m-1,d+n,12);dateField.value=localDate(day);if(!editing)entrySessionDate=dateField.value};$('dateMinus').onclick=()=>stepDate(-1);$('datePlus').onclick=()=>stepDate(1);dateField.onchange=()=>{if(!editing)entrySessionDate=dateField.value};const select=$('articleSelect'),price=$('entryPrice'),quantity=$('entryQuantity');
+const pad=document.createElement('div');pad.id='quantityPad';pad.hidden=true;pad.innerHTML='<div class="pad-sheet" role="dialog" aria-modal="true" aria-label="Ange antal"><strong>Antal</strong><output></output><div class="pad-grid">'+['7','8','9','4','5','6','1','2','3',',','0','⌫'].map(k=>'<button type="button" class="btn secondary" data-key="'+k+'">'+k+'</button>').join('')+'</div><div class="pad-error" aria-live="polite"></div><button type="button" class="btn pad-done">Klar</button></div>'; $('ef').append(pad);
+let padValue='',replaceFirst=false;const showPad=()=>{if(quantity.disabled||quantity.readOnly)return;padValue=quantity.value.replace('.',',');replaceFirst=true;pad.querySelector('output').textContent=padValue||'0';pad.querySelector('.pad-error').textContent='';quantity.blur();pad.hidden=false;};quantity.addEventListener('click',showPad);quantity.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPad()}});pad.querySelectorAll('[data-key]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.key;if(replaceFirst&&k!=='⌫')padValue='';replaceFirst=false;if(k==='⌫')padValue=padValue.slice(0,-1);else if(k===','){if(!padValue.includes(','))padValue=(padValue||'0')+',';}else if(padValue.length<12&&(!padValue.includes(',')||padValue.split(',')[1].length<2))padValue+=k;pad.querySelector('output').textContent=padValue||'0';});pad.querySelector('.pad-done').onclick=()=>{const n=Number(padValue.replace(',','.'));if(!Number.isFinite(n)||n<=0){pad.querySelector('.pad-error').textContent='Ange ett antal större än noll.';return;}quantity.value=String(n);quantity.dispatchEvent(new Event('input',{bubbles:true}));quantity.dispatchEvent(new Event('change',{bubbles:true}));pad.hidden=true;};
+
+if(!editing){if(data.projects.some(p=>p.id===lastEntryProjectId))$('projectSelect').value=String(lastEntryProjectId);if(data.articles.some(a=>a.id===lastEntryArticleId))select.value=String(lastEntryArticleId)}
+function calc(){const a=$('startTime').value,b=$('endTime').value;if(!a||!b){$('calculatedHours').textContent='Ange start och slut för att beräkna antal timmar.';quantity.value='';return null}const mins=x=>{const [h,m]=x.split(':').map(Number);return h*60+m};let duration=mins(b)-mins(a);if(duration<0)duration+=1440;duration-=Number($('breakMinutes').value||0);if(duration<=0){$('calculatedHours').textContent='Sluttid och rast ger ingen giltig arbetstid.';quantity.value='';return null}const hours=Math.round(duration/60*100)/100;quantity.value=hours;$('calculatedHours').textContent='Beräknad tid: '+hours.toLocaleString('sv-SE')+' timmar'+(mins(b)<mins(a)?' (över midnatt)':'');return hours}
+function clockStatus(){let started=localStorage.getItem(clockKey);$('clockHint').textContent=started?'Stämpelklockan startades '+new Date(started).toLocaleString('sv-SE')+'. Tryck Stämpla ut när du är klar.':'Stämpelklockan är inte igång.'}
+function updateArticle(){const a=data.articles.find(x=>x.id===Number(select.value));if(!a)return;const isTime=a.mode==='time';$('timeFields').classList.toggle('hidden',!isTime);$('quantityLabel').classList.toggle('hidden',isTime);quantity.required=!isTime;$('quantityLabel').firstChild.textContent='Antal ('+a.unit+')';$('articleHint').textContent='Enhet: '+a.unit+' · '+(isTime?'Start-/sluttid':'Antal direkt');const p=data.projects.find(p=>p.id===Number($('projectSelect').value));const projectRate=(a.unit||'').trim().toLowerCase()==='timmar'&&p?.hourlyPrice!==null&&p?.hourlyPrice!==undefined&&p?.hourlyPrice!=='';const articleRate=a.price!==null&&a.price!==undefined&&a.price!=='';price.value=projectRate?p.hourlyPrice:articleRate?a.price:'';$('priceHint').textContent=projectRate?'Uppdragets standardtimpris föreslås – du kan skriva över det.':articleRate?'Artikelns standardpris föreslås – du kan skriva över det.':'Inget standardpris finns – ange pris för denna post.';if(isTime)calc();clockStatus()}
+if(editing){$('projectSelect').value=String(editing.projectId);select.value=String(editing.articleId||'');if(!data.articles.some(a=>a.id===Number(select.value))){const fallback=data.articles.find(a=>a.name===editing.article);if(fallback)select.value=String(fallback.id)}}
+select.onchange=()=>{lastEntryArticleId=Number(select.value);updateArticle()};$('projectSelect').onchange=()=>{lastEntryProjectId=Number($('projectSelect').value);updateArticle()};['startTime','endTime','breakMinutes'].forEach(id=>$(id).oninput=calc);updateArticle();
+if(!editing){lastEntryProjectId=Number($('projectSelect').value);lastEntryArticleId=Number(select.value)}
+if(editing){$('entryDate').value=editing.date;$('startTime').value=editing.startTime||'';$('endTime').value=editing.endTime||'';$('breakMinutes').value=editing.breakMinutes??0;$('entryQuantity').value=editing.quantity;$('entryPrice').value=editing.price;$('ef').elements.comment.value=editing.comment||'';if(data.articles.find(a=>a.id===Number(select.value))?.mode==='time')calc();$('entryPrice').value=editing.price;$('cancelEntry').onclick=()=>{entryFormOpen=false;entryDetailId=null;entries()}}
+$('clockStart').onclick=()=>{if(localStorage.getItem(clockKey)){alert('En stämpelklocka är redan startad. Stämpla ut först.');return}const now=new Date();localStorage.setItem(clockKey,now.toISOString());$('entryDate').value=localDate(now);$('startTime').value=now.toTimeString().slice(0,5);$('endTime').value='';calc();clockStatus()};
+$('clockStop').onclick=()=>{const raw=localStorage.getItem(clockKey);if(!raw){alert('Stämpla in först.');return}const from=new Date(raw),to=new Date();$('entryDate').value=localDate(from);$('startTime').value=from.toTimeString().slice(0,5);$('endTime').value=to.toTimeString().slice(0,5);if(to-from>=86400000){alert('Pass längre än 24 timmar behöver registreras manuellt.');return}localStorage.removeItem(clockKey);calc();clockStatus()};
+$('ef').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),a=data.articles.find(x=>x.id===Number(f.get('articleId')));if(!a)return;let qty=a.mode==='time'?calc():Number(f.get('quantity'));if(!Number.isFinite(qty)||qty<=0){alert('Ange giltig tid eller antal.');return}const entry={id:Date.now(),projectId:+f.get('projectId'),articleId:a.id,article:a.name,unit:a.unit,date:f.get('date'),quantity:qty,price:+f.get('price'),comment:f.get('comment'),startTime:a.mode==='time'?f.get('startTime'):null,endTime:a.mode==='time'?f.get('endTime'):null,breakMinutes:a.mode==='time'?+f.get('breakMinutes'):null};if(!validInput(()=>calculate([...data.entries.filter(x=>x!==editing),entry])))return;if(editing){if(editing.draftId||editing.invoiceId){alert('Posten är nu låst.');return}Object.assign(editing,entry,{id:editing.id})}else data.entries.unshift(entry);if(!editing){lastEntryProjectId=entry.projectId;lastEntryArticleId=entry.articleId;entrySessionDate=entry.date}save();entryFormOpen=false;entryDetailId=null;document.activeElement?.blur();entries();window.scrollTo(0,0)};
+
+}
+const reportMoney=money;
+const numSv=n=>Number(n).toLocaleString('sv-SE',{maximumFractionDigits:2});
+function articleGroups(items){const m=new Map();for(const e of items){const name=e.article||data.articles.find(a=>a.id===e.articleId)?.name||'Artikel';const key=JSON.stringify([e.articleId||name,name,e.unit||'',Number(e.price)]);if(!m.has(key))m.set(key,{name,unit:e.unit||'',price:Number(e.price),items:[]});m.get(key).items.push(e)}return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'sv')||a.price-b.price)}
+function reports(){
+ const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);
+
+ const previous=window.reportFilters||{from:localDate(first),to:localDate(today),customer:'all',project:'all',status:'unbilled'};
+ const customerOpts=data.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+ $('reports').innerHTML=`<h2>Rapporter</h2><p class="muted">Filtrera registreringar och exportera resultatet som CSV. Välj ofakturerade poster för att skapa ett fakturautkast. Ett utkast får inget fakturanummer.</p><button type="button" class="report-filter-toggle" id="rFilterToggle" aria-expanded="false"><span id="rFilterSummary">Alla kunder · Alla uppdrag</span><span class="entry-filter-chevron" id="rFilterChevron">⌄</span></button><div class="report-filter-body hidden" id="rFilterBody"><div class="report-filter-grid"><label>Från datum<input type="date" id="rFrom" value="${esc(previous.from)}"></label><label>Till datum<input type="date" id="rTo" value="${esc(previous.to)}"></label><label class="report-full">Kund<select id="rCustomer"><option value="all">Alla kunder</option>${customerOpts}</select></label><label class="report-full">Uppdrag<select id="rProject"></select></label><label class="report-full">Faktureringsstatus<select id="rStatus"><option value="all">Alla</option><option value="unbilled">Ej fakturerat</option><option value="billed">Fakturerade</option></select></label></div></div><div id="rSummary"></div><div class="row" style="margin-top:16px"><h2>Registreringar</h2><button class="btn secondary" id="rCsv">Exportera CSV</button></div><div class="muted" style="margin-top:8px">Poster som redan ligger i ett fakturautkast kan inte väljas igen. Ta bort utkastet under Fakturor för att frigöra dem.</div><div id="rSelectControls"></div><div id="rRows"></div><div id="rDraftActions"></div>`;
+ $('rCustomer').value=previous.customer;$('rStatus').value=previous.status;
+ function projectsOptions(){const c=$('rCustomer').value;const ps=data.projects.filter(p=>c==='all'||String(p.customerId)===c);$('rProject').innerHTML='<option value="all">Alla uppdrag</option>'+ps.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('rProject').value=ps.some(p=>String(p.id)===previous.project)?previous.project:'all'}
+ projectsOptions();let selected=[];let picked=new Set();
+ let reportFiltersOpen=false;
+ const updateReportFilterSummary=()=>{const c=$('rCustomer'),p=$('rProject'),s=$('rStatus');const cname=c.options[c.selectedIndex]?.text||'Alla kunder';const pname=p.options[p.selectedIndex]?.text||'Alla uppdrag';const status=s.options[s.selectedIndex]?.text||'Alla';$('rFilterSummary').textContent=cname+' · '+pname+' · '+status};
+ $('rFilterToggle').onclick=()=>{reportFiltersOpen=!reportFiltersOpen;$('rFilterBody').classList.toggle('hidden',!reportFiltersOpen);$('rFilterToggle').setAttribute('aria-expanded',String(reportFiltersOpen));$('rFilterChevron').textContent=reportFiltersOpen?'⌃':'⌄'};
+ updateReportFilterSummary();
+ function refresh(){const from=$('rFrom').value,to=$('rTo').value,customer=$('rCustomer').value,project=$('rProject').value,status=$('rStatus').value;window.reportFilters={from,to,customer,project,status};updateReportFilterSummary();const invalid=from&&to&&from>to;
+ selected=invalid?[]:data.entries.filter(e=>{const p=data.projects.find(p=>p.id===e.projectId);const billed=!!e.invoiceId;return (!from||e.date>=from)&&(!to||e.date<=to)&&(customer==='all'||String(p?.customerId)===customer)&&(project==='all'||String(e.projectId)===project)&&(status==='all'||(status==='billed'?billed:!billed))}).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ picked=new Set(selected.filter(e=>!e.invoiceId&&!e.draftId).map(e=>e.id));const total=netSek(selected);const hours=selected.filter(e=>(e.unit||'').toLowerCase()==='timmar').reduce((n,e)=>n+Number(e.quantity||0),0);
+ $('rSummary').innerHTML=(invalid?'<div class="notice">Från-datum måste vara före till-datum.</div>':'')+`<div class="report-totals"><label>Poster<strong class="report-total-value">${selected.length}</strong></label><label>Summa exkl. moms<strong class="report-total-value">${reportMoney(total)}</strong></label></div><div class="muted">Timmar (artiklar med enheten timmar): ${hours.toLocaleString('sv-SE')}</div>`;
+ const eligible=selected.filter(e=>!e.invoiceId&&!e.draftId);
+ $('rSelectControls').innerHTML=eligible.length?`<div class="row" style="margin:12px 0;flex-wrap:wrap"><span class="muted" id="rPickCount"></span><div class="row"><button class="btn secondary" id="rSelectAll">Markera alla</button><button class="btn secondary" id="rSelectNone">Avmarkera alla</button></div></div>`:'';
+ const projectGroups=new Map();selected.forEach(e=>{const p=data.projects.find(p=>p.id===e.projectId),c=data.customers.find(c=>c.id===p?.customerId);if(!projectGroups.has(e.projectId))projectGroups.set(e.projectId,{p,c,items:[]});projectGroups.get(e.projectId).items.push(e)});
+ $('rRows').innerHTML=selected.length?[...projectGroups.values()].map(g=>`<section style="margin:20px 0"><h2><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-pick-project="${g.p?.id}" ${g.items.filter(e=>!e.invoiceId&&!e.draftId).every(e=>picked.has(e.id))?'checked':''} ${g.items.every(e=>e.invoiceId||e.draftId)?'disabled':''} style="width:18px;margin:0"><span>${esc(g.c?.name||'Okänd kund')} – ${esc(g.p?.name||'Okänt uppdrag')}</span></label></h2>${articleGroups(g.items).map(a=>{const entries=[...a.items].sort((x,y)=>String(x.date).localeCompare(String(y.date)));const quantity=entries.reduce((n,e)=>n+Number(e.quantity),0),amount=netSek(entries);return `<div class="card" style="cursor:default;padding:10px;overflow-x:auto"><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr><th></th><th style="text-align:left">Datum</th><th style="text-align:left">Artikel</th><th style="text-align:right">Antal</th><th style="text-align:right">Belopp ex moms</th></tr></thead><tbody>${entries.map(e=>`<tr style="border-bottom:1px solid #eee"><td>${!e.invoiceId&&!e.draftId?`<input type="checkbox" aria-label="Välj registrering" data-pick="${e.id}" ${picked.has(e.id)?'checked':''} style="width:17px;margin:8px 4px">`:e.draftId?'🔒':'✓'}</td><td>${esc(e.date)}</td><td>${esc(a.name)}${e.comment?`<div class="muted" style="font-size:11px;white-space:pre-wrap;margin-top:3px">${esc(e.comment)}</div>`:''}</td><td style="text-align:right">${numSv(e.quantity)} ${esc(a.unit)}</td><td style="text-align:right">${reportMoney(lineOre(e)/100)}</td></tr>`).join('')}<tr style="font-weight:700"><td></td><td>Summa</td><td>${esc(a.name)}</td><td style="text-align:right">${numSv(quantity)} ${esc(a.unit)}</td><td style="text-align:right">${reportMoney(amount)}</td></tr></tbody></table></div>`}).join('')}</section>`).join('')+`<div class="row" style="border-top:2px solid #ddd;padding:12px 0"><strong>Rapportens totalsumma exkl. moms</strong><strong>${reportMoney(total)}</strong></div>`:'<div class="empty">Inga registreringar matchar filtren.</div>';
+ document.querySelectorAll('[data-pick-project]').forEach(el=>el.onchange=()=>{selected.filter(e=>String(e.projectId)===el.dataset.pickProject&&!e.invoiceId&&!e.draftId).forEach(e=>el.checked?picked.add(e.id):picked.delete(e.id));syncChecks()});
+ document.querySelectorAll('[data-pick]').forEach(el=>el.onchange=()=>{const id=Number(el.dataset.pick);if(el.checked)picked.add(id);else picked.delete(id);syncProjectChecks();updateDraftActions()});if($('rSelectAll'))$('rSelectAll').onclick=()=>{picked=new Set(eligible.map(e=>e.id));syncChecks()};if($('rSelectNone'))$('rSelectNone').onclick=()=>{picked.clear();syncChecks()};updateDraftActions();$('rCsv').disabled=!selected.length;
+ }
+ function syncProjectChecks(){document.querySelectorAll('[data-pick-project]').forEach(el=>{const entries=selected.filter(e=>String(e.projectId)===el.dataset.pickProject&&!e.invoiceId&&!e.draftId);el.checked=entries.length>0&&entries.every(e=>picked.has(e.id));el.indeterminate=entries.some(e=>picked.has(e.id))&&!el.checked})}
+ function syncChecks(){document.querySelectorAll('[data-pick]').forEach(el=>el.checked=picked.has(Number(el.dataset.pick)));syncProjectChecks();updateDraftActions()}
+ function updateDraftActions(){
+  if($('rPickCount'))$('rPickCount').textContent=picked.size+' av '+selected.filter(e=>!e.invoiceId&&!e.draftId).length+' markerade';
+  const chosen=selected.filter(e=>picked.has(e.id));
+  const groups=new Map();let invalidCustomer=false;
+  chosen.forEach(e=>{const cid=data.projects.find(p=>p.id===e.projectId)?.customerId;if(cid==null){invalidCustomer=true;return}if(!groups.has(cid))groups.set(cid,[]);groups.get(cid).push(e)});
+  const total=netSek(chosen);
+  const details=[...groups].map(([cid,items])=>{const c=data.customers.find(c=>c.id===cid);return `<div class="muted">${esc(c?.name||'Okänd kund')}: ${items.length} poster · ${money(netSek(items))}</div>`}).join('');
+  $('rDraftActions').innerHTML=chosen.length?`<div class="draftbar"><div><strong>${chosen.length} valda poster · ${money(total)}</strong></div><p class="muted">${groups.size} fakturautkast skapas, ett per kund.</p>${details}${invalidCustomer?'<p class="notice">Någon post saknar giltig kund och kan inte faktureras.</p>':''}<button class="btn full" id="makeDraft" ${invalidCustomer?'disabled':''}>Skapa fakturautkast</button></div>`:'';
+  const btn=$('makeDraft');if(btn)btn.onclick=()=>{
+   const entries=selected.filter(e=>picked.has(e.id));
+   if(!entries.length||entries.some(e=>e.invoiceId||e.draftId)){alert('Någon post är redan kopplad till en faktura eller ett utkast.');refresh();return}
+   const byCustomer=new Map();
+   for(const e of entries){const cid=data.projects.find(p=>p.id===e.projectId)?.customerId;if(cid==null){alert('En registrering saknar kund.');return}if(!byCustomer.has(cid))byCustomer.set(cid,[]);byCustomer.get(cid).push(e)}
+   const vatRate=Number(data.appConfig?.vatRate??25);if(!validInput(()=>calculate(entries,vatRate)))return;const oldInvoices=data.invoices.slice();const oldDraftIds=new Map(entries.map(e=>[e.id,e.draftId]));
+   const used=new Set(data.invoices.map(i=>i.id));let nextId=Math.max(Date.now(),...used,0)+1;
+   const created=new Date().toISOString().slice(0,10);
+   const drafts=[...byCustomer].map(([customerId,items])=>{while(used.has(nextId))nextId++;const id=nextId++;used.add(id);const customer=data.customers.find(c=>c.id===customerId);const paymentDays=customer?.paymentDays??30;const invoiceDate=localDate(new Date());return {id,customerId,entryIds:items.map(e=>e.id),created,status:'draft',vatRate,paymentDays,invoiceDate,dueDate:invoiceDateAdd(invoiceDate,paymentDays),manualDue:false,attachReport:false}});
+   data.invoices.push(...drafts);
+   for(const draft of drafts)for(const e of entries)if(draft.entryIds.includes(e.id))e.draftId=draft.id;
+   try{
+    save();
+    const persisted=unpack(localStorage.getItem(storeKey)||'{}');
+    if(!drafts.every(d=>persisted.invoices?.some(i=>i.id===d.id&&i.customerId===d.customerId&&i.entryIds.length===d.entryIds.length)))throw new Error('Sparandet kunde inte verifieras');
+   }catch(err){data.invoices=oldInvoices;entries.forEach(e=>{const old=oldDraftIds.get(e.id);if(old==null)delete e.draftId;else e.draftId=old});alert('Utkasten kunde inte sparas: '+err.message);return}
+   tab('invoices');
+  };
+ }
+ $('rCustomer').onchange=()=>{previous.project='all';projectsOptions();refresh()};['rFrom','rTo','rProject','rStatus'].forEach(id=>$(id).onchange=refresh);
+ $('rCsv').onclick=()=>{const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Datum','Kund','Uppdrag','Artikel','Antal','Enhet','A-pris SEK','Belopp SEK','Status','Kommentar']];selected.forEach(e=>{const p=data.projects.find(p=>p.id===e.projectId),c=data.customers.find(c=>c.id===p?.customerId);rows.push([e.date,c?.name||'',p?.name||'',e.article||'',String(e.quantity).replace('.',','),e.unit||'',String(e.price).replace('.',','),String((lineOre(e)/100).toFixed(2)).replace('.',','),e.invoiceId?'Fakturerad':e.draftId?'I utkast':'Ej fakturerad',e.comment||''])});const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='timetracker-'+environment+'-rapport.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ refresh();
+}
+function ensure(ok,message){if(!ok)throw Error(message)}
+function checkSeries(d,docs){
+ const fail='Stopp. Stäm av dokument och nummerserie mot separat register.';
+ ensure(typeof d.active==='boolean'&&Array.isArray(d.credits)&&Array.isArray(d.refunds)&&d.appConfig&&d.invoiceSequence,fail);
+ if(!d.active&&!docs.length&&d.first===undefined)return;
+ const first=d.first;
+ ensure(/^[1-9]\d{0,11}$/.test(first)&&String(BigInt(first)-1n)===d.invoiceSequence.legacyLast,fail);
+ const numbers=new Set(docs.map(i=>i.invoiceNumber));
+ for(let n=0;n<docs.length;n++)ensure(numbers.has(String(BigInt(first)+BigInt(n))),fail);
+ ensure(d.appConfig.nextInvoiceNumber===String(BigInt(first)+BigInt(docs.length)),fail);
+ for(const doc of docs)ensure(doc.pdfVersion===2&&doc.vatRate===25&&validDay(doc.invoiceDate)&&
+  (doc.originalId||doc.calculationVersion===1&&doc.archiveSnapshot.invoice.invoiceDate===doc.invoiceDate),fail);
+}
+function supportedTax(item){
+ return item&&!item.reverseCharge&&!item.exempt&&!item.vatExempt&&!item.crossBorder&&
+  (item.currency===undefined||item.currency==='SEK')&&(item.vatRate===undefined||String(item.vatRate)==='25')&&
+  (item.taxTreatment===undefined||item.taxTreatment==='domestic');
+}
+function domestic(d,buyer){
+ const seller=d.company;
+ const full=p=>p&&['name','address','city'].every(k=>typeof p[k]==='string'&&p[k].trim())&&
+  /^\d{3} ?\d{2}$/.test(p.postalCode)&&/^(Sverige|SE)$/i.test(p.country);
+ ensure(full(seller)&&full(buyer)&&seller.registeredOffice?.trim(),'Kontrollera fullständiga svenska företagsnamn, adresser och säte.');
+ ensure(/^\d{6}-?\d{4}$/.test(seller.orgNumber)&&seller.vatNumber==='SE'+seller.orgNumber.replace('-','')+'01','Kontrollera organisationsnummer och momsregistrering.');
+ const accounts=[seller.bankgiro,seller.plusgiro,seller.bankAccount].filter(Boolean);
+ ensure(accounts.length&&accounts.every(v=>typeof v==='string'&&/^[0-9 -]+$/.test(v)&&/[1-9]/.test(v)&&/^\d{6,16}$/.test(v.replace(/[ -]/g,''))),'Ange verifierade betalningsuppgifter.');
+ ensure([d.appConfig,seller,buyer].every(supportedTax)&&d.appConfig.jurisdiction==='SE'&&String(d.appConfig.vatRate)==='25','Endast svenska konsulttjänster i SEK med 25 % moms stöds.');
+}
+function productionSetup(){
+ $('resetPreview').remove();
+ const box=$('resetReview');
+ box.innerHTML=data.active?'Aktiverad · kontrollera separat register inför varje utfärdande.':
+ '<h3>Ej aktiverad</h3><p>Konfigurera föregående och nästa nummer i Appkonfiguration. Vid återställning krävs komplett arkiv.</p><label>Senaste nummer i separat register (0 vid ny serie)<input id="lastUsed"></label><button class="btn" id="activate">Stäm av och aktivera</button>';
+ if(!data.active)$('activate').onclick=()=>validInput(()=>{
+  const next=structuredClone(data),number=next.appConfig.nextInvoiceNumber,last=$('lastUsed').value.trim();
+  domestic(next,next.customers.find(c=>!c.archived));
+  checkNumber(next,number);
+  ensure(last===String(BigInt(number)-1n)&&(next.first!==undefined||last===next.invoiceSequence.legacyLast),'Kontrollera föregående och första lediga nummer.');
+  next.first??=number;next.active=true;
+  validateBackup(envelope(next));
+  if(!confirm('Ägaren godkänner start med nummer '+number+' och komplett avstämt arkiv. Företag, kund, betalning, 25 % svensk moms, fakturakrav och arkivering verifierade med tekniskt ansvarig?'))return;
+  writeStore(next);data=next;render();
+ });
+}
+function issuanceGate(i,date,credit=false){
+ if(!production)return;
+ ensure(data.active&&date===localDate(new Date()),'Aktivering och dagens utfärdandedatum krävs.');
+ const snapshot=i.archiveSnapshot;
+ domestic(credit?{...data,company:snapshot.company}:data,credit?snapshot.customer:data.customers.find(c=>c.id===i.customerId));
+ ensure(supportedTax(i)&&draftRate(i)===25,'Endast 25 % moms.');
+ if(!credit){
+  ensure(Number.isInteger(i.paymentDays)&&i.paymentDays>=0&&i.paymentDays<=365&&validDay(i.dueDate)&&i.dueDate>=date,'Ogiltig förfallodag.');
+  for(const e of invoiceItems(i))ensure(e.article?.trim()&&e.unit?.trim()&&e.quantity>0&&e.price>0&&lineOre(e)>0&&validDay(e.date)&&e.date<=date&&
+   supportedTax(e),'Kontrollera tjänst, datum, antal och pris. Endast svenska tjänster, SEK och 25 % moms.');
+ }
+}
+function dataManagement(){
+ $('settings').insertAdjacentHTML('beforeend',`<section class="card"><h3>Datahantering</h3>
+ <button class="btn secondary full" id="backupTest">Spara säkerhetskopia (JSON)</button>
+ <button class="btn secondary full" id="resetPreview">Granska nollställning av testdata</button><div id="resetReview"></div></section>`);
+ $('backupTest').onclick=exportBackup;
+ if(production)return productionSetup();
+ $('resetPreview').onclick=()=>{
+  const revision=JSON.stringify(data),box=$('resetReview');
+  box.innerHTML=`<p>Alla lokala testdata försvinner, inklusive stämpelklocka, företag, inställningar, artiklar, nummerserie, ${data.customers.length} kunder, ${data.projects.length} uppdrag, ${data.entries.length} registreringar, ${data.invoices.length} fakturor/utkast, ${data.credits?.length||0} krediter samt betalningar och återbetalningar. Sparade filer påverkas inte.</p>
+  <p>Spara JSON och PDF först. Använd aldrig nollställning för att kringgå nekad återställning.</p>
+  <label><input id="resetSaved" type="checkbox"> Jag har säkrat arkivet separat</label>
+  <button class="btn" disabled id="resetNow">Nollställ testdata</button><button class="btn secondary" id="resetCancel">Avbryt</button>`;
+  $('resetCancel').onclick=()=>box.replaceChildren();
+  $('resetSaved').onchange=e=>$('resetNow').disabled=!e.target.checked;
+  $('resetNow').onclick=()=>{
+   if(!$('resetSaved').checked||!confirm('Radera alla lokala testdata och börja om med tom nummerserie?'))return;
+   validInput(()=>{
+    if(JSON.stringify(data)!==revision)throw Error('Ladda om sidan.');
+    const empty={environment,company:{},customers:[],projects:[],articles:[],entries:[],invoices:[],credits:[],refunds:[],invoiceSequence:{legacyLast:''},appConfig:{nextInvoiceNumber:'',language:'sv',vatRate:'25',invoiceTemplate:'classic-a4',jurisdiction:'SE'}};
+    validateBackup({format:'dolevi-demo-backup',data:empty});
+    writeStore(empty);localStorage.removeItem(clockKey);data=empty;restoreAttempt++;location.reload();
+   });
+  };
+ };
+}
+function inspectRecovery(d){
+ const rows=d.invoices.filter(i=>i.status!=='draft').map(i=>[i.invoiceNumber,i.invoiceDate,receivableValue(i),...(i.payments||[]).map(p=>(p.reversalOf===undefined?'Betalt #'+p.id:'Rättelse av #'+p.reversalOf)+' '+p.date+' '+money(p.amount))]);
+ function receivableValue(i){const a=invoiceAmounts(i,d);return a?money(a.grossOre/100):'Okänt belopp'}
+ for(const c of d.credits||[])rows.push(['Kredit',c.invoiceNumber,c.invoiceDate,'avser',c.originalNumber,money(c.archiveSnapshot.amounts.grossOre/100)]);
+ for(const r of d.refunds||[])rows.push(['Återbetalt',r.date,money(r.amount),'för',d.invoices.find(i=>i.id===r.originalId)?.invoiceNumber]);
+ return `<details id="recoveryDiagnosis"><summary>Granska säkerhetskopia (skrivskyddad)</summary>
+ <p>Dokument: ${esc(rows.filter(r=>r[0]!=='Återbetalt').map(r=>r[0]==='Kredit'?'Kredit '+r[1]:r[0]).join(', ')||'–')}</p><p>Nästa nummer ${esc(d.appConfig?.nextInvoiceNumber||'saknas')} · tidigare sista ${esc(d.invoiceSequence?.legacyLast||'saknas')}</p>
+ ${rows.map(r=>'<p>'+esc(r.join(' · '))+'</p>').join('')||'Inga dokument'}
+ <p>Stoppa numrering. Behåll båda kopiorna. Stäm av fakturor och krediter mot separata PDF-filer, betalningar och återbetalningar mot kontoutdrag samt senaste reserverade nummer mot journalen. Saknas en komplett kopia, kontakta ansvarig för manuell rekonstruktion. Nollställ inte.</p></details>`;
+}
+function settings(){if(configOpen){appConfiguration();return}const s=data.company||{};const inputs=[['name','Registrerat företagsnamn','text',true],['orgNumber','Organisationsnummer','text',true],['vatNumber','Momsregistreringsnummer (VAT)','text',true],['address','Gatuadress / box','text',true],['postalCode','Postnummer','text',true],['city','Postort','text',true],['country','Land','text',true],['registeredOffice','Styrelsens sätesort (kommun)','text',true],['email','E-post','email',false],['phone','Telefon','tel',false],['website','Webbplats','url',false],['bankgiro','Bankgiro','text',false],['plusgiro','Plusgiro','text',false],['bankAccount','Bankkonto (alternativ)','text',false]];$('settings').innerHTML=`<h2>Företagsuppgifter</h2><p class="muted">Säljaruppgifter som visas på fakturan. Kontrollera mot registreringsbevis.</p><form id="companyForm">${inputs.map(([key,label,type,req])=>`<label>${label}${req?' *':''}<input name="${key}" type="${type}" ${req?'required':''} value="${esc(s[key]||'')}"></label>`).join('')}<label class="checkline"><input type="checkbox" name="approvedFtax" ${s.approvedFtax?'checked':''}> Godkänd för F-skatt</label><button class="btn full">Spara företagsuppgifter</button></form><div class="notice">Företagsuppgifterna lagras endast lokalt på denna enhet.</div><button type="button" class="company-articles-link" id="openArticles"><span aria-hidden="true">🏷️</span><span><strong>Artiklar</strong><small>Benämningar, enheter och standardpriser</small></span><span class="company-link-arrow" aria-hidden="true">›</span></button><div class="card" style="cursor:default"><h3>Appinställningar</h3><p class="muted">Fakturanummer, språk, momssats, fakturamall och regelverk.</p><button type="button" class="btn secondary full" id="openAppConfig">Öppna appkonfiguration</button></div>`;dataManagement();$('openAppConfig').onclick=()=>{configOpen=true;appConfiguration()};$('openArticles').onclick=()=>{articleDetailId=null;articleEditMode=false;tab('articles')};$('companyForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const next={};inputs.forEach(([k])=>next[k]=String(f.get(k)||'').trim());next.approvedFtax=f.has('approvedFtax');data.company=next;save();settings();alert('Företagsuppgifterna sparades lokalt.')}}
+function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function appConfiguration(){
+ const cfg=data.appConfig||{};
+ const legacy=String(data.invoiceSequence?.legacyLast||'');
+ const initial=production?cfg.nextInvoiceNumber:String(cfg.nextInvoiceNumber||(/^\d+$/.test(legacy)?String(Number(legacy)+1):''));
+ $('settings').innerHTML=`<h2>Appkonfiguration</h2><p class="muted">Inställningarna sparas lokalt. Stäm av mot separat register före aktivering.</p><form id="appConfigForm"><h3>Fakturanummerserie</h3><label>Nästa fakturanummer (redigerbart)<input name="nextInvoiceNumber" value="${esc(initial)}" maxlength="40" placeholder="Exempel: 125"></label><label>Senast utfärdade fakturanummer i gamla systemet (referens)<input name="legacyLast" value="${esc(legacy)}" maxlength="40" placeholder="Exempel: 124"></label><p class="muted">Nummerformat och kontroll mot dubbletter måste verifieras före skarp fakturering. Ändringar här påverkar inte befintliga utkast.</p><h3>Språk och fakturamall</h3><p class="muted">Appspråk, fakturaspråk och jurisdiktion är oberoende inställningar. Val av språk ändrar inte juridiska regler.</p><label>Appspråk (användargränssnitt)<select name="language"><option value="sv" ${cfg.language==='sv'?'selected':''}>Svenska</option><option value="en" ${cfg.language==='en'?'selected':''}>English (översättning planerad)</option></select></label><label>Fakturaspråk<select name="invoiceLanguage"><option value="sv" ${(!cfg.invoiceLanguage||cfg.invoiceLanguage==='sv')?'selected':''}>Svenska</option><option value="en" ${cfg.invoiceLanguage==='en'?'selected':''}>English (framtida stöd)</option></select></label><p class="muted">Fakturaspråk kan i framtiden också anges per kund. Språkvalen sparas nu men ändrar ännu inte texten i appen eller fakturamallen.</p><label>Fakturamall<select name="invoiceTemplate"><option value="classic-a4" ${cfg.invoiceTemplate==='classic-a4'?'selected':''}>Traditionell svensk A4</option></select></label><h3>Moms och regelverk</h3><label>Standardmomssats (%)<select name="vatRate"><option value="25" ${cfg.vatRate==='25'?'selected':''}>25 %</option><option value="12" ${cfg.vatRate==='12'?'selected':''}>12 %</option><option value="6" ${cfg.vatRate==='6'?'selected':''}>6 %</option><option value="0" ${cfg.vatRate==='0'?'selected':''}>0 %</option></select></label><label>Regelverk (jurisdiktion)<select name="jurisdiction"><option value="SE" ${cfg.jurisdiction==='SE'?'selected':''}>Sverige – svenska regler</option><option value="EU" ${cfg.jurisdiction==='EU'?'selected':''}>Andra EU-länder (framtida stöd)</option><option value="US" ${cfg.jurisdiction==='US'?'selected':''}>USA (framtida stöd)</option><option value="OTHER" ${cfg.jurisdiction==='OTHER'?'selected':''}>Övriga världen (framtida stöd)</option></select></label><div class="notice">Endast svenska konsulttjänster i SEK med 25 % moms kan utfärdas.</div><div class="row"><button class="btn" type="submit">Spara konfiguration</button><button class="btn secondary" type="button" id="backCompany">Tillbaka</button></div></form>`;
+ $('backCompany').onclick=()=>{configOpen=false;settings()};
+ $('appConfigForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const next=String(f.get('nextInvoiceNumber')||'').trim(),old=String(f.get('legacyLast')||'').trim();if(!validInput(()=>{
+ if(legacy&&(!/^\d+$/.test(old)||BigInt(old)<BigInt(legacy)))throw Error('Tidigare nummerserie får inte sänkas.');
+ if(next||old||data.invoices.some(i=>i.status!=='draft'))checkNumber({...data,invoiceSequence:{legacyLast:old}},next);
+ }))return;if(next.length>40||old.length>40){alert('Fakturanumret är för långt.');return}const updated=structuredClone(data);updated.appConfig={...updated.appConfig,nextInvoiceNumber:next,language:String(f.get('language')),invoiceLanguage:String(f.get('invoiceLanguage')),vatRate:String(f.get('vatRate')),invoiceTemplate:String(f.get('invoiceTemplate')),jurisdiction:String(f.get('jurisdiction'))};updated.invoiceSequence={...data.invoiceSequence,legacyLast:old};if(!validInput(()=>writeStore(updated)))return;data=updated;alert('Appkonfigurationen har sparats lokalt. Inga fakturanummer har förbrukats.');appConfiguration()};
+}
+function invoiceDateAdd(iso,days){if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '';const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+Number(days));return d.toISOString().slice(0,10)}
+function invoiceItems(i,store=data){if(i.status==='draft'){const ids=new Set(i.entryIds);return store.entries.filter(e=>ids.has(e.id))}return (Array.isArray(i.archiveSnapshot?.entries)?i.archiveSnapshot.entries:null)}
+function invoiceCustomer(i,store=data){return i.status==='draft'?store.customers.find(c=>c.id===i.customerId):(i.archiveSnapshot?.customer||i.customerSnapshot||null)}
+// WP02 calculations
+const MAX_NET=1e12, RATES=[0,6,12,25];
+function hundredths(value,max=MAX_NET){
+ const n=Math.round(value*100);
+ if(!Number.isFinite(value)||value<0||n>max||n/100!==value)throw Error('Ange ett icke-negativt tal med högst två decimaler, högst '+(max/100).toLocaleString('sv-SE')+'.');
+ return n;
+}
+function validInput(check){
+ try{check();return true}catch(err){alert(err.message);return false}
+}
+function checkDefault(value){if(value!=null)hundredths(value)}
+function lineOre(e){
+ const q=hundredths(e.quantity,1e9),p=hundredths(e.price);
+ if(!q)throw Error('Antalet måste vara positivt.');
+ const net=Number((BigInt(q)*BigInt(p)+50n)/100n);
+ if(net>MAX_NET)throw Error('Radbeloppet överstiger 10 miljarder kr.');
+ return net;
+}
+function calculate(items,vatRate=25){
+ if(!RATES.includes(vatRate))throw Error('Ogiltig momssats.');
+ let netOre=0;
+ const lines=items.map(e=>{
+  const amount=lineOre(e);
+  netOre+=amount;
+  if(netOre>MAX_NET)throw Error('Summan av registreringar överstiger 10 miljarder kr.');
+  return {entryId:e.id,netOre:amount};
+ });
+ const vatOre=Math.floor((netOre*vatRate+50)/100);
+ return {version:1,vatRate,lines,netOre,vatOre,grossOre:netOre+vatOre};
+}
+function netSek(items){return calculate(items).netOre/100}
+function draftRate(i){return i.vatRate===undefined?25:i.vatRate}
+function checkDraft(i,store){
+ const ids=new Set(i.entryIds),items=invoiceItems(i,store),owners=new Map(store.projects.map(p=>[p.id,p.customerId]));
+ if(!Array.isArray(i.entryIds)||!ids.size||ids.size!==i.entryIds.length||items.length!==ids.size||
+    new Set(items.map(e=>e.id)).size!==ids.size||
+    store.entries.some(e=>e.draftId===i.id&&!ids.has(e.id))||
+    items.some(e=>e.draftId!==i.id||e.invoiceId||owners.get(e.projectId)!==i.customerId))
+  throw Error('Kontrollera utkastets registreringar. Rader saknas, är dubblerade eller tillhör annat utkast eller annan kund.');
+ return calculate(items,draftRate(i));
+}
+function invoiceAmounts(i,store){
+ const items=invoiceItems(i,store),snap=i.archiveSnapshot;
+ if(i.status==='draft')return calculate(items,draftRate(i));
+ if('calculationVersion' in i||'vatRate' in i||snap&&Object.hasOwn(snap,'amounts')){
+  const a=snap?.amounts,ids=new Set(i.entryIds);
+  if(i.calculationVersion!==1||!RATES.includes(i.vatRate)||!items?.length||!a||!Array.isArray(a.lines)||
+     !Array.isArray(i.entryIds)||ids.size!==items.length||i.entryIds.length!==items.length||
+     new Set(items.map(e=>e.id)).size!==items.length||items.some(e=>!Number.isSafeInteger(e.id)||e.id<1||!ids.has(e.id)))
+   throw Error('Ofullständigt fakturaunderlag.');
+  const expected=calculate(items,i.vatRate);
+  if(['version','vatRate','netOre','vatOre','grossOre'].some(k=>a[k]!==expected[k])||
+     a.lines.length!==items.length||expected.lines.some((l,n)=>l.entryId!==a.lines[n]?.entryId||l.netOre!==a.lines[n]?.netOre))
+   throw Error('Fakturans belopp eller moms stämmer inte.');
+  return a;
+ }
+ if(items===null)return null;
+ // WP01 used unrounded snapshot products and rounded gross only once.
+ calculate(items);
+ const net=items.reduce((sum,e)=>sum+e.quantity*e.price,0);
+ return {netOre:Math.round(net*100),grossOre:Math.round(net*125),vatRate:25};
+}
+function paymentOre(value){
+ const amount=hundredths(value,MAX_NET*1.25);
+ if(!amount)throw Error('Ogiltig betalning.');
+ return amount;
+}
+function paidOre(i){
+ return (i.payments||[]).reduce((sum,p)=>sum+(p.reversalOf===undefined?1:-1)*paymentOre(p.amount),0);
+}
+function settlement(i,d=data){
+ const a=invoiceAmounts(i,d);
+ const credits=(d.credits||[]).filter(c=>c.originalId===i.id);
+ const refunds=(d.refunds||[]).filter(r=>r.originalId===i.id);
+ const credited=-credits.reduce((n,c)=>n+c.archiveSnapshot.amounts.grossOre,0);
+ const refunded=refunds.reduce((n,r)=>n+paymentOre(r.amount),0);
+ return {credits,refunds,credited,refunded,balance:a?a.grossOre-credited-paidOre(i)+refunded:null};
+}
+function requireCredit(ok){if(!ok)throw Error('Kontrollera kreditunderlag, belopp, datum, orsak och val för återföring.')}
+function validDay(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s}
+function checkNumber(d,raw){
+ const history=d.invoices.filter(i=>i.status!=='draft').concat(d.credits||[]);
+ const legacy=String(d.invoiceSequence?.legacyLast??'').trim();
+ if((legacy&&!/^\d+$/.test(legacy))||history.some(i=>!/^\d+$/.test(String(i.invoiceNumber??'').trim())))
+  throw Error('Okänd nummerserie. Stoppa och stäm av historiken med ansvarig.');
+ if(typeof raw!=='string'||!/^\d{1,12}$/.test(raw)||BigInt(raw)===0n)throw Error('Ange ett positivt nummer med högst 12 siffror. Stoppa vid slut på serien.');
+ const previous=[legacy,...history.map(i=>i.invoiceNumber)];
+ if(previous.some(x=>/^\d+$/.test(String(x).trim())&&BigInt(x)>=BigInt(raw)))throw Error('Välj ett högre ledigt nummer.');
+}
+function creditBasis(i,d){
+ const s=i.archiveSnapshot,a=invoiceAmounts(i,d);
+ requireCredit(!['draft','credited'].includes(i.status)&&s?.company?.name&&s.customer?.name&&i.invoiceNumber&&i.archiveHtml&&a?.grossOre>0);
+ requireCredit(s.customer.id===i.customerId&&Array.isArray(i.entryIds)&&i.entryIds.length===s.entries.length);
+ const entries=s.entries,lines=calculate(entries,a.vatRate).lines;
+ requireCredit(entries.every(e=>i.entryIds.includes(e.id)));
+ requireCredit(new Set(entries.map(e=>e.id)).size===entries.length&&entries.every(e=>Number.isSafeInteger(e.id)&&e.id>0));
+ // Legacy totals rounded only once. Assign the difference to the last available lines.
+ let delta=a.netOre-lines.reduce((n,l)=>n+l.netOre,0);
+ for(let j=lines.length-1;j>=0&&delta;j--){
+  const change=Math.max(delta,-lines[j].netOre);
+  lines[j].netOre+=change;delta-=change;
+ }
+ const state=settlement(i,d);
+ let used=0;
+ for(const c of state.credits){
+  for(const l of c.archiveSnapshot.amounts.lines){
+   lines.find(x=>x.entryId===l.entryId).netOre+=l.netOre;
+   used-=l.netOre;
+  }
+ }
+ return {lines,used,a,state};
+}
+function creditFacts(d,i,{reason,invoiceDate,allocation,decision},invoiceNumber,archivedAt,version=2){
+ const {lines,used,a,state}=creditBasis(i,d);
+ requireCredit(validDay(invoiceDate)&&typeof reason==='string'&&reason.trim()&&reason.length<=160&&Array.isArray(allocation)&&allocation.length===lines.length);
+ let net=0;
+ const selected=[];
+ allocation.forEach((value,j)=>{
+  requireCredit(Number.isSafeInteger(value)&&value>=0&&value<=lines[j].netOre);
+  if(value)selected.push({entryId:lines[j].entryId,netOre:-value});
+  net+=value;
+ });
+ const full=used+net===a.netOre;
+ requireCredit(net>0&&(full?['return','closed'].includes(decision):decision===''));
+ const cumulativeNet=used+net;
+ const tax=calculate([{quantity:1,price:cumulativeNet/100}],a.vatRate).vatOre;
+ const cumulative=full?a.grossOre:cumulativeNet+Math.min(tax,a.grossOre-a.netOre);
+ const gross=cumulative-state.credited;
+ requireCredit(gross>=net&&cumulative<=a.grossOre);
+ const amounts={version:1,vatRate:a.vatRate,lines:selected,netOre:-net,vatOre:net-gross,grossOre:-gross};
+ const {company,customer,entries}=i.archiveSnapshot;
+ const archiveSnapshot=structuredClone({company,customer,entries:entries.filter((e,j)=>allocation[j]),amounts});
+ const credit={originalId:i.id,originalNumber:i.invoiceNumber,invoiceNumber,invoiceDate,reason,allocation,decision,archivedAt,vatRate:a.vatRate,archiveSnapshot};
+ if(version===2)credit.pdfVersion=2;
+ return credit;
+}
+function buildCredit(d,i,input,number,time,version=2){
+ const credit=creditFacts(d,i,input,number,time,version);
+ credit.archiveHtml=creditHtmlV1V2(credit);
+ return credit;
+}
+function checkCreditDocument(c){
+ if(c.pdfVersion===undefined){
+  requireCredit(c.archiveHtml===creditHtmlV1V2(c));
+  return;
+ }
+ requireCredit(c.pdfVersion===2);
+ const content=safeArchive(c.archiveHtml),sheet=content.firstElementChild;
+ requireCredit(content.childElementCount===1&&sheet?.matches('article.invoice-sheet'));
+ const compact=s=>String(s).replace(/\s/g,'').replace(/−/g,'-');
+ const verify=(selector,values)=>{
+  const nodes=sheet.querySelectorAll(selector);
+  requireCredit(nodes.length===values.length&&values.every((v,j)=>compact(nodes[j].textContent)===compact(v)));
+ };
+ const {entries,amounts:a,company,customer}=c.archiveSnapshot;
+ const party=p=>['name','orgNumber','vatNumber','address','postalCode','city','country','email','phone'].map(k=>p[k]).filter(Boolean).join(' · ');
+ verify('h2',['KREDITFAKTURA']);
+ verify('.invoice-top>div',[party(company),party(customer)]);
+ verify('.invoice-meta strong',[c.invoiceNumber,c.invoiceDate,c.originalNumber]);
+ verify('.invoice-comment',['Orsak: '+c.reason]);
+ verify('.invoice-lines tbody td',entries.flatMap((e,j)=>[
+  (j+1)+'. '+(e.article??'')+' '+(e.date??''),e.quantity,money(e.price),a.vatRate+' %',money(a.lines[j].netOre/100)
+ ]));
+ verify('.invoice-totals strong',['Exkl. moms',money(a.netOre/100),'Moms',money(a.vatOre/100),'Totalt',money(a.grossOre/100)]);
+ verify('.invoice-payment',['Ingen automatisk återbetalning.']);
+}
+// Frozen HTML contracts for legacy and WP-05. Add future formats separately.
+function creditHtmlV1V2(c){
+ const {company,customer,entries,amounts:a}=c.archiveSnapshot;
+ const party=p=>['name','orgNumber','vatNumber','address','postalCode','city','country','email','phone'].map(k=>p[k]).filter(Boolean).map(esc).join(' · ');
+ const sek=n=>{
+  const value=(n/100).toFixed(2).replace('.',',');
+  return c.pdfVersion===2?value.replace(/\B(?=(\d{3})+,)/g,' ')+' kr':value+' SEK';
+ };
+ return `<article class="invoice-sheet"><h2>KREDITFAKTURA</h2><div class="invoice-top"><div>${party(company)}</div><div>${party(customer)}</div></div>
+ <div class="invoice-meta">${[['Fakturanummer',c.invoiceNumber],['Fakturadatum',c.invoiceDate],['Avser faktura',c.originalNumber]].map(([k,v])=>`<div><span>${k}</span> <strong>${esc(v)}</strong></div>`).join('')}</div>
+ <p class="invoice-comment">Orsak: ${esc(c.reason)}</p>
+ <table class="invoice-lines"><thead><tr><th>Rad</th><th>Urspr. antal</th><th>À-pris</th><th>Moms</th><th>Kredit exkl.</th></tr></thead><tbody>${entries.map((e,j)=>`<tr><td>${c.pdfVersion===2?String(j+1)+'.':'#'+e.id} ${esc(e.article)} ${esc(e.date)}</td><td>${e.quantity}</td><td>${sek(hundredths(e.price))}</td><td>${a.vatRate} %</td><td>${sek(a.lines[j].netOre)}</td></tr>`).join('')}</tbody></table>
+ <div class="invoice-totals">${[['Exkl. moms',a.netOre],['Moms',a.vatOre],['Totalt',a.grossOre]].map(([k,v])=>`<div class="row"><strong>${k} </strong><strong>${sek(v)}</strong></div>`).join('')}</div><div class="invoice-payment">Ingen automatisk återbetalning.</div></article>`;
+}
+function validateLedger(d){
+ if(!('credits' in d||'refunds' in d))d={...d,credits:[],refunds:[]};
+ const replay={...d,credits:[],refunds:[]};
+ requireCredit(Array.isArray(d.credits)&&Array.isArray(d.refunds));
+ const numbers=new Set();
+ const returned=new Set(d.credits.filter(c=>c.decision==='return').map(c=>c.originalId));
+ const liveRows=new Map(d.entries.map(e=>[e.id,e]));
+ for(const i of d.invoices)if(i.calculationVersion===1&&!returned.has(i.id)){
+  for(const id of i.entryIds){
+   const live=liveRows.get(id);
+   requireCredit(live?.invoiceId===i.id&&!live.draftId);
+  }
+ }
+ for(const i of d.invoices)if(i.status!=='draft'&&i.invoiceNumber){
+  const n=String(i.invoiceNumber).replace(/^0+(?=\d)/,'');
+  requireCredit(!numbers.has(n));numbers.add(n);
+ }
+ for(const c of d.credits){
+  const i=d.invoices.find(x=>x.id===c.originalId);
+  requireCredit(i&&typeof c.archivedAt==='string'&&new Date(c.archivedAt).toISOString()===c.archivedAt);
+  for(const p of i.payments||[])if(p.reversalOf!==undefined)requireCredit(p.recordedAt<=c.archivedAt);
+  checkNumber({...replay,invoices:[i],invoiceSequence:null},c.invoiceNumber);
+  const n=String(BigInt(c.invoiceNumber));
+  requireCredit(!numbers.has(n));numbers.add(n);
+  const expected=creditFacts(replay,i,c,c.invoiceNumber,c.archivedAt,c.pdfVersion===undefined?1:c.pdfVersion);
+  const {archiveHtml,pdfArchive,originalRequired,...facts}=c;
+  requireCredit(JSON.stringify(expected)===JSON.stringify(facts));
+  checkCreditDocument(c);
+  for(const e of i.archiveSnapshot.entries){
+   const live=liveRows.get(e.id);
+   if(returned.has(i.id)){
+    requireCredit(live?.invoiceId!==i.id);
+    if(live?.invoiceId)requireCredit(d.invoices.some(x=>x.status!=='draft'&&x.id===live.invoiceId&&x.entryIds?.includes(e.id)));
+    if(live?.draftId)requireCredit(d.invoices.some(x=>x.status==='draft'&&x.id===live.draftId&&x.entryIds?.includes(e.id)));
+   }
+   else requireCredit(live?.invoiceId===i.id&&!live.draftId);
+  }
+  replay.credits.push(c);
+ }
+ if(d.credits.length||d.invoices.some(i=>i.calculationVersion===1)){
+  const next=String(d.appConfig?.nextInvoiceNumber||'').trim();
+  requireCredit(/^\d{1,13}$/.test(next)&&[...numbers].every(n=>!/^\d+$/.test(n)||BigInt(n)<BigInt(next)));
+ }
+ const ids=new Set();
+ for(const r of d.refunds){
+  const i=d.invoices.find(x=>x.id===r.originalId);
+  requireCredit(i&&validDay(r.date)&&Number.isSafeInteger(r.id)&&r.id>0&&!ids.has(r.id)&&paymentOre(r.amount)<=-settlement(i,replay).balance);
+  ids.add(r.id);replay.refunds.push(r);
+ }
+}
+// End WP02 calculations
+function ledgerChange(i,before,change){
+ requireCredit(data.invoices.includes(i)&&before===JSON.stringify(data));
+ const next=structuredClone(data);
+ next.credits??=[];next.refunds??=[];
+ change(next,next.invoices.find(x=>x.id===i.id));
+ validateBackup({format,environment,data:next});
+ writeStore(next);
+ data=next;
+ openReceivable(i.id);
+}
+function issueCredit(i,before,input){
+ issuanceGate(i,input.invoiceDate,true);
+ ledgerChange(i,before,d=>{
+  const raw=String(d.appConfig.nextInvoiceNumber).trim();
+  checkNumber(d,raw);
+  const c=buildCredit(d,i,input,raw,new Date().toISOString());
+  if(c.decision==='return')for(const row of i.archiveSnapshot.entries){
+   const live=d.entries.find(e=>e.id===row.id);
+   requireCredit(live?.invoiceId===i.id&&!live.draftId);
+   delete live.invoiceId;
+  }
+  freezePdf(c);d.credits.push(c);
+  d.appConfig.nextInvoiceNumber=String(BigInt(raw)+1n);
+ });
+ if(production)alert('Kreditfaktura '+data.credits.at(-1).invoiceNumber+' utfärdad. Spara PDF och säkerhetskopia i Filer.');
+}
+function creditPanel(i){
+ const {credits,refunds,credited,refunded,balance}=settlement(i);
+ let available=false;
+ try{available=creditBasis(i,data).lines.some(l=>l.netOre>0)}catch{}
+ return `<div class="card"><h3>Krediter för faktura ${esc(i.invoiceNumber)}</h3>
+ <p>Brutto ${money(receivableTotal(i))} · Krediterat ${money(credited/100)}<br>Betalt ${money(receivablePaid(i))} · Återbetalt ${money(refunded/100)}<br><strong>Saldo ${money(balance/100)}${balance<0?" · att återbetala":""}</strong></p>
+ ${credits.map((c,j)=>`<p>Kredit ${esc(c.invoiceNumber)} · ${esc(c.invoiceDate)} · ${money(c.archiveSnapshot.amounts.grossOre/100)} · ${esc(c.reason)} ${c.decision==='return'?'· Återförd':c.decision?'· Stängd':''}</p><button class="btn secondary" data-document="${data.credits.indexOf(c)}" data-credit-pdf="${j}">Dela PDF · ${esc(c.invoiceNumber)}</button><details><summary>Visa kredit ${esc(c.invoiceNumber)} · ${archiveTime(c.archivedAt)}</summary><button class="btn secondary" data-follow="${data.credits.indexOf(c)}">KREDITFAKTURA ${esc(c.invoiceNumber)}</button></details>`).join('')}
+ ${refunds.map(r=>`<p>Återbetalning ${esc(r.date)} · ${money(r.amount)}</p>`).join('')}
+ ${balance<0?`<form id="refundForm"><label>Datum<input required type="date" name="date" value="${localDate(new Date())}"></label><label>Återbetalning (kr)<input type="number" required name="amount" min=".01" max="${-balance/100}" step=".01"></label><button class="btn">Registrera återbetalning</button></form>`:''}
+ ${available?'<button class="btn" id="newCredit">Skapa kreditutkast</button><div id="creditEditor"></div>':credited?'':'Historiskt kreditunderlag saknas eller beloppet är noll.'}</div>`;
+}
+function bindCredits(i){
+ const before=JSON.stringify(data),{credits}=settlement(i);
+ document.querySelectorAll('[data-credit-pdf]').forEach(b=>b.onclick=()=>exportInvoicePdf(credits[b.dataset.creditPdf]));
+ if($('refundForm'))$('refundForm').onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData(e.target),amount=Number(f.get('amount')),date=f.get('date');
+  if(confirm('Registrera återbetalning '+money(amount)+'?'))validInput(()=>ledgerChange(i,before,d=>d.refunds.push({id:Date.now(),originalId:i.id,date,amount})));
+ };
+ if(!$('newCredit'))return;
+ $('newCredit').onclick=()=>{
+  const {lines}=creditBasis(i,data);
+  $('creditEditor').innerHTML=`<form id="creditForm"><label>Kreditdatum<input type="date" name="invoiceDate" required value="${localDate(new Date())}"></label><label>Orsak<textarea name="reason" rows="4" required maxlength="160"></textarea></label>
+  <button type="button" class="btn secondary" id="allCredit">Kreditera allt kvarvarande</button>
+  ${lines.map((l,j)=>`<label>#${l.entryId} ${esc(i.archiveSnapshot.entries[j].article)} · kvar ${money(l.netOre/100)} exkl. moms<input type="number" name="net" min="0" max="${l.netOre/100}" step=".01" value="0" required></label>`).join('')}
+  <label>Vid full kredit<select name="decision"><option value="">Delkredit</option><option value="closed">Håll stängda</option><option value="return">Återför för ny fakturering</option></select></label>
+  <button class="btn">Granska kredit</button><button type="button" class="btn secondary" id="cancelCredit">Avbryt</button></form><div id="creditReview"></div>`;
+  const form=$('creditForm'),review=$('creditReview');
+  form.oninput=()=>review.innerHTML='';
+  $('cancelCredit').onclick=()=>openReceivable(i.id);
+  $('allCredit').onclick=()=>{form.querySelectorAll('[name=net]').forEach(el=>el.value=el.max);review.innerHTML=''};
+  form.onsubmit=e=>{
+   e.preventDefault();review.innerHTML='';
+   validInput(()=>{
+    const f=new FormData(form),input={invoiceDate:f.get('invoiceDate'),reason:f.get('reason').trim(),decision:f.get('decision'),allocation:f.getAll('net').map(v=>hundredths(Number(v)))};
+    const c=buildCredit(data,i,input,'Utkast',null);
+    review.innerHTML='<strong>UTKAST – EJ UTFÄRDAD</strong><a class="btn secondary" id="creditPdfPreview" target="_blank" rel="noopener">Öppna PDF</a>'+'<button class="btn" id="archiveCredit">Utfärda kreditfaktura</button>';
+    pdfLink($('creditPdfPreview'),{...c,status:'draft'});
+    $('archiveCredit').onclick=()=>{if(confirm('Har du kontrollerat numret mot alla sparade dokument, även efter återställning? Avbryt vid osäkerhet. Utfärda kreditfaktura '+data.appConfig.nextInvoiceNumber+'?'))validInput(()=>issueCredit(i,before,input))};
+   });
+  };
+ };
+}
+
+function invoiceNet(i,store=data){const a=invoiceAmounts(i,store);return a?a.netOre/100:null}
+function invoicePeriod(items){const ds=items.map(e=>e.date).filter(Boolean).sort();return ds.length?ds[0]+' – '+ds[ds.length-1]:'Ingen period'}
+function invoiceGroups(items){const groups=new Map();items.forEach(e=>{const p=data.projects.find(p=>p.id===e.projectId);const key=(p?.reference||'').trim();if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e)});return [...groups]}
+// v1.9: payment records belong to the archived test invoice, never to its immutable snapshot.
+function receivableTotal(i){const a=invoiceAmounts(i,data);return a?a.grossOre/100:null}
+function receivablePaid(i){return paidOre(i)/100}
+function receivableRemaining(i){const a=invoiceAmounts(i,data);return a?settlement(i).balance/100:null}
+function receivableStatus(i){if(i.status==='draft')return 'Utkast';if(i.status==='credited')return 'Krediterad';const paid=receivablePaid(i),left=receivableRemaining(i);if(left===null)return 'Historik saknas';if(left<0)return 'Att återbetala';if(left===0)return settlement(i).credited===invoiceAmounts(i,data).grossOre&&settlement(i).credited?'Krediterad':'Betald';if(paid>0)return 'Delbetald';return i.dueDate&&i.dueDate<localDate(new Date())?'Förfallen':'Obetald'}
+function reversible(i,p){
+ const {credits,refunds}=settlement(i);
+ return i.status==='issued'&&!credits.length&&!refunds.length&&p.reversalOf===undefined&&
+  !i.payments.some(x=>x.reversalOf===p.id);
+}
+function reversePayment(i,id,revision){
+ const p=i.payments?.find(x=>x.id===id);
+ if(!production||!p||!reversible(i,p))throw Error('Betalningen kan inte rättas.');
+ const now=new Date();
+ ledgerChange(i,revision,(_,copy)=>copy.payments.push({
+  id:now.getTime(),recordedAt:now.toISOString(),date:localDate(now),amount:p.amount,reversalOf:id,note:'Felregistrering'
+ }));
+}
+function paymentPanel(i){if(i.status==='draft')return '';const total=receivableTotal(i),paid=receivablePaid(i),remaining=receivableRemaining(i);if(total===null)return `<div class="card" style="cursor:default"><h3>Kundreskontra – betalningar</h3><div class="notice">Historiska fakturarader saknas. Fakturabelopp och kvarstående skuld är inte tillgängliga. Befintliga betalningar visas skrivskyddat.</div><p>Registrerat betalt: ${money(paid)}<br>Förfallodatum: ${esc(i.dueDate||'Saknas')}</p>${(i.payments||[]).length?`<h4>Betalningshistorik</h4>${i.payments.map(p=>`<div class="row"><span>${esc(p.date)} · ${money(p.amount)} ${p.note?'· '+esc(p.note):''}</span></div>`).join('')}`:'<p class="muted">Inga betalningar registrerade.</p>'}</div>`;if(i.status==='credited')return '';return `<div class="card" style="cursor:default"><h3>Kundreskontra – betalningar</h3><p><strong>${esc(receivableStatus(i))}</strong> · Totalt inkl. moms: ${money(total)}<br>Registrerat betalt: ${money(paid)}<br><strong>${remaining<0?'Att återbetala':'Kvar att betala'}: ${money(Math.abs(remaining))}</strong><br>Förfallodatum: ${esc(i.dueDate||'Saknas')}</p>${(i.payments||[]).length?`<h4>Betalningshistorik</h4>${i.payments.map(p=>`<div class="row" style="flex-wrap:wrap"><span>${production?(p.reversalOf===undefined?"Betalning #"+esc(p.id):"Rättelse av #"+esc(p.reversalOf)+" ·"):""} ${esc(p.date)} · ${p.reversalOf===undefined?"":"−"}${money(p.amount)} ${p.note?'· '+esc(p.note):''}</span>${(production?!reversible(i,p):settlement(i).credits.length)?'':'<button type="button" class="btn secondary" data-remove-payment="'+esc(p.id)+'">' + (production?'Rätta felregistrering':'Ångra') + '</button>'}</div>`).join('')}`:'<p class="muted">Inga betalningar registrerade.</p>'}${production&&settlement(i).credits.length?"<p>Betalningar kan inte rättas efter kreditering. Stäm av manuellt.</p>":""}${remaining>0?`<form id="paymentForm"><div class="row"><label style="flex:1">Betalningsdatum<input type="date" name="date" required value="${localDate(new Date())}"></label><label style="flex:1">Belopp (kr)<input type="number" name="amount" required min="0.01" step="0.01" max="${remaining.toFixed(2)}" value="${remaining.toFixed(2)}"></label></div><label>Anteckning (valfri)<input name="note" maxlength="120" placeholder="T.ex. banköverföring"></label><button class="btn" type="submit">Registrera betalning</button></form>`:'<p class="muted">Inget belopp kvar att betala.</p>'}<p class="muted">Endast lokal reskontra. Inga banktransaktioner utförs.</p></div>`}
+function savePayments(i,payments){
+ validInput(()=>{
+  requireCredit(data.invoices.includes(i));
+  const next={...data,invoices:data.invoices.map(x=>x===i?{...i,payments}:x)};
+  validateBackup({format,environment,data:next});
+  writeStore(next);i.payments=payments;
+  openReceivable(i.id);
+ });
+}
+function bindPaymentPanel(i){if(i.status==='draft'||i.status==='credited'||receivableTotal(i)===null)return;const form=$('paymentForm'),revision=JSON.stringify(data);if(form)form.onsubmit=e=>{e.preventDefault();if(revision!==JSON.stringify(data)||!data.invoices.includes(i))return;const f=new FormData(form),date=String(f.get('date')),amount=Number(f.get('amount')),remaining=receivableRemaining(i);if(!validInput(()=>paymentOre(amount)))return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||amount>remaining){alert('Ange ett giltigt datum och ett belopp högst lika med kvarstående skuld.');return}if(!confirm('Registrera betalning på '+money(amount)+'?'))return;savePayments(i,[...(i.payments||[]),{id:Date.now(),date,amount,note:String(f.get('note')||'').trim().slice(0,120)}])};document.querySelectorAll('[data-remove-payment]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.removePayment);if(production){
+ const p=i.payments.find(x=>x.id===id);
+ if(p&&confirm('Rätta felregistrerad betalning '+money(p.amount)+' från '+p.date+'? Originalet sparas. Ingen banköverföring görs.'))validInput(()=>reversePayment(i,id,revision));
+ return;
+}if(!confirm('Ångra denna betalning?'))return;if(revision===JSON.stringify(data)&&!settlement(i).credits.length)savePayments(i,(i.payments||[]).filter(p=>p.id!==id))})}
+const viewKey=storeKey+'-invoice-view';
+let refreshRegister;
+function openReceivable(id){refreshRegister?.(data.invoices.find(i=>i.id===id))}
+function orderedDocuments(list,sort){
+ const numeric=i=>/^\d+$/.test(i.invoiceNumber)?BigInt(i.invoiceNumber):null;
+ return list.slice().sort((a,b)=>{
+  const date=String(a.invoiceDate||'').localeCompare(String(b.invoiceDate||''));
+  if(sort.startsWith('date')&&date)return sort==='dateAsc'?date:-date;
+  const x=numeric(a),y=numeric(b);
+  if((x===null)!==(y===null))return x===null?1:-1;
+  if(x!==y)return (x<y?-1:1)*(sort==='asc'?1:-1);
+  return -date||a.id-b.id||Number(!!a.originalId)-Number(!!b.originalId);
+ });
+}
+function pdfLink(target,i){
+ const url=URL.createObjectURL(makeInvoicePdf(i));
+ target.href=url;
+ const observer=new MutationObserver(()=>{
+  if(!target.isConnected){observer.disconnect();URL.revokeObjectURL(url)}
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+}
+function setupRegister(){
+ const type=$('docType'),status=$('invoiceStatusFilter'),sort=$('docOrder'),view=$('docView'),list=$('issuedInvoiceList');
+ if(localStorage.getItem(viewKey)==='compact')view.value='compact';
+ const state=i=>i.originalId?'Kredit':receivableStatus(i);
+ const matches=i=>status.value==='all'||(status.value==='unpaid'&&state(i)==='Förfallen')||
+  state(i)===({unpaid:'Obetald',overdue:'Förfallen',partpaid:'Delbetald',paid:'Betald',credit:'Krediterad',refund:'Att återbetala',issuedCredit:'Kredit',unknown:'Historik saknas'})[status.value];
+ let active;
+ function show(i,button){
+  list.querySelector('[aria-expanded=true]')?.setAttribute('aria-expanded','false');
+  $('issuedInvoiceDetails')?.remove();
+  active=i;if(!i)return;
+  button.setAttribute('aria-expanded','true');
+  const box=document.createElement('div');box.id='issuedInvoiceDetails';button.after(box);
+  const original=i.originalId?data.invoices.find(x=>x.id===i.originalId):i;
+  const eligible=!i.originalId&&i.status!=='credited'&&receivableTotal(i)!==null;
+  box.innerHTML=`<p>${production?'Arkiv':'TESTKOPIA'} · ${archiveTime(i.archivedAt)} · ${esc(i.originalId?i.reason:i.dueDate?'Förfallodag '+i.dueDate:'')}</p>
+   ${i.pdfArchive||i.archiveHtml?`<a class="btn secondary" target="_blank" rel="noopener" id="readPdf">Öppna PDF</a> <button class="btn" id="printArchived">Dela PDF</button><p>${i.pdfArchive?'PDF öppnas från arkivet.':'PDF från äldre arkivkopia.'} Välj Filer, Mail eller Skriv ut om tillgängligt.</p>`:'Arkivkopia saknas.'}
+   ${i.originalId?`<button class="btn secondary" id="toOriginal">Avser faktura ${esc(i.originalNumber)}</button>`:paymentPanel(i)+(eligible?creditPanel(i):'')}`;
+  if($('readPdf')){
+   try{pdfLink($('readPdf'),i)}catch(e){$('readPdf').replaceWith(e.message)}
+   $('printArchived').onclick=()=>exportInvoicePdf(i);
+  }
+  if(i.originalId)$('toOriginal').onclick=()=>follow(original);
+  else{
+   bindPaymentPanel(i);if(eligible)bindCredits(i);
+   box.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>follow(data.credits[b.dataset.follow]));
+  }
+ }
+ function follow(i){
+  if(!i)return;
+  type.value=status.value='all';refreshRegister(i);
+  list.querySelector('[aria-expanded=true]').scrollIntoView({block:'center'});
+ }
+ refreshRegister=(keep)=>{
+  const prior=keep&&active?.id===keep.id&&!active.originalId&&list.querySelector('[aria-expanded=true]');
+  const top=prior&&prior.getBoundingClientRect().top;
+  const docs=orderedDocuments(data.invoices.filter(i=>i.status!=='draft').concat(data.credits||[]),sort.value);
+  list.className=view.value;list.replaceChildren();active=null;
+  for(const i of docs){
+   const credit=!!i.originalId;
+   if(i!==keep&&((type.value!=='all'&&type.value!==(credit?'credit':'invoice'))||!matches(i)))continue;
+   const b=document.createElement('button');b.className='docHeader';b.setAttribute('aria-expanded','false');
+   if(!credit)b.dataset.readInvoice=i.id;else b.dataset.readCredit=i.id;
+   b.innerHTML=invoiceRegisterCard(i);
+   b.onclick=()=>{if(active===i&&!matches(i))refreshRegister();else show(active===i?null:i,b)};list.append(b);
+   if(i===keep)show(i,b);
+  }
+  $('archiveUsage').outerHTML=archiveUsage();
+  if(prior&&active===keep){const offset=list.querySelector('[aria-expanded=true]').getBoundingClientRect().top-top;if(offset)window.scrollBy(0,offset)}
+  if(!list.children.length)list.textContent='Inga dokument med valt filter.';
+ };
+ for(const el of [type,status,sort])el.onchange=()=>refreshRegister();
+ view.onchange=()=>{localStorage.setItem(viewKey,view.value);list.className=view.value};
+ refreshRegister();
+}
+function invoiceStatusLabel(i){return ({draft:'Utkast',issued:'Utfärdad',sent:'Skickad',partpaid:'Delbetald',paid:'Betald',credited:'Krediterad'})[i.status]||'Okänd status'}
+const archiveTime=t=>t?new Date(t).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}):'';
+function invoiceRegisterCard(i){const credit=!!i.originalId,amount=credit?i.archiveSnapshot.amounts.grossOre/100:receivableTotal(i);return `<strong>${credit?'Kredit':'Faktura'} ${esc(i.invoiceNumber||'Nummer saknas')}</strong><span>${esc(invoiceCustomer(i)?.name||'Okänd kund')}</span><small>${esc(i.invoiceDate)} · ${credit?'Kredit':receivableStatus(i)}${!credit&&invoiceItems(i)===null?' · Historiska rader saknas':''}</small><b class="amount">${amount===null?'–':money(amount)}</b>`;}
+function draftCard(i){
+ const c=invoiceCustomer(i),items=invoiceItems(i),sum=invoiceNet(i);
+ return `<div class="card"><strong>Utkast · ${esc(c?.name)}</strong>
+ <p>Skapat ${esc(i.created)} · ${items.length} poster · ${esc(invoicePeriod(items))} · ${sum===null?'–':money(sum)} exkl. moms</p>
+ <div class="row" style="flex-wrap:wrap"><button class="btn" data-open-draft="${i.id}">Redigera och förhandsgranska</button><button class="btn secondary" data-delete-draft="${i.id}">Ta bort utkast</button></div></div>`;
+}
+function invoices(){const drafts=data.invoices.filter(i=>i.status==='draft'),issued=data.invoices.filter(i=>i.status!=='draft');const statuses=[['all','Alla'],['unpaid','Obetalda'],['overdue','Förfallna'],['partpaid','Delbetalda'],['paid','Betalda'],['credit','Krediterade'],['refund','Att återbetala']];const legacy=String(data.invoiceSequence?.legacyLast||'');$('invoices').innerHTML=`<h2>Fakturaregister</h2><p class="muted">Utkast och utfärdade dokument.</p>${archiveUsage()}<h3>Fakturautkast (${drafts.length})</h3>${drafts.length?drafts.map(draftCard).join(''):'<div class="empty">Inga fakturautkast ännu.</div>'}<div id="invoiceEditor"></div><h3>Dokument (${issued.length+(data.credits?.length||0)}) · inkl. moms</h3>
+<div class="docOptions"><label>Visning<select id="docView"><option value="normal">Normal vy</option><option value="compact">Kompakt vy</option></select></label>
+<label>Sortera<select id="docOrder"><option value="desc">Nummer ↓</option><option value="asc">Nummer ↑</option><option value="dateDesc">Datum ↓</option><option value="dateAsc">Datum ↑</option></select></label>
+<label>Typ<select id="docType"><option value="all">Alla</option><option value="invoice">Faktura</option><option value="credit">Kredit</option></select></label><label>Visa status<select id="invoiceStatusFilter">${statuses.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}<option value="issuedCredit">Kreditfakturor</option><option value="unknown">Historik saknas</option></select></label></div><div id="issuedInvoiceList"></div><button class="btn full secondary" id="goReport">Gå till Rapporter</button><div class="notice">Ingen automatisk säkerhetskopiering.</div><div class="card" style="cursor:default"><h3>Säkerhetskopiering</h3><p class="muted">Spara en kopia i Filer/iCloud Drive. Kopian innehåller kunduppgifter, registreringar, utkast, arkiv och konfiguration. Filen är inte krypterad.</p><button type="button" class="btn secondary full" id="exportBackup">Spara säkerhetskopia (JSON)</button><label style="margin-top:14px">Återställ från säkerhetskopia<input type="file" id="importBackup" accept=".json,application/json"></label><div id="restorePreview" aria-live="polite"></div></div>`;
+ setupRegister();$('exportBackup').onclick=exportBackup;$('importBackup').onchange=prepareRestore;$('goReport').onclick=()=>tab('reports');document.querySelectorAll('[data-open-draft]').forEach(b=>b.onclick=()=>{try{invoiceEditor(Number(b.dataset.openDraft))}catch(err){console.error('Fakturaförhandsgranskning:',err);alert('Förhandsgranskningen kunde inte öppnas: '+err.message)}});document.querySelectorAll('[data-delete-draft]').forEach(b=>b.onclick=()=>{const id=Number(b.dataset.deleteDraft),i=data.invoices.find(i=>i.id===id);if(!i||!confirm('Ta bort utkastet och frigör registreringarna?'))return;data.entries.forEach(e=>{if(e.draftId===id)delete e.draftId});data.invoices=data.invoices.filter(x=>x.id!==id);save();invoices()})}
+function invoiceEditor(id){const i=data.invoices.find(i=>i.id===id&&i.status==='draft');if(!i||!validInput(()=>checkDraft(i,data)))return;const c=data.customers.find(c=>c.id===i.customerId),items=invoiceItems(i),today=localDate(new Date());const days=i.paymentDays??c?.paymentDays??30,date=i.invoiceDate||today;const due=(i.manualDue&&i.dueDate)?i.dueDate:invoiceDateAdd(date,days);if(i.paymentDays==null||(!i.manualDue&&i.dueDate!==due)){i.paymentDays=days;i.invoiceDate=date;i.dueDate=due;save()}$('invoiceEditor').innerHTML=`<h2>Redigera fakturautkast – ${esc(c?.name||'Okänd kund')}</h2><form id="invoiceForm"><div class="row"><label style="flex:1">Fakturadatum<input name="invoiceDate" type="date" required value="${esc(date)}"></label><label style="flex:1">Betalningsvillkor, dagar<input name="paymentDays" type="number" min="0" max="365" step="1" required value="${days}"></label></div><label>Förfallodatum (kan ändras manuellt)<input name="dueDate" type="date" required value="${esc(due)}"></label><label class="checkline"><input type="checkbox" name="attachReport" ${i.attachReport?'checked':''}> Bifoga detaljerad registreringsrapport som fakturaunderlag</label><label>Kommentar på fakturan (frivilligt)<textarea name="comment" rows="2" maxlength="160">${esc(i.comment||'')}</textarea></label><p class="muted">Fakturaperiod: ${esc(invoicePeriod(items))}. Datum och betalningsvillkor kan ändras innan fakturan utfärdas.</p><div class="row"><button class="btn" type="submit">Spara utkast</button><button class="btn secondary" type="button" id="previewInvoice">Förhandsgranska</button><button class="btn secondary" type="button" id="archiveTest">Utfärda faktura</button></div></form><div id="invoicePreview"></div>`;
+ const commentInput=$('invoiceForm').elements.namedItem('comment');commentInput.addEventListener('input',()=>{const lines=commentInput.value.split(/\r?\n/);if(lines.length>2)commentInput.value=lines.slice(0,2).join('\n')});
+ const f=$('invoiceForm'),dateInput=f.elements.namedItem('invoiceDate'),daysInput=f.elements.namedItem('paymentDays'),dueInput=f.elements.namedItem('dueDate');let manualDue=!!i.manualDue;const recalc=()=>{manualDue=false;dueInput.value=invoiceDateAdd(dateInput.value,daysInput.value)};dateInput.onchange=recalc;daysInput.onchange=recalc;dueInput.onchange=()=>{manualDue=dueInput.value!==invoiceDateAdd(dateInput.value,daysInput.value)};
+ function persist(archive=false){if(!data.invoices.includes(i)||!validInput(()=>checkDraft(i,data)))return false;const previous={...i};const fd=new FormData(f),d=String(fd.get('invoiceDate')||''),v=Number(fd.get('paymentDays')),due=String(fd.get('dueDate')||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!/^\d{4}-\d{2}-\d{2}$/.test(due)||!Number.isInteger(v)||v<0||v>365){alert('Kontrollera datum och betalningsvillkor.');return false}i.invoiceDate=d;i.paymentDays=v;i.dueDate=due;i.manualDue=manualDue;i.comment=String(fd.get('comment')||'').split(/\r?\n/).slice(0,2).join('\n');i.attachReport=fd.has('attachReport');try{if(!archive){save();return true}if(archiveTestInvoice(i))return true}catch(err){alert("Kunde inte spara: "+err.message)}{for(const key of Object.keys(i))if(!(key in previous))delete i[key];Object.assign(i,previous);showInvoicePreview(i);return false}}
+ f.onsubmit=e=>{e.preventDefault();if(persist()){alert('Fakturautkastet är sparat.');invoiceEditor(id)}};
+ $('previewInvoice').onclick=()=>{if(persist()){showInvoicePreview(i);$('invoicePreview').scrollIntoView({block:'start',behavior:'smooth'})}};$('archiveTest').onclick=()=>{persist(true)};showInvoicePreview(i);$('invoiceEditor').scrollIntoView({block:'start',behavior:'smooth'})}
+function canShareFile(file){
+ try{return navigator.share&&navigator.canShare?.({files:[file]})}catch{return false}
+}
+async function exportBackup(){
+
+ try{
+  if(localStorage.getItem(storeKey)!==storedRevision)throw Error('Ladda om sidan innan export.');
+  const payload={format,environment,check:checksum(JSON.stringify(data)),version:'1.10.0',exportedAt:new Date().toISOString(),data};
+  validateBackup(payload);
+  const content=JSON.stringify(payload,null,2),name='timetracker-'+environment+'-backup-'+localDate(new Date())+'-'+new Date().toTimeString().slice(0,5).replace(':','')+'.json';
+  const blob=new Blob([content],{type:'application/json'});
+  if(blob.size>25*1024*1024)throw Error('Kopian överskrider gränsen för återställning. Stoppa och kontakta ansvarig.');
+  if(navigator.canShare&&navigator.share){
+   const file=new File([blob],name,{type:'application/json'});
+   if(canShareFile(file)){
+    try{await navigator.share({files:[file]});return}
+    catch(err){if(err.name==='AbortError')return;throw err}
+   }
+  }
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  alert('Spara den nedladdade JSON-filen i Filer, gärna i iCloud Drive. Kontrollera att filen finns där.');
+ }catch(err){alert('Säkerhetskopian kunde inte skapas: '+err.message)}
+}
+function safeArchive(html){
+ const template=document.createElement('template');
+ template.innerHTML=html;
+ for(const node of template.content.querySelectorAll('*')){
+  if(!/^(ARTICLE|SECTION|DIV|SPAN|H[1-6]|P|STRONG|B|SMALL|BR|TABLE|THEAD|TBODY|TFOOT|TR|TH|TD)$/.test(node.tagName)||
+    [...node.attributes].some(a=>!['class','style','colspan','rowspan'].includes(a.name)||
+     (a.name==='style'&&!/^[a-z0-9:; .%#,-]*$/i.test(a.value))))throw Error('Otillåtet innehåll i arkivkopia.');
+ }
+ return template.content;
+}
+function checkArchivedDocument(i){
+ // Inspect an inert copy without rendering or rewriting the historical document.
+ const content=safeArchive(i.archiveHtml||'');
+ const sheet=content.firstElementChild;
+ const required=['.invoice-top','.invoice-meta strong','.invoice-lines tbody tr td:last-child',
+  '.invoice-totals .grand strong:last-child','.invoice-payment'];
+ if(content.childElementCount!==1||!sheet.matches('article.invoice-sheet')||
+    required.some(selector=>!sheet.querySelector(selector)?.textContent.trim())||
+    (i.archiveSnapshot.invoice?.attachReport&&!sheet.querySelector('.invoice-attachment')))
+  throw Error('Arkiverad fakturakopia saknas eller är ofullständig.');
+ const totals=[...sheet.querySelectorAll('.invoice-totals .row strong:last-child')];
+ const normalized=s=>s.replace(/\s/g,'');
+ if(sheet.querySelector('.invoice-meta strong').textContent.trim()!==String(i.invoiceNumber)||
+  ['netOre','vatOre','grossOre'].some((k,j)=>normalized(totals[j]?.textContent||'')!==normalized(money(i.archiveSnapshot.amounts[k]/100))))
+  throw Error('Arkivkopians nummer eller belopp stämmer inte.');
+}
+function validateBackup(payload){
+ if(!payload||payload.format!==(typeof format==='undefined'?'dolevi-demo-backup':format)||typeof payload.data!=='object'||!payload.data||Array.isArray(payload.data))throw Error('Filen är inte en Dolevi-säkerhetskopia.');
+ const d=payload.data;
+ const env=typeof environment==='undefined'?'test':environment;
+ if([payload.environment,d.environment].some(x=>x!==env&&!(env==='test'&&x===undefined)))throw Error('Fel miljö.');
+ for(const field of ['customers','projects','entries','articles','invoices']){
+  if(!Array.isArray(d[field]))throw Error('Säkerhetskopian saknar giltig lista: '+field);
+  if(d[field].length>100000)throw Error('Orimligt många poster i '+field);
+ }
+ if(!d.company||typeof d.company!=='object'||Array.isArray(d.company))throw Error('Företagsuppgifter saknas.');
+ for(const field of ['customers','projects','entries','articles','invoices']){
+  const ids=new Set();
+  for(const item of d[field]){
+   if(!item||typeof item!=='object'||Array.isArray(item)||!Number.isSafeInteger(item.id)||item.id<1||ids.has(item.id))throw Error('Felaktigt eller dubblerat ID i '+field);
+   ids.add(item.id);
+  }
+ }
+ const customers=new Set(d.customers.map(x=>x.id)),projects=new Map(d.projects.map(x=>[x.id,x]));
+ for(const p of d.projects)if(!customers.has(p.customerId))throw Error('Ett uppdrag saknar kund.');
+ for(const e of d.entries){const project=projects.get(e.projectId);if(!project||!customers.has(project.customerId)||(e.customerId!=null&&e.customerId!==project.customerId))throw Error('En registrering har en ogiltig kund eller ett ogiltigt uppdrag.');}
+ calculate(d.entries);
+ for(const p of d.projects)checkDefault(p.hourlyPrice);
+ for(const a of d.articles)checkDefault(a.price);
+ for(const i of d.invoices){
+  if(!customers.has(i.customerId)||!['draft','issued','sent','partpaid','paid','credited'].includes(i.status))throw Error('En faktura har ogiltig kund eller status.');
+  if(i.status==='draft'&&(i.archiveSnapshot||i.calculationVersion!==undefined))throw Error('Ogiltigt utkast.');
+  const amounts=i.status==='draft'?checkDraft(i,d):invoiceAmounts(i,d);
+  if(i.pdfVersion!==undefined&&i.pdfVersion!==2)throw Error('Okänd PDF-version.');
+  if(i.calculationVersion===1)checkArchivedDocument(i);else if(i.archiveHtml&&typeof document!=="undefined")safeArchive(i.archiveHtml);
+  if(i.payments!==undefined){if(!Array.isArray(i.payments)||i.payments.length>10000||i.status==='draft')throw Error('Ogiltig betalningshistorik.');const paymentIds=new Map(),reversed=new Set();let paidCents=0;for(const p of i.payments){if(!p||!Number.isSafeInteger(p.id)||paymentIds.has(p.id)||typeof p.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||!Number.isFinite(Date.parse(p.date))||typeof p.note!=='string'||p.note.length>120)throw Error('Ogiltig betalning i säkerhetskopian.');
+   const amount=paymentOre(p.amount);
+   if(p.reversalOf!==undefined){
+    const original=paymentIds.get(p.reversalOf);
+    if(env!=='production'||i.status!=='issued'||!original||original.reversalOf!==undefined||
+       reversed.has(p.reversalOf)||original.amount!==p.amount||!validDay(p.date)||p.date<i.invoiceDate||
+       typeof p.recordedAt!=='string'||new Date(p.recordedAt).toISOString()!==p.recordedAt||
+       p.recordedAt<i.archivedAt||p.id!==Date.parse(p.recordedAt)||p.date>localDate(new Date())||p.note!=='Felregistrering')throw Error('Ogiltig betalningsrättelse.');
+    reversed.add(p.reversalOf);paidCents-=amount;
+   }else paidCents+=amount;
+   paymentIds.set(p.id,p);
+   if(amounts&&paidCents>amounts.grossOre)throw Error('Betalningarna överstiger fakturabeloppet.');
+   if(paidCents>MAX_NET*1.25)throw Error("Ogiltig betalningssumma.")}
+  }
+ }
+ if(d.appConfig!=null&&(typeof d.appConfig!=='object'||Array.isArray(d.appConfig)))throw Error('Felaktig appkonfiguration.');
+ if(d.appConfig?.vatRate!==undefined&&!RATES.some(r=>d.appConfig.vatRate===r||d.appConfig.vatRate===String(r)))throw Error('Ogiltig momssats.');
+ if(d.invoiceSequence!=null&&(typeof d.invoiceSequence!=='object'||Array.isArray(d.invoiceSequence)))throw Error('Felaktig fakturanummerserie.');
+ const seen=new Set();
+ for(const i of d.invoices){
+  if(i.status==='draft'){if(i.invoiceNumber!=null&&i.invoiceNumber!=='')throw Error('Numrerat utkast.');continue}
+  const n=String(i.invoiceNumber??'').trim().replace(/^0+(?=\d)/,'');
+  if((i.calculationVersion===1&&!/^[1-9]\d{0,11}$/.test(n))||(n&&seen.has(n)))throw Error('Ogiltigt eller dubblerat fakturanummer.');
+  if(n)seen.add(n);
+ }
+ validateLedger(d);
+ const docs=d.invoices.filter(i=>i.status!=='draft').concat(d.credits||[]);
+ for(const doc of docs)if(doc.originalRequired||doc.pdfArchive||env==='production')originalPdf(doc);
+ if(env==='production')checkSeries(d,docs);
+ return d;
+}
+function checkRecovery(candidate){
+ const stop=()=>{throw Error('Kopian saknar eller ändrar känd historik eller sänker nummerserien. Behåll nuvarande data och stäm av mot sparade dokument.')};
+ const documents=d=>d.invoices.filter(i=>i.status!=='draft').concat(d.credits||[]);
+ const retains=(before=[],after=[])=>{
+  const records=new Set(after.map(item=>JSON.stringify(item)));
+  return before.every(item=>records.has(JSON.stringify(item)));
+ };
+ if(production&&data.first!==undefined&&candidate.first!==data.first)stop();
+ if(!retains(data.refunds,candidate.refunds))stop();
+ const restored=new Map(documents(candidate).map(i=>[String(i.invoiceNumber),i]));
+ for(const i of documents(data)){
+  const copy=i.invoiceNumber?restored.get(String(i.invoiceNumber)):documents(candidate).find(x=>x.id===i.id&&!x.invoiceNumber);
+  if(copy&&!i.originalId){
+   const {payments,...original}=i,{payments:later,...replacement}=copy;
+   if(JSON.stringify(original)!==JSON.stringify(replacement))stop();
+  }
+  if(production&&copy){
+   const count=i.payments?.length||0;
+   if((i.payments||[]).some((p,j)=>JSON.stringify(p)!==JSON.stringify(copy.payments?.[j])))stop();
+   if(copy.payments?.slice(count).some(p=>p.reversalOf!==undefined)&&
+      [...(data.credits||[]),...(data.refunds||[])].some(x=>x.originalId===i.id))stop();
+  }
+  if(!copy||!retains(i.payments,copy.payments)||JSON.stringify(copy.pdfArchive)!==JSON.stringify(i.pdfArchive)||copy.pdfVersion!==i.pdfVersion||copy.archiveHtml!==i.archiveHtml||copy.originalId!==i.originalId||
+      (i.originalId&&JSON.stringify(copy)!==JSON.stringify(i))||
+      (i.archiveSnapshot&&JSON.stringify(copy.archiveSnapshot)!==JSON.stringify(i.archiveSnapshot))||
+    (i.calculationVersion===1&&copy.id!==i.id))stop();
+ }
+ for(const field of [d=>d.appConfig?.nextInvoiceNumber,d=>d.invoiceSequence?.legacyLast]){
+  const old=String(field(data)??'').trim(),next=String(field(candidate)??'').trim();
+  if(old&&old!==next&&(!/^\d+$/.test(old)||!/^\d+$/.test(next)||BigInt(next)<BigInt(old)))stop();
+ }
+ const raw=String(candidate.appConfig?.nextInvoiceNumber??'').trim();
+ if(raw&&raw!=='1000000000000')checkNumber(candidate,raw);
+}
+function safeMissingEntry(e,source,current){
+ const project=source.projects.find(x=>x.id===e.projectId),article=source.articles.find(x=>x.id===e.articleId);
+ if(!project||!article||typeof e.price!=='number'||typeof e.quantity!=='number'||e.article!==article.name||e.unit!==article.unit||!validDay(e.date)||!(e.quantity>0)||e.id<1e12)return false;
+ const identical=(key,id)=>JSON.stringify(source[key].find(x=>x.id===id))===JSON.stringify(current[key].find(x=>x.id===id));
+ if(!identical('projects',project.id)||!identical('customers',project.customerId)||!identical('articles',article.id))return false;
+ if(Object.keys(e).some(k=>!['id','projectId','articleId','article','unit','date','quantity','price','comment','startTime','endTime','breakMinutes'].includes(k)))return false;
+ const conflicts=x=>x.id===e.id||x.date===e.date&&x.projectId===e.projectId;
+ return !current.entries.some(conflicts)&&![source,current].some(d=>d.invoices.some(i=>i.entryIds?.includes(e.id)||i.archiveSnapshot?.entries?.some(conflicts)));
+}
+function compareBackup(candidate,box,revision,attempt){
+ const unknown=startupFailure||storedRevision===null&&!data.invoices.length;
+ const choices=[],parts=[];
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const fields={customers:'Kunder',projects:'Uppdrag',articles:'Artiklar',entries:'Registreringar',invoices:'Fakturor och utkast',credits:'Krediter',refunds:'Återbetalningar'};
+ const editable={customers:{name:'Namn',address:'Adress',postalCode:'Postnummer',city:'Ort',country:'Land',contactPerson:'Kontaktperson',email:'E-post',phone:'Telefon'},projects:{name:'Namn'},articles:{name:'Namn'}};
+ const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
+ const identifier=v=>norm(v).replace(/[\s-]/g,'');
+ function conflict(key,item,rows){
+  return rows.some(x=>x.id!==item.id&&(norm(x.name)===norm(item.name)||key==='customers'&&['orgNumber','vatNumber'].some(k=>identifier(item[k])&&identifier(item[k])===identifier(x[k]))));
+ }
+ function matchesIdentity(key,a,b){
+  if(!a||!b||a.id!==b.id)return false;
+  if(key==='projects')return a.customerId===b.customerId&&matchesIdentity('customers',data.customers.find(x=>x.id===a.customerId),candidate.customers.find(x=>x.id===b.customerId));
+  if(key==='articles')return a.unit===b.unit;
+  return ['orgNumber','vatNumber'].every(k=>identifier(a[k])===identifier(b[k]));
+ }
+ function brief(x){
+  const skip=['archiveHtml','pdfArchive','archiveSnapshot','payments'];
+  const values=Object.entries(x).filter(([k,v])=>!skip.includes(k)&&v!=null&&v!=='').map(([k,v])=>k+' '+(typeof v==='object'?JSON.stringify(v):v));
+  for(const p of x.payments||[])values.push((p.reversalOf?'Rättelse av #'+p.reversalOf:'Betalning #'+p.id)+' '+p.date+' '+money(p.amount)+' '+(p.note||''));
+  return values.join(' · ');
+ }
+ function overview(d){
+  const docs=d.invoices.filter(i=>i.status!=='draft').concat(d.credits||[]);
+  const dates=docs.map(i=>i.invoiceDate).filter(validDay).sort();
+  return esc(docs.length+' dokument · '+(dates.length?dates[0]+' – '+dates.at(-1):'Okänt datum')+' · nr '+(docs.map(i=>(i.originalId?'Kredit ':'')+(i.invoiceNumber||'saknas')).join(', ')||'–')+' · '+d.invoices.reduce((n,i)=>n+(i.payments?.length||0),0)+' betalningsposter · '+(d.refunds?.length||0)+' återbetalningar');
+ }
+ for(const [key,label] of Object.entries(fields)){
+  const current=unknown?[]:data[key]||[],backup=candidate[key]||[];
+  const byId=rows=>new Map(rows.map(x=>[x.id,x]));
+  const now=byId(current),then=byId(backup),lines=[];
+  for(const id of new Set([...now.keys(),...then.keys()])){
+   const a=now.get(id),b=then.get(id);
+   if(same(a,b))continue;
+   const title=unknown?'I kopian':!b?'Saknas i kopian':!a?'Lägg till från kopian':'Ändrad';
+   const canAdd=!unknown&&!a&&(key==='entries'?safeMissingEntry(b,candidate,data):['customers','projects','articles'].includes(key)&&typeof b.name==='string'&&b.name.trim());
+   const options=[];
+   if(a&&b&&editable[key]&&matchesIdentity(key,a,b)&&!conflict(key,a,current)&&!conflict(key,b,backup)&&!conflict(key,b,current)){
+    for(const [field,caption] of Object.entries(editable[key])){
+     const value=b[field];
+     if(value===a[field]||typeof value!=='string'||!value.trim()||field==='name'&&value.length>150)continue;
+     if(field==='email'){
+      const input=document.createElement('input');input.type='email';input.value=value;
+      if(!input.validity.valid||input.value!==value)continue;
+     }
+     options.push(`<label><input type="checkbox" data-field="${field}" data-choice="${choices.push([key,b,field])-1}">Återställ ${esc(a.name)} (#${esc(id)}) · ${caption}: ${esc(a[field]??'–')} → ${esc(value)}</label>`);
+    }
+   }
+   const input=canAdd?`<input type="checkbox" data-choice="${choices.push([key,b])-1}">`:'';
+   lines.push(`<p><label>${input}${title} · ${esc((a||b).invoiceNumber||id)} · ${esc((a||b).name)}</label>${a?'Nu: '+esc(brief(a)):''}${b?'<br>Kopia: '+esc(brief(b)):''}</p>${options.join('')}`);
+  }
+  parts.push(`<details><summary>${label} · ${unknown?'?':current.length} / ${backup.length} · ${lines.length} poster att granska</summary>${lines.join('')}</details>`);
+ }
+ box.insertAdjacentHTML('afterbegin',`<section class="card"><h3>Nu / säkerhetskopia</h3><p>Nu: ${unknown?"Okänt":overview(data)}<br>Kopia: ${overview(candidate)}</p>
+ ${unknown?'Okänd historik. Jämförelse saknas. Kontrollera externt arkiv och nummer.':inspectRecovery(data).replace('recoveryDiagnosis','currentDiagnosis').replace('säkerhetskopia','nuvarande register')}
+ ${inspectRecovery(candidate)}<p>Nästa nummer ${esc(unknown?'?':data.appConfig?.nextInvoiceNumber||'–')} / ${esc(candidate.appConfig?.nextInvoiceNumber||'–')}</p>
+ ${parts.join('')}<p>Återställ endast markerade fält för samma ID efter kontroll av identiteten. Endast saknade grunduppgifter och konfliktfria ofakturerade registreringar kan läggas till. Ekonomisk historik slås aldrig ihop.</p>
+ ${choices.length?'<button class="btn" id="addSelected">Granska val</button>':''}</section>`);
+ if($('addSelected'))$('addSelected').onclick=()=>validInput(()=>{
+  const next=structuredClone(data),selected=choices.filter((_,j)=>box.querySelector('[data-choice="'+j+'"]').checked);
+  ensure(selected.length,'Välj minst en post.');
+  for(const [key,item,field] of selected){
+   if(field){
+    const row=next[key].find(x=>x.id===item.id);
+    ensure(matchesIdentity(key,row,item),'Kontrollera identiteten.');
+    row[field]=item[field];
+    ensure(!conflict(key,row,next[key]),'Möjlig dubblett.');
+    continue;
+   }
+   ensure(Object.values(item).every(v=>v===null||['number','string','boolean'].includes(typeof v)),'Ogiltig post.');
+   if(key==='entries')ensure(safeMissingEntry(item,candidate,next),'Osäker registrering.');
+   else ensure(!next[key].some(x=>x.id===item.id)&&!conflict(key,item,next[key]),'Möjlig dubblett. Kontrollera identiteten.');
+   if(key==='projects')ensure(same(next.customers.find(x=>x.id===item.customerId),candidate.customers.find(x=>x.id===item.customerId)),'Välj tillhörande kund eller kontrollera kunduppgifterna.');
+   next[key].push(structuredClone(item));
+  }
+  validateBackup(envelope(next));checkRecovery(next);
+  if(!confirm('Bekräfta följande val?\n'+selected.map(([k,x,f])=>f?'Återställ '+fields[k]+' #'+x.id+' '+editable[k][f]+': '+(data[k].find(r=>r.id===x.id)[f]??'–')+' → '+x[f]:'Lägg till '+fields[k]+' '+brief(x)).join('\n')))return;
+  ensure(attempt===restoreAttempt&&revision===JSON.stringify(data),'Läs in kopian igen.');
+  writeStore(next);data=next;restoreAttempt++;invoices();
+ });
+}
+let restoreAttempt=0;
+async function prepareRestore(event){
+ let diagnosis='';const attempt=++restoreAttempt;
+ const file=event.target.files?.[0],box=$('restorePreview');box.innerHTML='';if(!file)return;
+ try{
+  if(file.size>25*1024*1024)throw Error('Filen är för stor (max 25 MB).');
+  let content;
+  try{content=await file.text()}catch{throw Error('Filen kunde inte läsas. Hämta den till Filer på denna iPhone och försök igen.')}
+  if(attempt!==restoreAttempt)return;
+  const payload=JSON.parse(content),candidate=validateBackup(payload);
+  if((production||payload.check!==undefined)&&payload.check!==checksum(JSON.stringify(candidate)))throw Error('Skadad säkerhetskopia.');
+  try{checkRecovery(candidate)}catch(err){diagnosis=esc(err.message)}
+  const restoreRevision=JSON.stringify(data);
+  const date=payload.exportedAt&&Number.isFinite(Date.parse(payload.exportedAt))?new Date(payload.exportedAt).toLocaleString('sv-SE'):'Okänt datum';
+  if(diagnosis){
+   box.innerHTML=`<p>Skapad ${esc(date)} · Full återställning spärrad. ${diagnosis}</p><button class="btn" id="restoreCancel">Avbryt</button>`;
+   compareBackup(candidate,box,restoreRevision,attempt);
+   $('restoreCancel').onclick=()=>{restoreAttempt++;box.innerHTML='';$('importBackup').value=''};
+   return;
+  }
+  box.innerHTML=`<div class="notice"><strong>Kontroll av säkerhetskopia</strong><p>Fil: ${esc(file.name)}<br>Skapad: ${esc(date)}<br>Kunder: ${candidate.customers.length} · Uppdrag: ${candidate.projects.length}<br>Registreringar: ${candidate.entries.length} · Fakturor: ${candidate.invoices.length}</p><p><strong>Varning:</strong> Återställning ersätter ALLA nuvarande appdata på denna iPhone. Spara en ny säkerhetskopia först. Ingen sammanslagning sker. Utkast och andra ändringar kan gå förlorade. Appen kan inte upptäcka saknade dokument efter dataförlust. Kontrollera senaste kopian och nästa nummer (${esc(candidate.appConfig?.nextInvoiceNumber||"saknas")}) mot separat arkiv. Avbryt vid osäkerhet.</p><label class="checkline"><input type="checkbox" id="restoreConfirm"> Jag har sparat nuvarande data, kontrollerat nummerserien mot separat historik och vill ersätta uppgifterna.</label><button type="button" class="btn" id="restoreNow" disabled>Återställ och ersätt data</button><button type="button" class="btn secondary" id="restoreCancel">Avbryt</button></div>`;
+  compareBackup(candidate,box,restoreRevision,attempt);
+  $('restoreConfirm').onchange=e=>$('restoreNow').disabled=!e.target.checked;
+  $('restoreCancel').onclick=()=>{restoreAttempt++;box.innerHTML='';$('importBackup').value=''};
+  $('restoreNow').onclick=()=>{
+   if(!$('restoreConfirm').checked||!confirm('SISTA KONTROLLEN: Ersätta alla nuvarande Dolevi-data med innehållet i säkerhetskopian?'))return;
+   try{
+    if(attempt!==restoreAttempt||restoreRevision!==JSON.stringify(data))throw Error('Ladda om sidan.');
+    checkRecovery(candidate);
+    candidate.invoiceSequence??={legacyLast:''};
+    candidate.appConfig??={nextInvoiceNumber:'',language:'sv',vatRate:'25',invoiceTemplate:'classic-a4',jurisdiction:'SE'};
+    candidate.environment=environment;if(production)candidate.active=false;
+    writeStore(candidate);
+   }catch(err){alert('Återställningen misslyckades. Kontrollera lagringen innan du fortsätter. '+err.message);return}
+   data=candidate;restoreAttempt++;if(startupFailure){location.reload();return}tab('invoices');alert('Återställningen är klar. Stäm av arkiv och nummer innan du fortsätter.');
+  };
+ }catch(err){if(attempt!==restoreAttempt)return;box.innerHTML=`<div class="notice">Säkerhetskopian kunde inte godkännas: ${esc(err.message)}. Inga uppgifter har ändrats.</div>${diagnosis}`;}
+}
+function archiveTestInvoice(i){
+ if(!data.invoices.includes(i)||i.status!=='draft'||!validInput(()=>checkDraft(i,data)))return;
+ const raw=String(data.appConfig?.nextInvoiceNumber||'').trim();
+ if(!/^\d{1,12}$/.test(raw)){alert('Ange ett numeriskt nästa fakturanummer under Företag → Appkonfiguration.');return}
+ if(!validInput(()=>checkNumber(data,raw)))return;
+ issuanceGate(i,i.invoiceDate);
+ const number=BigInt(raw);
+ if(!confirm(production?'Utfärda faktura '+raw+'? Bekräfta avstämt nummer, verifierade parter, betalning och svenska konsulttjänster i SEK med 25 % moms. Inga undantag eller omvänd skattskyldighet.':'Har du kontrollerat numret mot alla sparade dokument, även efter återställning? Avbryt vid osäkerhet. Arkivera en låst TESTKOPIA med nummer '+raw+'? Detta är ingen riktig fakturautfärdning. Registreringarna låses i prototypen.'))return;
+ const items=invoiceItems(i);if(!items.length||items.some(e=>e.draftId!==i.id||e.invoiceId)){alert('Registreringarna är inte längre tillgängliga för arkivering.');return}
+ showInvoicePreview(i);
+ const sheet=$('invoicePreview')?.sourceSheet;if(!sheet){alert('Kunde inte skapa arkivkopia.');return}
+ const clone=sheet.cloneNode(true);
+ const notice=clone.querySelector('p.invoice-note');if(notice)notice.textContent=production?'Belopp i SEK.':'* Illustrativ moms. Testkopia – ej giltig faktura.';
+ const draft=clone.querySelector('.invoice-top strong');if(draft)draft.textContent=production?'UTFÄRDAD':'TESTKOPIA – EJ UTFÄRDAD';
+ const numberCell=[...(clone.querySelector('.invoice-meta')?.children||[])].find(el=>el.querySelector('span')?.textContent.trim()==='Fakturanummer')?.querySelector('strong');if(numberCell)numberCell.textContent=raw;
+ const attachment=clone.querySelector('.invoice-attachment');if(attachment){const h=attachment.querySelector('h2');if(h)h.textContent='FAKTURAUNDERLAG';const p=attachment.querySelector('p');if(p)p.textContent=production?'Bilaga till faktura '+raw:'Arkiverat testunderlag. Ingen giltig faktura har utfärdats.'}
+ const original=i,next=structuredClone(data);i=next.invoices.find(x=>x.id===original.id);
+ i.pdfVersion=2;i.calculationVersion=1;i.vatRate=draftRate(i);i.archiveHtml=clone.outerHTML;i.archiveSnapshot={amounts:calculate(items,i.vatRate),company:structuredClone(data.company),customer:structuredClone(data.customers.find(c=>c.id===i.customerId)||{}),entries:structuredClone(items),projects:structuredClone(data.projects.filter(p=>items.some(e=>e.projectId===p.id))),invoice:{invoiceDate:i.invoiceDate,dueDate:i.dueDate,paymentDays:i.paymentDays,comment:i.comment||'',attachReport:i.attachReport}};
+ i.invoiceNumber=raw;i.archivedAt=new Date().toISOString();i.status='issued';invoiceItems(original,next).forEach(e=>{e.invoiceId=i.id;delete e.draftId});
+ freezePdf(i);next.appConfig.nextInvoiceNumber=String(number+1n);
+ validateBackup({format,environment,data:next});
+ writeStore(next);
+ Object.assign(original,i);next.invoices[next.invoices.indexOf(i)]=original;
+ data=next;
+ alert((production?'Faktura '+raw+' utfärdad.':'Testkopia '+raw+' arkiverad lokalt.')+' Spara PDF och säkerhetskopia i Filer.');invoices();
+ return true;
+}
+function showInvoicePreview(i){
+ if(i.status!=='draft')return;
+ const target=$('invoicePreview');if(!target)return;
+ const c=data.customers.find(c=>c.id===i.customerId),co=data.company||{},items=invoiceItems(i),groups=invoiceGroups(items),refs=groups.map(([r])=>r),singleRef=refs.length===1?refs[0]:'',amounts=calculate(items,draftRate(i)),sum=amounts.netOre/100,vat=amounts.vatOre/100;
+ const missing=[];for(const [label,val] of [['kundens namn',c?.name],['kundens adress',c?.address],['kundens postnummer',c?.postalCode],['kundens postort',c?.city],['säljarens organisationsnummer',co.orgNumber],['säljarens momsnummer',co.vatNumber],['säljarens adress',co.address],['säljarens postnummer',co.postalCode],['säljarens postort',co.city],['säljarens sätesort',co.registeredOffice]])if(!val)missing.push(label);if(![co.bankgiro,co.plusgiro,co.bankAccount].some(Boolean))missing.push('betalningsuppgifter');
+ const lineRows=groups.map(([ref,es])=>`${groups.length>1?`<tr class="refrow"><td colspan="5">Er referens: ${esc(ref||'Ej angiven')}</td></tr>`:''}${articleGroups(es).map(a=>{const qty=a.items.reduce((n,e)=>n+Number(e.quantity),0),total=netSek(a.items);return `<tr><td>${esc(a.name)}</td><td class="num">${numSv(qty)} ${esc(a.unit)}</td><td class="num">${money(a.price)}</td><td class="num">${amounts.vatRate} %</td><td class="num">${money(total)}</td></tr>`}).join('')}`).join('');
+ const payment=[co.bankgiro?`Bankgiro: ${esc(co.bankgiro)}`:'',co.plusgiro?`Plusgiro: ${esc(co.plusgiro)}`:'',co.bankAccount?`Bankkonto: ${esc(co.bankAccount)}`:''].filter(Boolean).join(' · ')||'Betalningsuppgifter saknas';
+ const attachment=i.attachReport?`<section class="invoice-attachment"><h2>FAKTURAUNDERLAG – UTKAST</h2><p>Underlag till ännu ej utfärdad faktura. Fakturanummer tilldelas vid utfärdande.</p><p>Detaljerade registreringar · ${esc(c?.name||'')} · ${esc(invoicePeriod(items))}</p>${groups.map(([ref,es])=>`<h3>${esc(ref||'Utan referens')}</h3>${articleGroups(es).map(a=>`<h3>${esc(a.name)}</h3><table><thead><tr><th>Datum</th><th>Artikel</th><th class="num">Antal</th><th class="num">Belopp exkl. moms</th></tr></thead><tbody>${[...a.items].sort((x,y)=>String(x.date).localeCompare(String(y.date))).map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(a.name)}${e.comment?`<div class="invoice-entry-comment">${esc(e.comment)}</div>`:''}</td><td class="num">${numSv(e.quantity)} ${esc(a.unit)}</td><td class="num">${money(lineOre(e)/100)}</td></tr>`).join('')}<tr><td colspan="2"><strong>Summa ${esc(a.name)}</strong></td><td class="num"><strong>${numSv(a.items.reduce((n,e)=>n+Number(e.quantity),0))} ${esc(a.unit)}</strong></td><td class="num"><strong>${money(netSek(a.items))}</strong></td></tr></tbody></table>`).join('')}`).join('')}<p><strong>Summa exkl. moms: ${money(sum)}</strong></p></section>`:'';
+ target.innerHTML=`<div class="invoice-print-actions"><button class="btn" id="printInvoice" type="button">Dela PDF</button><a id="draftPdf" class="btn secondary" target="_blank" rel="noopener">Öppna PDF (A4)</a><button class="btn secondary" id="closeInvoicePreview" type="button">Avbryt</button></div>${missing.length?`<div class="notice">Uppgifter saknas: ${esc(missing.join(', '))}</div>`:''}<div class="invoice-print-warning">UTKAST – EJ UTFÄRDAD</div><article class="invoice-sheet"><div class="invoice-top"><div><div style="font-weight:800;font-size:18px">${esc(co.name||'')}</div><div>${esc(co.address||'')}</div><div>${esc([co.postalCode,co.city].filter(Boolean).join(' '))}</div><div>${esc(co.country||'Sverige')}</div><div class="invoice-note">Org.nr ${esc(co.orgNumber||'Saknas')} · VAT ${esc(co.vatNumber||'Saknas')}</div><div class="invoice-note">Säte: ${esc(co.registeredOffice||'Saknas')}${co.approvedFtax?' · Godkänd för F-skatt':''}</div></div><div><h2>FAKTURA</h2><strong>UTKAST – EJ UTFÄRDAD</strong><div style="margin-top:18px"><strong>${esc(c?.name||'Okänd kund')}</strong></div><div>${esc(c?.address||'')}</div><div>${esc([c?.postalCode,c?.city].filter(Boolean).join(' '))}</div><div>${esc(c?.country||'Sverige')}</div>${c?.orgNumber?`<div class="invoice-note">Org.nr ${esc(c.orgNumber)}</div>`:''}</div></div><div class="invoice-meta"><div><span>Fakturanummer</span><strong>Utkast</strong></div><div><span>Fakturadatum</span><strong>${esc(i.invoiceDate||'–')}</strong></div><div><span>Betalningsvillkor</span><strong>${Number(i.paymentDays??c?.paymentDays??30)} dagar</strong></div><div><span>Förfallodatum</span><strong>${esc(i.dueDate||'–')}</strong></div><div><span>Fakturaperiod</span><strong>${esc(invoicePeriod(items))}</strong></div>${singleRef?`<div><span>Er referens</span><strong>${esc(singleRef)}</strong></div>`:''}</div><div class="invoice-comment">${esc(i.comment||'')}</div><table class="invoice-lines"><thead><tr><th>Benämning</th><th class="num">Antal</th><th class="num">À-pris</th><th class="num">Moms</th><th class="num">Belopp exkl.</th></tr></thead><tbody>${lineRows}</tbody></table><div class="invoice-totals"><div class="row"><span>Summa exkl. moms</span><strong>${money(sum)}</strong></div><div class="row"><span>Moms ${amounts.vatRate} %</span><strong>${money(vat)}</strong></div><div class="row grand"><strong>Att betala</strong><strong>${money(amounts.grossOre/100)}</strong></div></div><div class="invoice-payment"><div><strong>Betalningsuppgifter</strong><div>${payment}</div><div>Förfallodatum: ${esc(i.dueDate||'–')}</div></div><div><strong>Kontakt</strong><div>${esc(co.email||'')}</div><div>${esc(co.phone||'')}</div>${co.website?`<div>${esc(co.website)}</div>`:''}</div></div><p class="invoice-note">Belopp i SEK.</p>${attachment}</article>`;
+ target.sourceSheet=target.querySelector('.invoice-sheet');target.sourceSheet.remove();
+ pdfLink($('draftPdf'),i);
+ $('printInvoice').onclick=()=>exportInvoicePdf(i);$('closeInvoicePreview').onclick=()=>{target.innerHTML=''};
+}
+
+
+
+// v1.8.4: Offline PDF export. No popup and no window.print; supports iOS Share Sheet.
+// PDF uses A4 and WinAnsi text encoding; source data is the current invoice or archived frozen HTML.
+function pdfCheck(i,bytes){
+ return checksum(JSON.stringify([environment,i.invoiceNumber,i.archivedAt,i.archiveSnapshot,i.archiveHtml,bytes]));
+}
+function freezePdf(i){
+ if(production)ensure(i.invoiceDate===localDate(new Date(i.archivedAt)),'Datumet ändrades. Kontrollera fakturadatum.');
+ const bytes=renderPdf(i,true);
+ i.originalRequired=true;
+ i.pdfArchive={environment,base64:btoa(bytes),check:pdfCheck(i,bytes)};
+ originalPdf(i);
+}
+function originalPdf(i){
+ const record=i.pdfArchive;
+ if(!record||typeof record.base64!=='string')throw Error('PDF saknas.');
+ const bytes=atob(record.base64);
+ if(record.environment!==environment||!bytes.startsWith('%PDF-1.4')||!bytes.endsWith('%%EOF')||
+    btoa(bytes)!==record.base64||record.check!==pdfCheck(i,bytes))throw Error('Skadat PDF-arkiv.');
+ return bytes;
+}
+function makeInvoicePdf(invoice){
+ if((production||invoice.originalRequired)&&invoice.status!=='draft'&&!invoice.pdfArchive)throw Error('PDF saknas.');
+ const result=invoice.pdfArchive?originalPdf(invoice):renderPdf(invoice);
+ return new Blob([Uint8Array.from(result,ch=>ch.charCodeAt(0))],{type:'application/pdf'});
+}
+function renderPdf(invoice,modern=invoice.status==='draft'){
+ if(invoice.pdfVersion!==undefined&&invoice.pdfVersion!==2)throw Error('Okänd PDF-version.');
+ const archived=invoice.status!=='draft';if(archived&&!invoice.archiveHtml)throw Error('Arkivkopia saknas.');
+ const holder=document.createElement('div');
+ if(archived||invoice.originalId)holder.append(safeArchive(invoice.archiveHtml));
+ else {const active=$('invoicePreview')?.sourceSheet;if(!active)throw Error('Öppna fakturautkastet först.');holder.appendChild(active.cloneNode(true))}
+ const root=holder.querySelector('.invoice-sheet');if(!root)throw Error('Fakturadokument saknas.');
+ const txt=el=>el?[...el.childNodes].map(n=>n.nodeType===3?n.textContent:txt(n)).join(' ').replace(/\s+/g,' ').trim():'';
+ const top=root.querySelector('.invoice-top');const blocks=top?.children||[];
+ const seller=blocks[0],buyer=blocks[1];
+ const metadata=[...(root.querySelector('.invoice-meta')?.children||[])].map(el=>[txt(el.querySelector('span')),txt(el.querySelector('strong'))]);
+ const number=archived?String(invoice.invoiceNumber||'Saknas'):'Utkast – inget fakturanummer';
+ const numRow=metadata.find(r=>r[0]==='Fakturanummer');if(numRow)numRow[1]=number;else metadata.unshift(['Fakturanummer',number]);
+ // PDF always uses the invoice record's archived number, never the old draft snapshot.
+ if(archived){const numberNode=[...(root.querySelector('.invoice-meta')?.children||[])].find(el=>txt(el.querySelector('span'))==='Fakturanummer')?.querySelector('strong');if(numberNode)numberNode.textContent=number;}
+ const lines=[...(root.querySelectorAll('.invoice-lines tbody tr')||[])].map(tr=>[...tr.querySelectorAll('td')].map(txt));
+ const totals=[...(root.querySelectorAll('.invoice-totals .row')||[])].map(row=>txt(row));
+ const payment=txt(root.querySelector('.invoice-payment'));
+ const note=txt(root.querySelector('.invoice-comment'));
+ const appendix=root.querySelector('.invoice-attachment');
+ // PDF content is generated without external dependencies or network requests.
+ const pages=[];let commands=[],y=0;const W=595.28,H=841.89,L=42,R=553;
+ const pdfEscape=str=>{const cps={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};let b='';for(const c of String(str)){const n=c.codePointAt(0);const v=n<=255?n:(cps[c]||63);if(v===40||v===41||v===92)b+='\\'+String.fromCharCode(v);else if(v<32)b+=' ';else b+=String.fromCharCode(v)}return b};
+ const measure=document.createElement('canvas').getContext('2d');
+ const add=(str,x,top,size=10,bold=false)=>{
+  if((!archived||invoice.pdfVersion===2)&&[...str].some(c=>c!=='?'&&pdfEscape(c)==='?')){
+   // Rasterize only unsupported runs using local fonts, never replace names with question marks.
+   const canvas=document.createElement('canvas'),scale=3;
+   measure.font=(bold?'bold ':'')+size+'px Arial';
+   canvas.width=Math.ceil(measure.measureText(str).width*scale)+6;canvas.height=size*scale*2;
+   const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.font=measure.font;
+   ctx.fillText(str,1,size*1.4);
+   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+   let hex='';
+   for(let j=3;j<pixels.length;j+=4)hex+=(255-pixels[j]).toString(16).padStart(2,'0');
+   commands.push('q '+canvas.width/scale+' 0 0 '+canvas.height/scale+' '+(x-1)+' '+(H-top-size*.6)+' cm BI /W '+canvas.width+' /H '+canvas.height+' /CS /G /BPC 8 /F /AHx ID\n'+hex+'>\nEI Q');
+   return;
+  }
+  measure.font=(bold?'bold ':'')+size+'px Arial';
+  const width=measure.measureText(str).width;
+  if(width>R-x)size=(size*(R-x)/width).toFixed(2);
+  commands.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf 1 0 0 1 '+x.toFixed(1)+' '+(H-top).toFixed(1)+' Tm ('+pdfEscape(str)+') Tj ET')};
+ const rule=(top)=>commands.push('0.76 0.80 0.85 RG '+L+' '+(H-top).toFixed(1)+' m '+R+' '+(H-top).toFixed(1)+' l S 0 0 0 RG');
+ const wrap=(str,maxChars)=>{const out=[];for(const paragraph of String(str).split(/\n/)){let cur='';for(const word of paragraph.match(/-?\d[\d ]*,\d{2} (?:kr|SEK)|\S+/g)||[]){if(!word)continue;if((cur+' '+word).trim().length>maxChars&&cur){out.push(cur);cur=''}if(word.length>maxChars){if(cur){out.push(cur);cur=''}for(let i=0;i<word.length;i+=maxChars)out.push(word.slice(i,i+maxChars))}else cur+=(cur?' ':'')+word}out.push(cur)}return out};
+ const finish=()=>{pages.push(commands.join('\n'));commands=[]};
+ const start=(title)=>{y=48;add(title,L,y,17,true);y+=18;add(production?(archived?'SEK':'UTKAST'):'TEST / DEMO – EJ GILTIG FAKTURA',L,y,9,true);y+=18;rule(y);y+=22};
+ const ensure=(height)=>{if(y+height>H-68){finish();start((invoice.originalId?'KREDITFAKTURA ':'FAKTURA ')+number+' – FORTSÄTTNING')}};
+ const paragraph=(str,size=10,bold=false,indent=0,maxChars=90)=>{for(const line of wrap(str,maxChars)){ensure(15);add(line,L+indent,y,size,bold);y+=14}};
+ // WP-05 layout v2. Keep the unversioned branch below for existing exports.
+ if(!archived||invoice.pdfVersion===2){
+  const credit=!!invoice.originalId;
+  const width=(value,size,bold)=>{
+   measure.font=(bold?'bold ':'')+size+'px Arial';
+   return measure.measureText(value).width;
+  };
+  function fit(value,limit,size,bold){
+   const out=[];let line='';
+   for(const word of value.normalize('NFC').replace(/−/g,'-').split(/\s+/)){
+    const joined=line?line+' '+word:word;
+    if(width(joined,size,bold)<=limit){line=joined;continue}
+    if(line)out.push(line);
+    line='';
+    for(const ch of word){
+     if(width(line+ch,size,bold)>limit){out.push(line);line=''}
+     line+=ch;
+    }
+   }
+   return [...out,line];
+  }
+  function row(values,edges=[42,553],right=Infinity,bold=false,size=9,repeat=null){
+   const cells=values.map((v,j)=>fit(v,edges[j+1]-edges[j]-12,size,bold));
+   const count=Math.max(...cells.map(c=>c.length));
+   for(let k=0;k<count;k++){
+    if(y+15>H-68){ensure(16);if(repeat)repeat()}
+    cells.forEach((cell,j)=>{
+     const value=cell[k];if(!value)return;
+     const x=j<right?edges[j]+4:edges[j+1]-5-width(value,size,bold);
+     add(value,x,y,size,bold);
+    });
+    y+=14;
+   }
+   y+=4;
+  }
+  function band(labels,edges,right){
+   ensure(40);
+   commands.push('0.91 0.94 0.98 rg 42 '+(H-y-5).toFixed(1)+' 511 18 re f 0.08 0.16 0.27 rg');
+   row(labels,edges,right,true);
+   y+=3;
+  }
+  const title=credit?'KREDITFAKTURA':production||!archived?'FAKTURA':'TESTFAKTURA';
+  start(modern?title+(archived?' NR '+number:' – UTKAST')+'     '+invoice.invoiceDate:credit?'KREDITFAKTURA NR '+number:archived?'FAKTURA NR '+number:'FAKTURA – UTKAST');
+  const halves=[42,300,553];
+  band(['SÄLJARE','KUND'],halves);
+  const parties=[seller,buyer].map(block=>[...block.children].length?
+   [...block.children].filter(el=>!el.matches('h2,strong')).map(txt):[txt(block)]);
+  for(let k=0;k<Math.max(...parties.map(p=>p.length));k++)
+   row(parties.map(p=>p[k]||''),halves,Infinity,k===0);
+  y+=6;
+  for(let k=0;k<metadata.length;k+=2)
+   row([...metadata[k],...(metadata[k+1]||[])],[42,138,300,395,553],Infinity,true);
+  if(note)row([note]);
+  function table(head,body,edges,right){
+   const header=()=>band(head,edges,right);
+   header();
+   for(const cells of body){
+    if(y+20>H-68){ensure(21);header()}
+    if(cells.length===1)row(cells,undefined,Infinity,true,9,header);
+    else row(cells,edges,right,false,9,header);
+    rule(y-9);
+   }
+  }
+  table(['Benämning',credit?'Urspr. antal':'Antal','À-pris','Moms',credit?'Kredit exkl.':'Belopp exkl.'],lines,[42,207,285,395,443,553],1);
+  const company=invoice.archiveSnapshot?.company||data.company;
+  const footer=modern?[payment,[company.name,'Org.nr '+(company.orgNumber||'–'),'Säte '+(company.registeredOffice||'–'),'VAT '+(company.vatNumber||'–'),company.approvedFtax?'Godkänd för F-skatt':''].filter(Boolean).join(' · ')]:[payment];
+  if(modern){
+   // Move overflow contact lines ahead of the closing block on exceptionally long documents.
+   const wrapped=footer.flatMap(text=>fit(text,499,8,false));
+   if(wrapped.length>12){
+    for(const text of wrapped.slice(0,-12))row([text],undefined,Infinity,false,8);
+    footer.splice(0,footer.length,wrapped.slice(-12).join(' '));
+   }
+   const linesNeeded=footer.reduce((n,t)=>n+fit(t,499,8,false).length,0);
+   const anchor=H-68-135-linesNeeded*14;
+   ensure(H-68-Math.max(106,anchor));
+   y=Math.max(y,anchor);rule(y-12);
+  }else{ensure(85);y+=10}
+  for(const el of root.querySelectorAll('.invoice-totals .row'))
+   row([...el.children].map(txt),[280,402,553],1,true,10);
+  band(['BETALNING / KONTAKT · SEK']);
+  for(const text of footer)row([text],undefined,Infinity,false,modern?8:9);
+  row([(production?'Moms ':'Illustrativ moms ')+(archived||credit?invoice.vatRate:draftRate(invoice))+(production?' %.':' %. Endast test.')],undefined,Infinity,false,8);
+  if(appendix){
+   finish();start('FAKTURAUNDERLAG – '+number);
+   for(const el of appendix.children){
+    if(el.tagName==='TABLE'){
+     const body=[...el.rows].map(tr=>[...tr.cells].map(txt));
+     const head=body.shift();
+     for(const cells of body)if(cells.length===3)cells.splice(1,0,'');
+     table(head,body,[42,122,342,424,553],2);
+    }else if(el.matches('p,h3'))row([txt(el)],undefined,Infinity,el.matches('h3'));
+   }
+  }
+ }else{
+ start(invoice.originalId?'KREDITFAKTURA NR '+number:archived?'FAKTURA NR '+number:'FAKTURA – UTKAST');
+ const sellerText=txt(seller),buyerText=txt(buyer);paragraph('SÄLJARE: '+sellerText,9,false,0,92);y+=7;paragraph('KUND: '+buyerText,9,false,0,92);y+=12;rule(y);y+=18;
+ for(const [label,value] of metadata){ensure(18);add(label,L,y,9);for(const [j,line] of wrap(value,48).entries()){if(j)ensure(13);add(line,L+176,y,9,true);y+=13}y+=3}
+ y+=6;if(note){rule(y);y+=15;paragraph('Kommentar: '+note,10,false,0,95);y+=8}
+ ensure(60);rule(y);y+=18;add('ARTIKLAR / FAKTURARADER',L,y,11,true);y+=17;
+ for(const cells of lines){if(cells.length===1){ensure(24);paragraph(cells[0],10,true,0,86);continue}const [name,qty,price,vat,amount]=cells;ensure(40);const row=invoice.originalId?name+' | Ursprungligt antal '+qty+' | À-pris '+price+' | Moms '+vat+' | Kredit exkl. '+amount:''+(name||'')+'  |  '+(qty||'')+'  ×  '+(price||'')+'  |  Moms '+(vat||'')+'  |  '+(amount||'');paragraph(row,9,false,0,98);y+=5}
+ y+=8;rule(y);y+=18;for(const total of totals){ensure(19);paragraph(total,11,true,0,80);y+=4}
+ y+=12;ensure(45);paragraph('BETALNING / KONTAKT: '+payment,9,false,0,96);
+ y+=8;paragraph('Illustrativ moms '+(archived?(invoice.vatRate??25):draftRate(invoice))+' %. Detta dokument får inte användas för skarp fakturering.',8,false,0,100);
+ if(appendix){finish();start('FAKTURAUNDERLAG – '+number);const heading=appendix.querySelectorAll('p');if(heading.length>1)paragraph(txt(heading[1]),9,false,0,95);y+=10;for(const el of appendix.children){if(el.tagName==='H3'){ensure(24);paragraph(txt(el),10,true,0,90);y+=5}else if(el.tagName==='TABLE'){for(const row of el.querySelectorAll('tr')){const cells=[...row.querySelectorAll('th,td')].map(txt);ensure(30);paragraph(cells.join('  |  '),8,false,0,106);y+=4}}else if(el.tagName==='P'&&el.querySelector('strong')){ensure(24);paragraph(txt(el),10,true)}}}
+ }
+ finish();
+ // Byte-preserving PDF writer: WinAnsi streams and cross-reference offsets.
+ const objects=[];const obj=(value)=>{objects.push(value);return objects.length};
+ const font1=obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+ const font2=obj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ const pagesId=obj('');const pageIds=[];
+ for(let i=0;i<pages.length;i++){const stream=pages[i]+'\nBT /F1 8 Tf 1 0 0 1 42 28 Tm ('+pdfEscape('Sida '+(i+1)+' av '+pages.length)+' ) Tj ET';const streamId=obj('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');pageIds.push(obj('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 '+font1+' 0 R /F2 '+font2+' 0 R >> >> /Contents '+streamId+' 0 R >>'))}
+ objects[pagesId-1]='<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>';
+ const catalog=obj('<< /Type /Catalog /Pages '+pagesId+' 0 R >>');let result='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const offsets=[0];for(let i=0;i<objects.length;i++){offsets.push(result.length);result+=(i+1)+' 0 obj\n'+objects[i]+'\nendobj\n'}const xref=result.length;result+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';for(let i=1;i<offsets.length;i++)result+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';result+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalog+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';return result;
+}
+async function exportInvoicePdf(i){
+ try{const pdf=makeInvoicePdf(i),filename='timetracker-'+environment+'-'+(i.status==='draft'?'utkast':((i.originalId?'kredit-':'faktura-')+String(i.invoiceNumber||'okand')))+'.pdf';const file=new File([pdf],filename,{type:'application/pdf'});
+  if(canShareFile(file)){try{await navigator.share({files:[file]});return}catch(err){if(err?.name==='AbortError')return;throw err}}
+  const url=URL.createObjectURL(pdf);const a=document.createElement('a');a.href=url;a.download=filename;a.textContent='Öppna PDF';a.style.display='block';a.style.margin='16px 0';a.style.padding='14px';a.style.background='#eef5ff';a.style.borderRadius='8px';a.target='_blank';const parent=$(i.status==='draft'?'invoiceEditor':'issuedInvoiceDetails');
+  a.textContent='Öppna PDF · '+filename;
+  parent.prepend(a);a.click();
+  const observer=new MutationObserver(()=>{if(!a.isConnected){observer.disconnect();URL.revokeObjectURL(url)}});
+  observer.observe($('invoices'),{childList:true,subtree:true});
+ }catch(err){console.error('PDF:',err);alert((i.status==='draft'?'Kunde inte skapa utkastets PDF: ':production?'Kunde inte öppna arkiverad PDF: ':'Kunde inte öppna testdokumentets PDF: ')+err.message)}
+}
+
+if(!startupFailure&&(production||storedRevision!==null)){
+ try{validateBackup(envelope(data))}
+ catch(err){startupFailure=true}
+}
+if(startupFailure){
+ data={customers:[],projects:[],articles:[],entries:[],invoices:[]};
+ document.body.innerHTML=`<main><h2>Lokala data kunde inte läsas</h2><p>Stoppa arbetet. Historiken är okänd och kan inte jämföras. Spara rådata och stäm av separat arkiv, betalningar och nummerserie före återställning och aktivering.</p>
+ ${storedRevision!==null?'<a class="btn" id="rawEvidence" download="lokala-radata.txt">Spara rådata</a>':'Rådata saknas.'}
+ <label>Välj säkerhetskopia (${environment})<input type="file" id="importBackup" accept=".json"></label><div id="restorePreview"></div></main>`;
+ if($('rawEvidence'))$('rawEvidence').href=URL.createObjectURL(new Blob([storedRevision],{type:'text/plain'}));
+ $('importBackup').onchange=prepareRestore;
+}else render();
+</script>
+<script>
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline-stöd kunde inte aktiveras:', error));
+  });
+}
+</script></body></html>
