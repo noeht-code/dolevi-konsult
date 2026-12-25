@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0-wp05-test.1 — 2026-12-25
+
+Versioned A4 invoice and credit export, linked settlements, local archive times, narrow-screen previews, read-only recovery diagnosis and confirmed test reset. PWA identity and storage key unchanged.
+
 This is a milestone summary; detailed older requirements are preserved in [history](history/). User acceptance is not equivalent to a full regression run.
 
 | Version | Change |

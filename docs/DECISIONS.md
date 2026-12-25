@@ -33,3 +33,7 @@ For historical prices and VAT (CR-005), use hundredths of quantity and integer Ã
 Limit quantity to 10 million per row and price, line net and total net across stored registrations to SEK 10 billion each. This conservative aggregate cap keeps any report subset and percentage calculation safe in integer arithmetic. Gross and payments can reach SEK 12.5 billion. Missing or null optional defaults remain unset. These are engineering limits, not business policy.
 
 New drafts capture one illustrative rate (0, 6, 12 or 25 percent). Old drafts without a rate use 25 percent. Unmarked issued snapshots retain WP-01's floating product sum and single gross rounding at 25 percent because the old preference did not affect invoices. No rewrite on load. Missing historical rows cannot establish a debt. Mixed rates, partial credit allocation, older data outside input limits and legal treatment remain open. No legal compliance claim. See WP-02 in TEST_PLAN.md.
+
+## 2026-12-25 Â· WP-05
+
+Owner accepted WP-04 on iPhone, 25/25 (#52). The #55 screenshot observations guide a narrow correction to clipped credit dates and columns, crowded date and term controls, off-screen due dates, credit navigation and flat exported PDFs. Preserve the ordinary preview direction, immutable original and shared series. Refusals permit inspection only. Test reset is separate from recovery. WP-06 rehearses with test data before any approved clean cutover.

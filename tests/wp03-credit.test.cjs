@@ -86,7 +86,7 @@ const assert=require('node:assert/strict');
    staleNumber.appConfig.nextInvoiceNumber='102';
    rejects(()=>validateBackup(payload(staleNumber)));
    const c=data.credits[0],documentText=await pdf(c);
-   for(const s of ['KREDITFAKTURA NR 102','101','Original Seller','Original Buyer','Correction','-20000,00','-4000,00','25 %'])check(documentText.includes(s),s);
+   for(const s of ['KREDITFAKTURA NR 102','101','Original Seller','Original Buyer','Correction','-20 000,00','-4 000,00','25 %'])check(documentText.includes(s),s);
    attempt(input([1,0]));
    attempt(input([1399999,5000000],'return'));
    check(data.entries.every(e=>!e.invoiceId)&&receivableRemaining(first())===-100000,'return');

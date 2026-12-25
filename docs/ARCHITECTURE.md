@@ -36,3 +36,9 @@ Signed balance = original gross − archived credit gross (absolute) − payment
 
 ## Deployment
 Update version display and service worker cache together. For icon change deploy manifest and icons as well as index.html/sw.js. Keep PWA identity/scope stable. Back up before upgrade; verify version and offline restart on iPhone. No private data in repository or static assets.
+
+## WP-05 archive contract
+
+Unversioned documents retain the old HTML and flat PDF path, including legacy identifiers and encoding limits. New archives store pdfVersion 2 with frozen HTML and financial snapshots. Keep each version branch when adding formats. Credit replay checks financial facts separately, uses the frozen legacy HTML contract for old credits and checks v2 fields against snapshots. Unknown PDF versions fail closed. These checks do not authenticate files.
+
+JSON stores document sources, not PDF bytes. V2 lays out A4 using local Arial measurements and Helvetica WinAnsi text. Other glyphs use local canvas image runs, which depend on installed fonts and lack searchable text. Devices may differ in wrapping, glyphs and bytes. Save and verify each PDF separately alongside dated JSON generations. Existing older builds may reject new credits. Durable original PDF retention, integrity verification and recovery across upgrades remain production gates.
