@@ -118,7 +118,7 @@ const server=http.createServer((req,res)=>{
    $('archiveTest').click();check(i.invoiceNumber==='501'&&i.status==='issued','issue');
    const pdf=originalPdf(i),payment={id:2,amount:2500,note:'',date:day};
    invoices();check($('archiveUsage').innerText.includes('%'),'usage');
-   document.querySelector('[data-read-invoice]').click();clean();
+   document.querySelector('[data-read-invoice][aria-expanded=false]')?.click();clean();
    check($('issuedInvoiceDetails').innerText.includes('PDF öppnas från arkivet.'),'archive');
    const full={...data,padding:'x'.repeat(4500000)},raw=stored();
    rejects(()=>writeStore(full));check(stored()===raw,'hard limit');
@@ -147,7 +147,7 @@ const server=http.createServer((req,res)=>{
    const late=structuredClone(data),stamp=Date.parse(late.credits[0].archivedAt)+1000;
    Object.assign(late.invoices[0].payments[1],{id:stamp,recordedAt:new Date(stamp).toISOString()});
    rejects(()=>validateBackup(envelope(late)));
-   document.querySelector('[data-read-invoice]').click();
+   document.querySelector('[data-read-invoice][aria-expanded=false]')?.click();
    $('issuedInvoiceDetails').querySelector('details').open=true;clean();
    check($('issuedInvoiceDetails').innerText.includes('KREDITFAKTURA'),'credit view');
    check(data.credits[0].invoiceNumber==='502'&&data.credits[0].originalNumber==='501','credit');

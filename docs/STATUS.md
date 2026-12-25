@@ -1,5 +1,11 @@
 # Status — 2026-12-25
 
+## WP-07 (1.10.0-wp07-rc.2, cache wp07-2)
+
+Local synthetic testing only. Fakturor combines numbered documents, stores the view per app store and opens PDF bytes through local links. New PDFs share a closing totals and company block. Existing stored originals remain authoritative. Recovery compares local and backup history before replacement. Owners can restore individual customer contact and address fields or names of matching customers, projects and articles. Missing records can be added separately. Financial history and existing registrations remain unchanged. An unreadable store has a separate raw export and recovery screen. Unknown history requires external reconciliation. Production recovery leaves issuance inactive.
+
+Installed iPhone verification remains pending. No rollout or production cutover.
+
 ## WP-06 RC2 (1.10.0-wp06-rc.2, cache wp06-2)
 
 Issued originals open their stored PDF. Production payment corrections append a dated full reversal referencing the original payment. After a credit or refund, reconcile manually pending a policy decision. No bank action occurs. TEST reset also stops its clock. At 80% of 4,500,000 stored JSON characters, export a separate backup and plan migration. Device quota can run out sooner. Keep the separate TEST rehearsal, reconciliation and cutover gates in the runbook.
