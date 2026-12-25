@@ -2,7 +2,11 @@ const {chromium}=require('playwright');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 (async()=>{
+ // Chromium on Windows can write debug.log to its inherited working directory.
+ const launchDir=process.cwd();
+ process.chdir(require('node:os').tmpdir());
  const browser=await chromium.launch();
+ process.chdir(launchDir);
  try{
   const page=await browser.newPage({serviceWorkers:'block'});
   const errors=[];
@@ -46,7 +50,7 @@ const assert=require('node:assert/strict');
    }
    for(const version of ['1.8.4','1.9.7']){
     const d=structuredClone(data),i=d.invoices[0];
-    delete i.calculationVersion;delete i.vatRate;delete i.archiveSnapshot.amounts;
+    delete i.originalRequired;delete i.pdfArchive;delete i.calculationVersion;delete i.vatRate;delete i.archiveSnapshot.amounts;
     if(version==='1.8.4'){delete d.appConfig;delete d.invoiceSequence}
     else i.payments=[pay(40000)];
     check(json(validateBackup({...payload(d),version}))===json(d),'legacy '+version);
@@ -56,7 +60,7 @@ const assert=require('node:assert/strict');
    // partial must leave 1 öre gross for the final credit.
    {
     const d=structuredClone(data),i=d.invoices[0];
-    delete i.calculationVersion;delete i.vatRate;delete i.archiveSnapshot.amounts;
+    delete i.originalRequired;delete i.pdfArchive;delete i.calculationVersion;delete i.vatRate;delete i.archiveSnapshot.amounts;
     Object.assign(i.archiveSnapshot.entries[0],{quantity:.26,price:.1});
     i.archiveSnapshot.entries[1].price=0;
     d.credits=[buildCredit(d,i,input([2,0]),'102',day)];

@@ -1,5 +1,13 @@
 # Test plan
 
+## WP-06 release gates
+
+- [ ] Use installed Node and Playwright. In PowerShell set `$env:CHROME_LOG_FILE=Join-Path $env:TEMP 'wp06-chrome.log'` and run `Get-ChildItem tests/*.test.cjs | ForEach-Object { node $_.FullName; if ($LASTEXITCODE) { throw $_.Name } }`. WP-06 uses synthetic isolated browser storage and loopback only. Check git diff --check and status.
+- [ ] On installed iPhone follow the [runbook](HANDOVER.md#wp-06-operator-runbook). Record OS, build, install names, worker updates, retained counts, airplane-mode launches, narrow-screen controls, Swedish glyphs, long multipage attachments and readable totals. Verify distinct test markings on all pages.
+- [ ] Compare Files originals byte-for-byte before and after reload, changing live records and restoring a protected synthetic copy. Check ordinary and partial/full credit tax and references, balances, refund and sequence. Verify stale/corrupt copies and wrong environments fail without mutation. Confirm independent archive, capacity and recovery procedure. No reset of retained data.
+- [ ] Owner and technical lead must verify exact domestic consulting scope in SEK at 25%, dates, registration, F-tax, invoice and credit content against the supplied [Skatteverket basis](https://www.skatteverket.se/foretag/moms/saljavarorochtjanster/momslagensregleromfakturering.4.58d555751259e4d66168000403.html) and retention duration, accessibility, protection and migration against [BFN chapter 7](https://www.bfn.se/wp-content/uploads/vl13-2-bokforing.pdf). No automatic legal certification. Exemption, reverse charge, foreign trade and mixed rates are outside scope.
+- [ ] Obtain explicit publication and cutover decisions. Verify separate clean inactive install, external previous and first unused numbers, then independent activation approval. No live issuance during acceptance.
+
 All tests below are planned unless evidence is explicitly recorded. Use synthetic data only. Record version/commit, environment, inputs, expected/actual result and PASS/FAIL. Preserve a pre-upgrade backup outside GitHub.
 
 | ID | Coverage | Expected result |

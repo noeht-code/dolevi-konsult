@@ -1,5 +1,30 @@
 # Project handover — WP-05 / 2026-12-25
 
+## WP-06 operator runbook
+
+### Build and mapping
+
+From a clean checkout use installed Node and run `node tools/build-pwa.cjs`. Each run prints a fresh OS temp directory containing test/ and production/. Compare builds byte for byte with `node tests/wp06-environment-release.test.cjs`. Keep release copies outside the repository. Never publish the temp parent, backups, logs or tests. Bump the worker cache revision when shell assets change.
+
+On noeht-code.github.io the existing /dolevi-konsult/ install keeps its manifest, root scope, dolevi-demo-v01 store and dolevi-clock-start timer. After separate deployment authorization first update the root shell and worker in place. Close all windows, reopen online and verify the new worker serves only its exact shell paths before adding siblings. Keep the root installed. Publish only test/ contents under /dolevi-konsult/test/ for TimeTracker Test. Reserve /dolevi-konsult/production/ for TimeTracker after separate approval. Each sibling directory is its install ID and scope, with index.html as start page. No Pages settings changes are required.
+
+The old and new test installs intentionally use the same test key where storage is shared. iOS standalone containers can be separate. Export first, compare counts, PDFs and high-water numbers, restore the latest test JSON only into an empty test container if necessary. Retire the old writer without deleting the install. Never run concurrent writers. Do not reset test data without explicit owner approval.
+
+Production uses timetracker-production-v1 and timetracker-production-clock. The workers use dolevi-shell-, timetracker-test- and timetracker-production- cache prefixes respectively. No IndexedDB. This is logical separation on one origin. Scripts can access other stores and browser quotas or eviction can affect both. Keep all hosted code trusted.
+
+### Rehearse and cut over
+
+1. On iPhone open the approved test URL in Safari, Share → Add to Home Screen. Check name, retained records and offline cold launch. Rehearse with synthetic domestic parties, time, references, 25% VAT, ordinary and credit documents, payment and refund. All test PDFs must visibly say TEST / DEMO. Do not send them. Complete the [checklist](TEST_PLAN.md#wp-06-release-gates).
+2. Before any production publication obtain owner and technical lead sign-off on device evidence, tax treatment, legal fields, credit handling, durable archive, recovery and release version. Use the same reviewed package. After authorization install the production URL separately. Verify TimeTracker opens empty and Ej aktiverad. Stop on any unexpected records or missing prior history. Never use a test backup or counter.
+3. For an approved first start freeze the prior issuer. Verify the legal company, VAT number, seat, F-tax status, payment route, Swedish customer, projects and priced articles. Under Företag → Appkonfiguration enter the independently established last issued number and owner-approved first unused consecutive number. Zero as predecessor requires documented start at one. Return to Företag, enter the last number again from the independent register and explicitly confirm activation. Use one device and one window. Verify clock, dates, terms, service period, price, totals and tax classification before every issue.
+4. Save each numbered original via PDF and the full JSON via Spara säkerhetskopia after every change. Files start with timetracker-test- or timetracker-production-. Keep protected versioned copies off device, restrict access and separately log sequence, dates, amounts, originals, credits, payments and refunds. Compare exported bytes and file digests independently, open all pages in a separate reader and periodically prove recovery on an isolated authorized device. Keep files readable and accessible throughout the approved retention period, including after app changes.
+
+### Failure and rollback
+
+Each write stages one complete localStorage value including base64 PDFs and checks readback. This keeps ledger and bytes in one atomic replacement. Limit 4,500,000 UTF-16 code units per store, potentially less under shared browser quota. JSON import/export limit 25 MiB. Plan migration well before capacity. Checksums detect accidental changes only. Browser persistence, font coverage, external archive integrity and device loss require independent controls. Older test HTML remains frozen and older PDFs can still depend on rendering.
+
+On failure or uncertainty freeze issuance, preserve files and storage, compare the last successful record and PDF against the external register. Never retry a number until reconciled. Roll back only compatible shell files with a fresh cache revision. Keep the root bypass worker. If incompatible, withdraw access and retain data for recovery. Never downgrade a ledger, clear site data or erase history. After loss, use the latest protected matching JSON via Fakturor, inspect and confirm replacement only after securing current records. Corrupt stores require supervised recovery in a clean isolated container. Compare every original and re-enter the independent latest number before reactivation. A missing store cannot distinguish first use from eviction. Missing records, divergent histories, exhausted series or a rejected restore require a stop and owner-led reconciliation, never a fresh start.
+
 ## WP-05 recovery and release gates
 
 Use one installed test PWA and one active window. Keep its origin, manifest, scope and storage key unchanged. After each archive, payment or refund save a dated JSON copy outside browser storage and retain earlier generations. Save each ordinary and credit PDF separately in protected storage. Verify the files open and record the highest number independently. JSON contains unencrypted personal data. Use trusted files only.

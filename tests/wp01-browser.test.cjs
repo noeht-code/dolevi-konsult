@@ -7,7 +7,11 @@ const http=require('node:http');
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  let browser;
  try{
+ // Chromium on Windows can write debug.log to its inherited working directory.
+ const launchDir=process.cwd();
+ process.chdir(require('node:os').tmpdir());
  browser=await chromium.launch({headless:true});
+ process.chdir(launchDir);
  const page=await browser.newPage({serviceWorkers:'block'});
  page.on('dialog',d=>d.accept());
  await page.goto('http://127.0.0.1:'+server.address().port);

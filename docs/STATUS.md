@@ -1,5 +1,9 @@
 # Status — 2026-12-25
 
+## WP-06 RC1 on the WP-05 checkpoint
+
+Local packaging and synthetic verification only. No change to Pages, main, installed identities or owner data. Both installed-iPhone acceptance and written owner release approval are outstanding. Production remains unpublished. See [handover](HANDOVER.md#wp-06-operator-runbook). Prior status follows.
+
 **WP-05 candidate 1.10.0-wp05-test.1** on integrated WP-04. The owner accepted 25/25 practical installed-iPhone checks for WP-04 on 2026-12-25 (#52). Issue #55 preserves planning and screenshot observations. WP-05 still needs review, delivery and [device checks](TEST_PLAN.md).
 
 The approved design baseline is 1.9.7 (`eda7c197d8cd522d1b0730b80add0909b4035551`). Development targets 1.10.0 on `develop/1.10.0`. The current build is test-only. This order leaves main and the test deployment unchanged. No production release is approved.
